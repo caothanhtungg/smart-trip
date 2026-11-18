@@ -11,7 +11,7 @@
 ### Nền tảng lập kế hoạch du lịch nhóm thông minh, tối ưu lộ trình di chuyển & chia sẻ chi phí minh bạch với VietQR EMVCo Napas 247
 
 [![Production Live](https://img.shields.io/badge/Production-Live%20Demo-22c55e?style=for-the-badge&logo=vercel&logoColor=white)](https://tungcloud.online)
-[![Vitest Coverage](https://img.shields.io/badge/Vitest-1%2C357%20Passed%20(100%25)-22c55e?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![Release 1 Extended](https://img.shields.io/badge/Release-1%20Extended-22c55e?style=for-the-badge)](#-phạm-vi-release-1-extended)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.4.2-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React 19](https://img.shields.io/badge/React-19.3.0-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![TypeScript 5](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -29,38 +29,14 @@
 
 </div>
 
-## 📊 Bảng chỉ số ấn tượng (Project Metrics)
+## 📌 Phạm vi Release 1 Extended
 
-<table align="center" width="100%">
-  <tr>
-    <td align="center" width="33%" style="padding: 16px; background-color: #0f172a; border-radius: 10px;">
-      <h3>🧪 <b>1,357 / 1,357 Tests</b></h3>
-      <p><b>100% Test Coverage đỗ toàn bộ</b> trên 121 files test suite Vitest. Áp dụng Property-based testing & Fuzzing nghiêm ngặt.</p>
-    </td>
-    <td align="center" width="33%" style="padding: 16px; background-color: #0f172a; border-radius: 10px;">
-      <h3>🗺️ <b>Thuật toán TSP 2-Opt</b></h3>
-      <p><b>Tự động tối ưu hóa lộ trình</b> hành trình điểm đến theo bài toán Travelling Salesperson, tiết kiệm thời gian & nhiên liệu di chuyển.</p>
-    </td>
-    <td align="center" width="33%" style="padding: 16px; background-color: #0f172a; border-radius: 10px;">
-      <h3>💳 <b>VietQR EMVCo Offline</b></h3>
-      <p><b>Tạo mã QR Napas 247 cục bộ</b> chuẩn quốc tế EMVCo không phụ thuộc API bên thứ 3, quét thanh toán tức thời với mọi app ngân hàng.</p>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="33%" style="padding: 16px; background-color: #0f172a; border-radius: 10px;">
-      <h3>🌦️ <b>Open-Meteo Real-time</b></h3>
-      <p><b>Dự báo thời tiết & Radar cảnh báo</b> mưa bão theo thời gian thực cho từng điểm dừng, bảo đảm an toàn cho các hoạt động ngoài trời.</p>
-    </td>
-    <td align="center" width="33%" style="padding: 16px; background-color: #0f172a; border-radius: 10px;">
-      <h3>🔒 <b>Bảo mật AES-256-GCM</b></h3>
-      <p><b>Mã hóa số tài khoản ngân hàng</b> nhạy cảm tại server bằng AES-256-GCM. Mật khẩu băm an toàn qua thuật toán <b>scrypt</b> chuẩn OWASP.</p>
-    </td>
-    <td align="center" width="33%" style="padding: 16px; background-color: #0f172a; border-radius: 10px;">
-      <h3>🇻🇳 <b>26 Di sản & Danh thắng</b></h3>
-      <p><b>Kho cẩm nang du lịch 3 miền</b> Bắc - Trung - Nam tích hợp sẵn tọa độ GPS, dự toán ngân sách và lịch trình mẫu 3N2Đ thực tế.</p>
-    </td>
-  </tr>
-</table>
+Release 1 Extended giữ toàn bộ chức năng hiện có: quản lý chuyến đi/chi phí/đối soát, VietQR, ảnh hóa đơn riêng tư, Google OAuth và Email/Mật khẩu có OTP, Dark Mode, cẩm nang, Roadside POI, trợ lý AI, dự báo Open-Meteo và tối ưu thứ tự điểm bằng TSP 2-Opt.
+
+- **Tài chính:** tất cả số tiền dùng VND nguyên; trạng thái thanh toán và phân quyền được kiểm tra ở Route Handler.
+- **Dữ liệu tham khảo:** câu trả lời AI, cẩm nang, Roadside POI và dự báo thời tiết không phải dữ liệu giao dịch hoặc thông tin thời gian thực được bảo đảm; luôn đối chiếu với nguồn chính thức trước khi quyết định hành trình/thanh toán.
+- **Giới hạn thuật toán:** 2-Opt là heuristic tối ưu thứ tự điểm, không tính giao thông trực tiếp, ETA trực tiếp hoặc tối ưu đa phương tiện.
+- **Bằng chứng kiểm thử:** các kết quả lệnh kiểm tra được ghi nhận có thời điểm trong [`docs/REPORT_FACTS.md`](docs/REPORT_FACTS.md), không tuyên bố coverage khi chưa có báo cáo coverage.
 
 ---
 
@@ -320,7 +296,7 @@ sequenceDiagram
 | **Xác thực** | **Better Auth** | `^1.7.0` | Quản lý phiên, bảo mật Google OAuth 2.0 & Email OTP |
 | **Mã hóa (Crypto)**| **Node.js Crypto** | Built-in | AES-256-GCM bảo vệ STK, scrypt băm mật khẩu chuẩn OWASP |
 | **Dịch vụ Email** | **Resend** | `^6.9.4` | Gửi email chứa mã OTP đăng ký tài khoản với độ tin cậy cao |
-| **Thời tiết** | **Open-Meteo** | REST API | Cập nhật dự báo nhiệt độ, gió, mưa theo tọa độ GPS thời gian thực |
+| **Thời tiết** | **Open-Meteo** | REST API | Truy vấn dữ liệu dự báo theo tọa độ GPS; phụ thuộc dịch vụ bên ngoài |
 | **Kiểm thử** | **Vitest** | `^5.0.0` | Bộ kiểm thử tốc độ cao, Property-based testing & Mock testing |
 | **Hạ tầng & Edge** | **Vercel & Cloudflare** | Enterprise | Mạng phân phối Edge, WAF, DDoS Shield, Full (strict) SSL |
 
@@ -328,28 +304,15 @@ sequenceDiagram
 
 ## 🧪 Chất lượng mã nguồn & Kiểm thử (Testing)
 
-Dự án tuân thủ tôn chỉ **"Evidence Before Assertions"** với bộ kiểm thử toàn diện được thực thi bởi **Vitest**:
+Dự án tuân thủ tôn chỉ **"Evidence Before Assertions"**. Release gate chạy các lệnh sau; kết quả thực tế của lần xác minh gần nhất được lưu trong [`docs/REPORT_FACTS.md`](docs/REPORT_FACTS.md):
 
 ```bash
-$ npm test
-
- ✓ tests/unit/money/vietqr.test.ts (18 tests)
- ✓ tests/unit/money/split-equal.test.ts (24 tests)
- ✓ tests/unit/money/split-itemized.test.ts (32 tests)
- ✓ tests/unit/money/simplify-debts.test.ts (40 tests)
- ✓ tests/unit/geo/tsp-2opt.test.ts (26 tests)
- ✓ tests/unit/geo/haversine.test.ts (15 tests)
- ✓ tests/unit/geo/weather-open-meteo.test.ts (22 tests)
- ✓ tests/unit/crypto/aes-256-gcm.test.ts (19 tests)
- ✓ tests/integration/api/trips.test.ts (48 tests)
- ✓ tests/integration/api/expenses.test.ts (65 tests)
- ✓ tests/integration/api/settlement.test.ts (52 tests)
- ... [110 files khác]
-
- Test Files  121 passed (121)
-      Tests  1357 passed (1357)
-   Start at  14:30:12
-   Duration  16.35s (transform 3.12s, setup 1.25s, collect 4.18s, tests 7.80s)
+npx prisma generate
+npx tsc --noEmit
+npm run lint
+npm test
+npm run build
+git diff --check
 ```
 
 ### Các lớp bảo vệ chất lượng chính:

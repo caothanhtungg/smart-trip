@@ -1,8 +1,8 @@
-# PROJECT_CONTEXT.md — Smart Trip & Expense Planner (Release 1)
+# PROJECT_CONTEXT.md — Smart Trip & Expense Planner (Release 1 Extended)
 
 > Tài liệu ngữ cảnh và phạm vi triển khai của dự án.
 > Cập nhật từ tài liệu dự án hiện có. Khi có mâu thuẫn, cần nêu rõ mâu thuẫn và xin xác nhận trước khi thực hiện.
-> **Tình trạng triển khai hiện tại (Phase 3ZP — 24/10/2026):** Đã hoàn tất toàn bộ Backend API Release 1, xác thực Better Auth, mã hóa STK ngân hàng AES-256-GCM, đối soát công nợ & phân quyền chi tiêu, VietQR chuẩn EMVCo Napas 247 (UC18), QR mời (UC34), Lưu trữ ảnh hóa đơn bền vững (UC32), và GitHub Actions CI. Toàn bộ 75 test files / 1.121 tests offline đạt 100% passed.
+> **Tình trạng triển khai hiện tại:** Release 1 Extended giữ toàn bộ chức năng đã triển khai: Better Auth (Google OAuth và email/mật khẩu có OTP), mã hóa STK AES-256-GCM, đối soát công nợ/phân quyền chi tiêu, VietQR EMVCo Napas 247, QR mời, ảnh hóa đơn riêng tư, thời tiết, tối ưu lộ trình, cẩm nang, Roadside POI, AI Assistant, Dark Mode và GitHub Actions CI. Số liệu kiểm thử chỉ được ghi nhận sau lần chạy release verification gần nhất trong `docs/REPORT_FACTS.md`.
 
 ## 1. Tổng quan sản phẩm
 
@@ -17,20 +17,18 @@ Release 1 tập trung vào:
 - Tham gia bằng link/mã/QR và luồng yêu cầu nhận diện một thành viên chưa có tài khoản.
 
 ### Release 1 Extended — đã duyệt
-> **Nguồn phê duyệt:** Người dùng xác nhận ngày 05/11/2026. Đây là phần mở rộng được duyệt của Release 1, không mặc định mở rộng sang các tính năng liên quan khác.
+> **Nguồn phê duyệt:** Người dùng xác nhận giữ toàn bộ chức năng đang có. Các khả năng dưới đây là phạm vi chính thức của Release 1 Extended; không suy diễn rằng các tính năng lân cận cũng đã được duyệt.
 
-- **Dự báo thời tiết:** dùng Open-Meteo cho thông tin dự báo tại điểm đến theo phạm vi triển khai hiện tại.
-- **Tối ưu lộ trình:** dùng thuật toán TSP 2-Opt cho lịch trình theo phạm vi triển khai hiện tại.
-- Không cam kết dữ liệu giao thông thời gian thực, ETA thời gian thực, tối ưu đa phương tiện, hoặc bất kỳ khả năng thời tiết/lộ trình nâng cao nào chưa được duyệt riêng.
+- **Xác thực:** Google OAuth và Email/Mật khẩu; đăng ký email yêu cầu OTP 6 chữ số qua email.
+- **Trải nghiệm mở rộng:** Cẩm nang/Khám phá, Dark Mode, Roadside POI và Trợ lý du lịch AI.
+- **Lập kế hoạch:** dự báo từ Open-Meteo và tối ưu thứ tự điểm bằng TSP 2-Opt.
+- **Giới hạn vận hành:** AI có thể dùng fallback cục bộ; nội dung AI, cẩm nang, Roadside POI và dự báo thời tiết chỉ có tính tham khảo, không phải dữ liệu giao dịch hay thời gian thực được bảo đảm. Không cam kết giao thông/ETA thời gian thực hoặc tối ưu đa phương tiện.
 
-### Ngoài phạm vi Release 1
+### Ngoài phạm vi Release 1 Extended
 Không tự thêm các tính năng sau nếu chưa được người dùng duyệt:
-- Đăng nhập bằng email/mật khẩu.
-- Trang "Khám phá", "Cẩm nang", "Bảng giá".
 - SMS, xác thực hai yếu tố, số điện thoại.
 - Chọn ngôn ngữ (UI cố định tiếng Việt).
 - Đa tiền tệ (chỉ VND).
-- Chế độ tối (dark mode).
 - Biểu đồ thống kê.
 - Mọi câu quảng cáo về số lượng người dùng.
 - “Ví chuyến đi” (Trip Wallet).
@@ -284,12 +282,12 @@ Trước khi thêm trạng thái hoặc modal, đối chiếu bảng UI trong b�
 5. **Mã mời (invite_code):** ✅ **ĐÃ DUYỆT** (Nguồn: Người dùng duyệt ngày 19/10/2026 & 20/10/2026). Giữ nguyên chuẩn `varchar(13)` trong ERD và codebase (`trips.invite_code`). Server sinh đúng 12 ký tự ngẫu nhiên bằng bộ sinh số an toàn mật mã `crypto` (loại bỏ triệt để các ký tự dễ nhầm lẫn `0`, `O`, `1`, `I`, `L` — bảng mã Base31: `23456789ABCDEFGHJKMNPQRSTUVWXYZ`). Lưu trữ và hiển thị dạng `XXXXXX-XXXXXX` (đúng 13 ký tự). Tra cứu chuẩn hóa đầu vào: tự động loại bỏ khoảng trắng và dấu gạch nối, chuyển in hoa, kiểm tra đúng 12 ký tự Base31 hợp lệ và tự động chèn dấu gạch nối sau ký tự thứ 6 trước khi truy vấn DB. Giữ nguyên commit `b15c467`, không rollback.
 6. **Giảm giá trong chia theo món (discount):** ✅ **ĐÃ DUYỆT CHỌN PHƯƠNG ÁN B** (Nguồn: Người dùng duyệt ngày 18/10/2026). Chưa hỗ trợ dòng giảm giá số âm trong Release 1 để bảo toàn mô hình ERD (`expense_items.amount > 0` và `expense_shares.amount >= 0`). Nếu có khuyến mãi/voucher, người dùng tự trừ trước vào số tiền món hoặc tổng tiền hóa đơn.
 7. **Đối tượng chịu thuế VAT & phí dịch vụ (surcharge):** ✅ **ĐÃ DUYỆT** (Nguồn: Người dùng duyệt ngày 18/10/2026). Chỉ những thành viên có ít nhất 1 món trong hóa đơn mới cùng chia sẻ dòng Thuế & phí dịch vụ. Thành viên không ăn món nào trong hóa đơn (0 món) thì không phải chịu phụ phí của hóa đơn đó.
-8. **Đăng nhập (Authentication):** ✅ **ĐÃ DUYỆT & TRIỂN KHAI** (Nguồn: Người dùng duyệt ngày 20/10/2026). Sử dụng **Better Auth** với duy nhất Google OAuth provider, tích hợp Prisma adapter. Tuyệt đối không dùng Auth.js (NextAuth). Next.js 16 sử dụng `proxy.ts` thay cho `middleware.ts`.
+8. **Đăng nhập (Authentication):** ✅ **ĐÃ DUYỆT & TRIỂN KHAI**. Sử dụng **Better Auth** với Google OAuth và Email/Mật khẩu. Luồng đăng ký email phải xác thực OTP 6 chữ số lưu tập trung trong PostgreSQL; mã OTP được băm SHA-256, so sánh constant-time, có TTL/giới hạn lần thử/rate limit và chỉ dùng một lần. Tuyệt đối không dùng Auth.js (NextAuth). Next.js 16 sử dụng `proxy.ts` thay cho `middleware.ts`.
 9. **Mô hình hóa phụ phí (Surcharge Persistence):** ✅ **ĐÃ DUYỆT CHỌN PHƯƠNG ÁN C** (Nguồn: Người dùng duyệt ngày 20/10/2026). Bổ sung cột `surcharge_amount integer NOT NULL DEFAULT 0` kèm ràng buộc `CHECK (surcharge_amount >= 0)` trực tiếp vào bảng `expenses`. Không sửa đổi cấu trúc bảng `expense_items`. Phụ phí chỉ phân bổ cho thành viên có món ăn trong khoản chi; chia đều tiền phụ phí, phần dư nguyên (remainder) phân bổ theo thứ tự `join_order`.
 10. **Mã hóa số tài khoản ngân hàng (Bank Account Encryption):** ✅ **ĐÃ DUYỆT & TRIỂN KHAI** (Nguồn: Người dùng duyệt ngày 20/10/2026). Mã hóa đối xứng **AES-256-GCM** tại tầng ứng dụng server. Khóa 32-byte (256-bit) lưu trong biến môi trường chỉ ở server `BANK_ENCRYPTION_KEY` (chuỗi hex 64 ký tự, tuyệt đối không có tiền tố `NEXT_PUBLIC_`). Cột `bank_account_no varchar(255)` lưu chuỗi định dạng `iv:authTag:ciphertext`. Cột `bank_account_key_version integer NOT NULL DEFAULT 1` theo dõi phiên bản khóa. Quy trình đổi khóa thủ công qua script bảo trì một lần. Trường hợp mất khóa, bắt lỗi giải mã an toàn và yêu cầu người dùng nhập lại STK tại trang Cài đặt / Hồ sơ cá nhân. Không sử dụng dịch vụ KMS đám mây.
 11. **Chuông thông báo (Notification Bell):** ✅ **ĐÃ DUYỆT** (Nguồn: Người dùng duyệt ngày 20/10/2026). Loại bỏ hoàn toàn khỏi phạm vi Release 1 (ẩn nút chuông thông báo trên Header, bảo lưu mã nguồn component cho Release sau). Không tạo bảng `notifications` trong cơ sở dữ liệu.
 12. **Lưu trữ ảnh hóa đơn bền vững (UC32):** ✅ **ĐÃ TRIỂN KHAI (Phase 3ZP)**. Xác thực Magic Bytes (JPEG/PNG/WebP), kiểm tra giới hạn dung lượng 5MB, sinh UUID object key ngẫu nhiên. Kiến trúc Private Storage Bucket kết hợp Route Handler proxy có phân quyền (`/api/trips/[id]/receipts/[fileId]`). Hỗ trợ Supabase REST Storage Provider và Memory Storage Provider cho unit/offline test. Cấu hình bucket trên Supabase Staging/Production đánh dấu: **NOT VERIFIED** (phụ thuộc thao tác hạ tầng).
-13. **GitHub Actions CI/CD:** ✅ **ĐÃ TRIỂN KHAI (Phase 3ZP)**. Workflow `.github/workflows/ci.yml` tự động chạy khi push/PR: `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm test` offline mà không yêu cầu secret thật hay database bên ngoài.
+13. **GitHub Actions CI/CD:** ✅ **ĐÃ TRIỂN KHAI**. Workflow `.github/workflows/ci.yml` tự động chạy khi push/PR: `npm ci`, `npx prisma generate`, `npx tsc --noEmit`, `npm run lint`, `npm test` và `npm run build` với biến môi trường CI giả lập, không dùng secret thật hay database bên ngoài.
 
 
 ## 12. Quy tắc bảo vệ tài liệu nguồn

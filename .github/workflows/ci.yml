@@ -49,3 +49,6 @@ jobs:
 
       - name: Run Vitest Offline Test Suite
         run: npm test
+
+      - name: Build production bundle
+        run: npm run build
