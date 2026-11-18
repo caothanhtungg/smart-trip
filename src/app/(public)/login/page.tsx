@@ -11,8 +11,6 @@ import {
   User,
   Loader2,
   RotateCw,
-  Copy,
-  Check,
   AlertCircle,
   CheckCircle2,
   Info,
@@ -42,7 +40,7 @@ function LoginUrlListener({
       errorList.includes("google_oauth");
 
     if (errorList.includes("account_not_linked")) {
-      onError("Tài khoản email này đã được tạo trước đó. Hệ thống đã mở liên kết tự động, vui lòng bấm đăng nhập lại bằng Google.");
+      onError("Email này chưa được liên kết với Google hoặc chưa xác minh. Vui lòng đăng nhập bằng email và mật khẩu để đảm bảo an toàn.");
     } else if (errorList.includes("access_denied")) {
       onError("Bạn đã hủy thao tác đăng nhập bằng Google.");
     } else if (isGoogleOAuth) {
@@ -99,12 +97,9 @@ export default function LoginPage() {
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
 
   // OTP states
-  const [generatedOtp, setGeneratedOtp] = React.useState<string>("");
   const [otpDigits, setOtpDigits] = React.useState<string[]>(["", "", "", "", "", ""]);
   const [resendCooldown, setResendCooldown] = React.useState<number>(60);
-  const [copiedOtp, setCopiedOtp] = React.useState(false);
   const [isDelivered, setIsDelivered] = React.useState<boolean>(false);
-  const [, setSandboxNotice] = React.useState<string | null>(null);
   const otpInputsRef = React.useRef<(HTMLInputElement | null)[]>([]);
 
   // Timer countdown for OTP resend
@@ -226,15 +221,14 @@ export default function LoginPage() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok || data.error) {
-        setAuthError(data.error || "Không thể gửi mã xác thực. Vui lòng thử lại.");
+        const errorMsg = typeof data.error === "object" ? data.error?.message : data.error;
+        setAuthError(errorMsg || "Không thể gửi mã xác thực. Vui lòng thử lại.");
         setIsSubmitting(false);
         return;
       }
 
       const delivered = Boolean(data.delivered || data.data?.delivered);
       setIsDelivered(delivered);
-      setGeneratedOtp(data.demoOtp || data.data?.demoOtp || "");
-      setSandboxNotice(data.sandboxNotice || data.data?.sandboxNotice || null);
       setOtpDigits(["", "", "", "", "", ""]);
       setResendCooldown(60);
       setSignupStep("otp");
@@ -360,20 +354,19 @@ export default function LoginPage() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok || data.error) {
-        setAuthError(data.error || "Không thể gửi lại mã OTP. Vui lòng thử lại.");
+        const errorMsg = typeof data.error === "object" ? data.error?.message : data.error;
+        setAuthError(errorMsg || "Không thể gửi lại mã OTP. Vui lòng thử lại.");
         return;
       }
 
       const delivered = Boolean(data.delivered || data.data?.delivered);
       setIsDelivered(delivered);
-      setGeneratedOtp(data.demoOtp || data.data?.demoOtp || "");
-      setSandboxNotice(data.sandboxNotice || data.data?.sandboxNotice || null);
       setResendCooldown(60);
       setOtpDigits(["", "", "", "", "", ""]);
       setAuthSuccess(
         delivered
           ? "Đã gửi lại mã xác thực mới đến email của bạn!"
-          : "Đã tạo mã xác thực mới (xem bên dưới)!"
+          : "Không thể xác nhận trạng thái gửi email. Vui lòng thử lại sau."
       );
       otpInputsRef.current[0]?.focus();
     } catch {
@@ -381,16 +374,6 @@ export default function LoginPage() {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleAutoFillOtp = () => {
-    if (!generatedOtp) return;
-    const digits = generatedOtp.split("").slice(0, 6);
-    setOtpDigits(digits);
-    setCopiedOtp(true);
-    resetFormFeedback();
-    setTimeout(() => setCopiedOtp(false), 2000);
-    otpInputsRef.current[5]?.focus();
   };
 
   return (
@@ -638,44 +621,16 @@ export default function LoginPage() {
                     </p>
                   </div>
 
-                  {/* Delivery Status or Sandbox Box */}
-                  {isDelivered ? (
-                    <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-900 dark:text-emerald-200 text-xs space-y-1 text-left">
-                      <div className="flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span>Email đã gửi thành công!</span>
-                      </div>
-                      <p className="text-[11px] text-emerald-800/90 dark:text-emerald-300/80 leading-relaxed">
-                        Vui lòng kiểm tra hộp thư đến (hoặc spam) của <strong>{email}</strong> để lấy mã OTP.
-                      </p>
+                  {/* Delivery Status */}
+                  <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-900 dark:text-emerald-200 text-xs space-y-1 text-left">
+                    <div className="flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span>{isDelivered ? "Email đã gửi thành công!" : "Kiểm tra email để lấy mã OTP"}</span>
                     </div>
-                  ) : (
-                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs space-y-1.5 text-left">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold flex items-center gap-1 text-amber-800 dark:text-amber-300 text-[11px]">
-                          Chế độ thử nghiệm
-                        </span>
-                        {generatedOtp ? (
-                          <button
-                            type="button"
-                            onClick={handleAutoFillOtp}
-                            className="text-[11px] font-bold text-cerulean dark:text-[#38BDF8] hover:underline cursor-pointer flex items-center gap-1"
-                          >
-                            {copiedOtp ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-                            <span>{copiedOtp ? "Đã điền" : "Tự động điền"}</span>
-                          </button>
-                        ) : null}
-                      </div>
-                      {generatedOtp ? (
-                        <div className="flex items-center gap-2 pt-0.5">
-                          <span className="text-[11px] text-text-muted dark:text-slate-300">Mã:</span>
-                          <strong className="font-mono text-sm tracking-widest text-yale-blue dark:text-white px-2 py-0.5 rounded bg-white dark:bg-[#1A2337] border border-amber-500/30">
-                            {generatedOtp}
-                          </strong>
-                        </div>
-                      ) : null}
-                    </div>
-                  )}
+                    <p className="text-[11px] text-emerald-800/90 dark:text-emerald-300/80 leading-relaxed">
+                      Vui lòng kiểm tra hộp thư đến (hoặc spam) của <strong>{email}</strong> để lấy mã OTP.
+                    </p>
+                  </div>
 
                   {/* 6 OTP Inputs */}
                   <form onSubmit={handleVerifyOtpAndCreateAccount} className="space-y-4">

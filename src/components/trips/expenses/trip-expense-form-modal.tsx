@@ -599,7 +599,7 @@ function TripExpenseFormModalInner({
                       </select>
                       {!isHost && (
                         <span className="text-[11px] text-text-muted">
-                          Quy tắc R18: Thành viên chỉ được ghi nhận khoản chi do chính mình trả.
+                          Thành viên chỉ được ghi nhận khoản chi do chính mình trả.
                         </span>
                       )}
                       {errors.paidByMemberId && (
@@ -909,7 +909,7 @@ function TripExpenseFormModalInner({
                                 {share.hasRemainderExtra && (
                                   <span
                                     className="w-4 h-4 rounded-full bg-cerulean/15 text-cerulean flex items-center justify-center text-[10px] font-bold cursor-help"
-                                    title="Nhận +1 ₫ lẻ do phép chia nguyên có phần dư (Quy tắc R4)"
+                                    title="Nhận +1 ₫ lẻ do phép chia nguyên có phần dư"
                                   >
                                     i
                                   </span>

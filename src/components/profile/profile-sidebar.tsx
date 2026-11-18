@@ -7,7 +7,6 @@ import { spring } from "@animate-ui/react/utils/motion";
 import {
   User,
   Landmark,
-  Shield,
   LogOut,
   CheckCircle,
   BadgeCheck,
@@ -172,30 +171,6 @@ export function ProfileSidebar({ activeSection, onSelectSection }: ProfileSideba
             <span className="px-2 py-0.5 bg-tropical-teal/15 text-yale-blue dark:text-sky-300 rounded text-[10px] font-semibold tracking-wide relative z-10">
               VietQR
             </span>
-          </motion.button>
-
-          {/* Item 3: Notification & Security */}
-          <motion.button
-            type="button"
-            onClick={() => onSelectSection("thong-bao-bao-mat")}
-            whileHover={{ x: 2 }}
-            whileTap={{ scale: 0.98 }}
-            transition={spring.press}
-            className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition-colors relative cursor-pointer ${
-              activeSection === "thong-bao-bao-mat"
-                ? "text-cerulean dark:text-sky-400"
-                : "text-text-muted hover:bg-hover-row/60 hover:text-yale-blue dark:hover:text-white"
-            }`}
-          >
-            {activeSection === "thong-bao-bao-mat" && (
-              <motion.div
-                layoutId="profile-sidebar-active-indicator"
-                className="absolute inset-0 bg-hover-row dark:bg-[#1E2A42] rounded-xl border-l-[3px] border-cerulean dark:border-sky-400 shadow-2xs"
-                transition={spring.selection}
-              />
-            )}
-            <Shield className="w-4 h-4 shrink-0 relative z-10" />
-            <span className="relative z-10">Thông báo &amp; Bảo mật</span>
           </motion.button>
 
           <div className="h-px w-full bg-divider-border my-1" />

@@ -12,6 +12,28 @@ const BANK_BIN_REGEX = /^[0-9]{6,10}$/;
  */
 const BANK_ACCOUNT_NO_REGEX = /^[0-9A-Za-z]{6,20}$/;
 
+const SAFE_DATA_IMAGE_REGEX =
+  /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const MAX_AVATAR_URL_LENGTH = 2048;
+const MAX_AVATAR_DATA_URI_LENGTH = 2_000_000;
+
+export function isValidAvatarUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (SAFE_DATA_IMAGE_REGEX.test(trimmed)) {
+    return trimmed.length <= MAX_AVATAR_DATA_URI_LENGTH;
+  }
+  if (trimmed.length > MAX_AVATAR_URL_LENGTH) {
+    return false;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Schema xác thực dữ liệu cập nhật thông tin cá nhân và tài khoản ngân hàng.
  * PATCH /api/me
@@ -41,6 +63,11 @@ export const UpdateCurrentUserProfileSchema = z
       .optional(),
     avatarUrl: z
       .string()
+      .trim()
+      .refine(
+        (val) => isValidAvatarUrl(val),
+        "Ảnh đại diện phải là URL https/http hợp lệ hoặc dữ liệu ảnh PNG/JPEG/WEBP/GIF."
+      )
       .nullable()
       .optional(),
     bankBin: z

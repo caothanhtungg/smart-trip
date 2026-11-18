@@ -76,4 +76,23 @@ describe('getWeatherForecast', () => {
     const info = await getWeatherForecast(11.9404, 108.4583, '2026-10-27');
     expect(info).toBeNull();
   });
+
+  it('trả về null khi ngày yêu cầu nằm ngoài khoảng dự báo trả về', async () => {
+    const mockResponse = {
+      daily: {
+        time: ['2026-10-27', '2026-10-28'],
+        weathercode: [0, 2],
+        temperature_2m_max: [24.5, 22.0],
+        precipitation_probability_max: [10, 30],
+      },
+    };
+
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockResponse,
+    });
+
+    const info = await getWeatherForecast(11.9404, 108.4583, '2026-12-31');
+    expect(info).toBeNull();
+  });
 });

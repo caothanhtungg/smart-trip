@@ -62,6 +62,8 @@ export function TripEditInfoModal({
 
   if (!isOpen) return null;
 
+  const isCompletedArchiveOnly = trip.status === "COMPLETED";
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
@@ -133,10 +135,14 @@ export function TripEditInfoModal({
         <div className="flex items-start justify-between pb-4 border-b border-divider-border mb-5">
           <div>
             <h3 id="edit-trip-title" className="text-xl font-bold text-yale-blue">
-              Chỉnh sửa thông tin chuyến đi
+              {isCompletedArchiveOnly
+                ? "Lưu trữ chuyến đi"
+                : "Chỉnh sửa thông tin chuyến đi"}
             </h3>
             <p className="text-xs text-text-muted mt-0.5">
-              Cập nhật tên, điểm đến, thời gian hoặc ngân sách dự kiến (UC23)
+              {isCompletedArchiveOnly
+                ? "Chuyến đi đã hoàn tất và chốt sổ. Bạn có thể lưu trữ để khóa chỉnh sửa vĩnh viễn."
+                : "Cập nhật tên, điểm đến, thời gian hoặc ngân sách dự kiến"}
             </p>
           </div>
           <button
@@ -150,7 +156,56 @@ export function TripEditInfoModal({
           </button>
         </div>
 
-        {/* Form */}
+        {/* Form or Archive-only Panel */}
+        {isCompletedArchiveOnly ? (
+          <div className="flex flex-col gap-4">
+            <div className="p-4 bg-functional-warning-bg/70 rounded-xl border border-functional-warning/30 flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-functional-warning shrink-0 mt-0.5" />
+              <p className="text-xs text-yale-blue leading-relaxed">
+                Lưu trữ chuyến đi sẽ chuyển trạng thái sang <strong>Lưu trữ</strong>. Sau khi lưu trữ, mọi dữ liệu lịch trình và chi tiêu sẽ ở chế độ chỉ đọc.
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-divider-border">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isArchiving}
+                className="h-11 px-5 rounded-xl text-text-muted font-semibold text-sm hover:bg-hover-row transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Đóng
+              </button>
+              {onArchive && (
+                <button
+                  type="button"
+                  disabled={isArchiving}
+                  onClick={async () => {
+                    if (!onArchive || isArchiving) return;
+                    setIsArchiving(true);
+                    try {
+                      await onArchive();
+                      onClose();
+                    } finally {
+                      setIsArchiving(false);
+                    }
+                  }}
+                  className="h-11 px-6 rounded-xl bg-functional-warning text-white font-semibold text-sm hover:bg-functional-warning/90 shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {isArchiving ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Đang lưu trữ...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Archive className="w-4 h-4" />
+                      <span>Xác nhận lưu trữ</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {/* Trip Name */}
           <div className="flex flex-col gap-1.5">
@@ -270,7 +325,7 @@ export function TripEditInfoModal({
                   className="text-xs text-text-muted hover:text-functional-warning flex items-center gap-1.5 cursor-pointer font-medium"
                 >
                   <Archive className="w-3.5 h-3.5" />
-                  <span>Lưu trữ chuyến đi này (UC24, Rule R15)</span>
+                  <span>Lưu trữ chuyến đi này</span>
                 </button>
               ) : (
                 <div className="p-3 bg-functional-warning-bg/70 rounded-xl border border-functional-warning/30 flex flex-col gap-2">
@@ -348,6 +403,7 @@ export function TripEditInfoModal({
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

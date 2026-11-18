@@ -176,7 +176,7 @@ export function InviteCodeModal({ isOpen, onClose }: InviteCodeModalProps) {
                 <span>Quy định bảo mật & tra cứu:</span>
               </div>
               <p className="leading-relaxed">
-                Hệ thống xác minh mã mời thực tế từ máy chủ. Theo Quy tắc R19, lịch trình chi tiết và danh sách chi tiêu sẽ chỉ được mở sau khi bạn chính thức tham gia chuyến đi.
+                Hệ thống xác minh mã mời thực tế từ máy chủ. Lịch trình chi tiết và danh sách chi tiêu sẽ chỉ được mở sau khi bạn chính thức tham gia chuyến đi.
               </p>
             </div>
 
@@ -288,7 +288,7 @@ export function InviteCodeModal({ isOpen, onClose }: InviteCodeModalProps) {
                 <div className="p-3 rounded-xl bg-ocean-mist/20 border border-cerulean/20 text-xs text-yale-blue flex items-start gap-2 leading-relaxed">
                   <ShieldCheck className="w-4 h-4 text-cerulean shrink-0 mt-0.5" />
                   <span>
-                    <strong>Bảo mật R19:</strong> Lịch trình chi tiết, danh sách chi tiêu và công nợ nhóm được bảo mật tuyệt đối cho đến khi bạn chính thức gia nhập chuyến đi.
+                    <strong>Bảo mật thông tin:</strong> Lịch trình chi tiết, danh sách chi tiêu và công nợ nhóm được bảo mật tuyệt đối cho đến khi bạn chính thức gia nhập chuyến đi.
                   </span>
                 </div>
               </div>

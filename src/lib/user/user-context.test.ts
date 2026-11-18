@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { UserProfile, NotificationItem } from "@/types/user";
+import { UserApiError } from "@/lib/services/user-api";
+import { mapUserMutationErrorResult } from "./user-context";
 
 describe("User Profile & Notification Defaults", () => {
   it("ensures initial empty profile has no hardcoded personal or bank data", () => {
@@ -24,5 +26,16 @@ describe("User Profile & Notification Defaults", () => {
     const unreadCount = initialNotifications.filter((n) => !n.isRead).length;
     expect(unreadCount).toBe(0);
   });
-});
 
+  it("returns failure (never fake success) when user profile mutations fail with 401 Unauthorized", () => {
+    const res = mapUserMutationErrorResult(
+      new UserApiError("Unauthorized", 401, "UNAUTHORIZED"),
+      "Cập nhật thất bại."
+    );
+    expect(res.success).toBe(false);
+    expect(res.message).toContain("Phiên đăng nhập");
+
+    const generic = mapUserMutationErrorResult(new Error("Lỗi server"), "Cập nhật thất bại.");
+    expect(generic).toEqual({ success: false, message: "Lỗi server" });
+  });
+});

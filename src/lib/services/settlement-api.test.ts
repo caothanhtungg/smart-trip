@@ -364,7 +364,6 @@ describe("Settlement API Client Service (src/lib/services/settlement-api)", () =
         bankAccountMasked: "**** **** 1234",
         recipientName: "TRAN THI B",
         qrDataUrl: "data:image/png;base64,mock-qr-data",
-        qrPayload: "00020101021238...",
       };
 
       mockFetch.mockResolvedValueOnce(

@@ -124,7 +124,7 @@ export function detectTimeConflict(
 }
 
 /**
- * Sắp xếp các địa điểm trong ngày theo thời gian bắt đầu tăng dần.
+ * Sắp xếp các địa điểm trong ngày theo thứ tự lộ trình (sortOrder), sau đó mới theo giờ bắt đầu tăng dần.
  */
 export function sortItineraryItems(items: ItineraryItem[]): ItineraryItem[] {
   return [...items].sort((a, b) => {
@@ -132,15 +132,15 @@ export function sortItineraryItems(items: ItineraryItem[]): ItineraryItem[] {
     if (a.dayDate !== b.dayDate) {
       return a.dayDate.localeCompare(b.dayDate);
     }
-    // 2. Sắp xếp theo giờ bắt đầu
+    // 2. Ưu tiên thứ tự lộ trình đã lưu (kể cả sau khi chạy TSP 2-Opt)
+    if (a.sortOrder !== b.sortOrder) {
+      return a.sortOrder - b.sortOrder;
+    }
+    // 3. Sắp xếp theo giờ bắt đầu nếu cùng sortOrder
     const aStart = timeStringToMinutes(a.startTime) ?? 0;
     const bStart = timeStringToMinutes(b.startTime) ?? 0;
     if (aStart !== bStart) {
       return aStart - bStart;
-    }
-    // 3. Sắp xếp theo sortOrder hoặc tên
-    if (a.sortOrder !== b.sortOrder) {
-      return a.sortOrder - b.sortOrder;
     }
     return a.placeName.localeCompare(b.placeName);
   });

@@ -12,6 +12,22 @@ interface RouteOptimizationBarProps {
   isLocked?: boolean;
 }
 
+/**
+ * Extracts a human-readable error message from standard API error envelopes or legacy responses.
+ */
+export function extractOptimizeErrorMessage(json: unknown): string {
+  if (json && typeof json === 'object') {
+    const obj = json as { error?: { message?: unknown }; message?: unknown };
+    if (typeof obj.error?.message === 'string' && obj.error.message.trim()) {
+      return obj.error.message;
+    }
+    if (typeof obj.message === 'string' && obj.message.trim()) {
+      return obj.message;
+    }
+  }
+  return 'Không thể tối ưu lộ trình';
+}
+
 export function RouteOptimizationBar({
   tripId,
   dayDate,
@@ -20,7 +36,6 @@ export function RouteOptimizationBar({
   isLocked = false,
 }: RouteOptimizationBarProps) {
   const [isOptimizing, setIsOptimizing] = useState(false);
-  const [autoOptimize, setAutoOptimize] = useState(true);
   const { toast } = useToast();
 
   const handleOptimizeNow = async () => {
@@ -36,7 +51,7 @@ export function RouteOptimizationBar({
 
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json.message || 'Không thể tối ưu lộ trình');
+        throw new Error(extractOptimizeErrorMessage(json));
       }
 
       await onOptimized();
@@ -45,7 +60,8 @@ export function RouteOptimizationBar({
         'success'
       );
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Lỗi khi tối ưu lộ trình, vui lòng thử lại sau';
+      const msg =
+        err instanceof Error ? err.message : 'Lỗi khi tối ưu lộ trình, vui lòng thử lại sau';
       toast(msg, 'error');
     } finally {
       setIsOptimizing(false);
@@ -74,16 +90,6 @@ export function RouteOptimizationBar({
       </div>
 
       <div className="flex items-center gap-3.5 self-end sm:self-auto">
-        <label className="flex items-center gap-2 text-xs font-semibold text-yale-blue cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={autoOptimize}
-            onChange={(e) => setAutoOptimize(e.target.checked)}
-            className="w-4 h-4 rounded-md text-cerulean border-border-hairline focus:ring-cerulean cursor-pointer"
-          />
-          <span>Tự động tối ưu</span>
-        </label>
-
         <button
           type="button"
           disabled={itemCount <= 1 || isLocked || isOptimizing}

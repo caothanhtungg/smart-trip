@@ -2,6 +2,7 @@ import {
   apiSuccess,
   handleApiError,
   NotFoundError,
+  ValidationError,
 } from "@/lib/api";
 import { requireTripMembership, isValidUuid } from "@/lib/api/auth-guard";
 import { PaymentMethodSchema } from "@/lib/validation/settlement-api";
@@ -19,8 +20,7 @@ const MarkPaidBodySchema = z
   .object({
     paymentMethod: PaymentMethodSchema.default("BANK_TRANSFER"),
   })
-  .optional()
-  .default({ paymentMethod: "BANK_TRANSFER" });
+  .strict();
 
 /**
  * POST /api/trips/[id]/transfers/[transferId]/mark-paid
@@ -41,14 +41,20 @@ export async function POST(
     const { member: callerMember } = await requireTripMembership(tripId);
 
     let paymentMethod: "BANK_TRANSFER" | "CASH" = "BANK_TRANSFER";
-    try {
-      const body = await req.json();
-      const parsed = MarkPaidBodySchema.safeParse(body);
-      if (parsed.success && parsed.data?.paymentMethod) {
-        paymentMethod = parsed.data.paymentMethod;
+    const rawText = await req.text();
+    if (rawText.trim() !== "") {
+      let body: unknown;
+      try {
+        body = JSON.parse(rawText);
+      } catch {
+        throw new ValidationError("Dữ liệu JSON gửi lên không hợp lệ.");
       }
-    } catch {
-      // Body can be empty for simple POST
+
+      const parsed = MarkPaidBodySchema.safeParse(body);
+      if (!parsed.success) {
+        throw parsed.error;
+      }
+      paymentMethod = parsed.data.paymentMethod;
     }
 
     try {

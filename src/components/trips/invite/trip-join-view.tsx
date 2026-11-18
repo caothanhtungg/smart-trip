@@ -575,7 +575,7 @@ export function TripJoinView({ code, initialPreviewData }: TripJoinViewProps) {
               <ShieldCheck className="w-5 h-5 text-cerulean shrink-0 mt-0.5" />
               <div>
                 <strong className="font-semibold text-cerulean block mb-0.5">
-                  Bảo mật tài chính & lịch trình (Quy tắc R19)
+                  Bảo mật tài chính &amp; lịch trình
                 </strong>
                 <span>
                   Thông tin lịch trình chi tiết, danh sách chi tiêu và công nợ nhóm được bảo mật tuyệt

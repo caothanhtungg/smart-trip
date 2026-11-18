@@ -43,6 +43,10 @@ import {
   sortItineraryItems,
   validateItineraryItemForm,
 } from "@/lib/itinerary/validation";
+import {
+  computeMemberUserBalance,
+  countPaidExpensesByMember,
+} from "@/lib/trips/balance";
 import { canEditExpense, canDeleteExpense } from "@/lib/validation/expense";
 import {
   validateGuestMemberForm,
@@ -890,6 +894,22 @@ export function TripSessionProvider({
       activeMembersCount > 0 ? activeMembersCount : 1
     );
     const userSpent = calculateUserSpent(sessionExpenses, currentMemberId);
+    const paidActivitiesCount = countPaidExpensesByMember(
+      sessionExpenses,
+      currentMemberId
+    );
+    const activeSettlementTransfers = isRealTrip
+      ? serverSettlement?.status === "ACTIVE"
+        ? serverSettlement.transfers
+        : null
+      : sessionStatus !== "ACTIVE"
+      ? effectiveTransfers
+      : null;
+    const userBalance = computeMemberUserBalance({
+      memberId: currentMemberId,
+      expenses: sessionExpenses,
+      activeSettlementTransfers,
+    });
 
     const detailMembers: TripMemberDetail[] = sessionMembers.map((m) => {
       const memberSpent = sessionExpenses
@@ -919,8 +939,10 @@ export function TripSessionProvider({
       isOverBudget,
       overBudgetAmount,
       expenseCount: sessionExpenses.length,
+      paidActivitiesCount,
       avgSpentPerPerson,
       userSpent,
+      userBalance,
       expenses: sessionExpenses,
       recentExpenses: recent,
       itineraryItems: sessionItinerary,
@@ -936,6 +958,9 @@ export function TripSessionProvider({
     sessionTotalSpent,
     currentMemberId,
     currentRole,
+    isRealTrip,
+    serverSettlement,
+    effectiveTransfers,
   ]);
 
   const handleAddExpense = React.useCallback((newExpense: TripExpense) => {

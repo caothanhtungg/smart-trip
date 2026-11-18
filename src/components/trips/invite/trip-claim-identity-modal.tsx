@@ -395,7 +395,7 @@ function TripClaimIdentityDialog({
                 <strong className="font-semibold text-cerulean">« {selectedPlaceholderName} »</strong>.
                 Yêu cầu nhận diện sẽ được gửi tới Trưởng nhóm{" "}
                 <strong className="font-semibold text-yale-blue">{previewData.hostName}</strong> xem
-                xét và phê duyệt trước khi bạn có thể truy cập vào chuyến đi (Rule R13, R20).
+                xét và phê duyệt trước khi bạn có thể truy cập vào chuyến đi.
               </div>
             </div>
           )}

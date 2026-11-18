@@ -32,6 +32,22 @@ const INITIAL_PROFILE = EMPTY_PROFILE;
 
 const INITIAL_NOTIFICATIONS: NotificationItem[] = [];
 
+export function mapUserMutationErrorResult(
+  err: unknown,
+  fallbackMessage: string
+): { success: false; message: string } {
+  if (err instanceof UserApiError && err.status === 401) {
+    return {
+      success: false,
+      message: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    };
+  }
+  return {
+    success: false,
+    message: err instanceof Error && err.message.trim() ? err.message : fallbackMessage,
+  };
+}
+
 interface UserProfileContextValue {
   profile: UserProfile;
   isLoading: boolean;
@@ -163,28 +179,7 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
       setProfile(mapDtoToUserProfile(updatedDto));
       return { success: true };
     } catch (err) {
-      // Nếu API trả lỗi (hoặc offline mock fallback), nếu là lỗi validation server thì trả lỗi
-      if (err instanceof UserApiError && err.status === 400) {
-        return {
-          success: false,
-          message: err.message,
-        };
-      }
-      // Khi offline / local mock: nếu không kết nối được server, cập nhật tạm state
-      if (err instanceof UserApiError && err.status === 401) {
-        setProfile((prev) => ({
-          ...prev,
-          fullName: data.fullName.trim(),
-          displayName: data.displayName.trim(),
-        ...(data.avatarUrl !== undefined ? { avatarUrl: data.avatarUrl } : {}),
-        }));
-        return { success: true };
-      }
-
-      return {
-        success: false,
-        message: err instanceof Error ? err.message : "Cập nhật thông tin thất bại.",
-      };
+      return mapUserMutationErrorResult(err, "Cập nhật thông tin thất bại.");
     }
   };
 
@@ -198,17 +193,7 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
       setProfile(mapDtoToUserProfile(updatedDto));
       return { success: true };
     } catch (err) {
-      if (err instanceof UserApiError && err.status === 401) {
-        setProfile((prev) => ({
-          ...prev,
-          avatarUrl,
-        }));
-        return { success: true };
-      }
-      return {
-        success: false,
-        message: err instanceof Error ? err.message : "Cập nhật ảnh đại diện thất bại.",
-      };
+      return mapUserMutationErrorResult(err, "Cập nhật ảnh đại diện thất bại.");
     }
   };
 
@@ -232,31 +217,7 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
       setProfile(mapDtoToUserProfile(updatedDto));
       return { success: true };
     } catch (err) {
-      if (err instanceof UserApiError && err.status === 400) {
-        return {
-          success: false,
-          message: err.message,
-        };
-      }
-      if (err instanceof UserApiError && err.status === 401) {
-        const bank = findBankByBin(data.bankBin);
-        const bankName = bank ? bank.shortName : data.bankName;
-        setProfile((prev) => ({
-          ...prev,
-          bankInfo: {
-            bankBin: data.bankBin,
-            bankName,
-            accountNumber: data.accountNumber.trim(),
-            accountHolder: normalizedHolder,
-          },
-        }));
-        return { success: true };
-      }
-
-      return {
-        success: false,
-        message: err instanceof Error ? err.message : "Cập nhật thông tin ngân hàng thất bại.",
-      };
+      return mapUserMutationErrorResult(err, "Cập nhật thông tin ngân hàng thất bại.");
     }
   };
 
@@ -271,14 +232,7 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
       setProfile(mapDtoToUserProfile(updatedDto));
       return { success: true };
     } catch (err) {
-      if (err instanceof UserApiError && err.status === 401) {
-        setProfile((prev) => ({ ...prev, bankInfo: null }));
-        return { success: true };
-      }
-      return {
-        success: false,
-        message: err instanceof Error ? err.message : "Gỡ thông tin tài khoản thất bại.",
-      };
+      return mapUserMutationErrorResult(err, "Gỡ thông tin tài khoản thất bại.");
     }
   };
 

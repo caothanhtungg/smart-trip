@@ -101,7 +101,10 @@ export async function getWeatherForecast(
     // Tìm index của ngày cần dự báo (format YYYY-MM-DD)
     const normalizedDate = dateStr.slice(0, 10);
     const dayIndex = data.daily.time.indexOf(normalizedDate);
-    const targetIdx = dayIndex !== -1 ? dayIndex : 0;
+    if (dayIndex === -1) {
+      return null;
+    }
+    const targetIdx = dayIndex;
 
     const code = Number(data.daily.weathercode?.[targetIdx] ?? 0);
     const rawTemp = Number(data.daily.temperature_2m_max?.[targetIdx] ?? 25);

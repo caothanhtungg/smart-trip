@@ -36,6 +36,14 @@ interface TripPaymentQrModalProps {
   onConfirmPaid: (transferId: string, method: PaymentMethod, note?: string) => void;
 }
 
+export function shouldFetchTransferPaymentInfo(
+  isOpen: boolean,
+  transfer: Pick<SettlementTransfer, "id" | "status"> | null | undefined,
+  tripId?: string
+): boolean {
+  return Boolean(isOpen && transfer?.id && tripId && transfer.status === "UNPAID");
+}
+
 export function TripPaymentQrModal({
   isOpen,
   transfer,
@@ -64,6 +72,9 @@ export function TripPaymentQrModal({
   } | null>(null);
 
   const transferId = transfer?.id;
+  const transferStatus = transfer?.status;
+  const shouldFetchPaymentInfo = shouldFetchTransferPaymentInfo(isOpen, transfer, tripId);
+  const isUnpaidTransfer = transferStatus === "UNPAID";
 
   // Derived state (no synchronous setState inside effect needed)
   const paymentInfo =
@@ -80,9 +91,7 @@ export function TripPaymentQrModal({
       : false;
 
   const isLoadingPaymentInfo = !!(
-    isOpen &&
-    transferId &&
-    tripId &&
+    shouldFetchPaymentInfo &&
     !paymentInfo &&
     !paymentInfoError
   );
@@ -101,9 +110,9 @@ export function TripPaymentQrModal({
 
 
 
-  // Fetch real payment info when modal opens
+  // Fetch real payment info when modal opens for an UNPAID transfer
   React.useEffect(() => {
-    if (!isOpen || !transferId || !tripId) {
+    if (!shouldFetchPaymentInfo || !transferId || !tripId) {
       return;
     }
 
@@ -127,7 +136,7 @@ export function TripPaymentQrModal({
     return () => {
       isMounted = false;
     };
-  }, [isOpen, transferId, tripId]);
+  }, [shouldFetchPaymentInfo, transferId, tripId]);
 
   // Handle keyboard Escape
   React.useEffect(() => {
@@ -211,39 +220,63 @@ export function TripPaymentQrModal({
           </button>
         </div>
 
-        {/* Segmented Control */}
-        <div className="px-6 pt-4 pb-1">
-          <div className="p-1 bg-bg-canvas rounded-full flex items-center border border-divider-border/80 w-full">
-            <button
-              type="button"
-              disabled={hasNoBank || (!isLoadingPaymentInfo && !hasBankInfo)}
-              onClick={() => setUserSelectedMethod("BANK_TRANSFER")}
-              className={`flex-1 py-2 px-4 rounded-full font-label-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${method === "BANK_TRANSFER"
-                  ? "bg-cerulean text-white shadow-sm"
-                  : "text-text-muted hover:text-yale-blue disabled:opacity-40 disabled:hover:text-text-muted disabled:cursor-not-allowed"
-                }`}
-            >
-              <QrCode className="w-4 h-4" />
-              <span>Chuyển khoản VietQR</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setUserSelectedMethod("CASH")}
-              className={`flex-1 py-2 px-4 rounded-full font-label-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${method === "CASH"
-                  ? "bg-cerulean text-white shadow-sm"
-                  : "text-text-muted hover:text-yale-blue"
-                }`}
-            >
-              <Banknote className="w-4 h-4" />
-              <span>Tiền mặt</span>
-            </button>
+        {/* Segmented Control (chỉ hiển thị khi giao dịch chưa thanh toán) */}
+        {isUnpaidTransfer && (
+          <div className="px-6 pt-4 pb-1">
+            <div className="p-1 bg-bg-canvas rounded-full flex items-center border border-divider-border/80 w-full">
+              <button
+                type="button"
+                disabled={hasNoBank || (!isLoadingPaymentInfo && !hasBankInfo)}
+                onClick={() => setUserSelectedMethod("BANK_TRANSFER")}
+                className={`flex-1 py-2 px-4 rounded-full font-label-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${method === "BANK_TRANSFER"
+                    ? "bg-cerulean text-white shadow-sm"
+                    : "text-text-muted hover:text-yale-blue disabled:opacity-40 disabled:hover:text-text-muted disabled:cursor-not-allowed"
+                  }`}
+              >
+                <QrCode className="w-4 h-4" />
+                <span>Chuyển khoản VietQR</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setUserSelectedMethod("CASH")}
+                className={`flex-1 py-2 px-4 rounded-full font-label-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${method === "CASH"
+                    ? "bg-cerulean text-white shadow-sm"
+                    : "text-text-muted hover:text-yale-blue"
+                  }`}
+              >
+                <Banknote className="w-4 h-4" />
+                <span>Tiền mặt</span>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Modal Body */}
         <div className="px-6 py-4 overflow-y-auto space-y-4">
+          {/* Status Summary Banner for PAID / COMPLETED */}
+          {!isUnpaidTransfer && (
+            <div className="bg-bg-canvas border border-divider-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold text-yale-blue">
+                  {transfer.status === "COMPLETED"
+                    ? "Giao dịch đã hoàn tất đối soát"
+                    : "Đã ghi nhận thanh toán — chờ người nhận xác nhận"}
+                </p>
+                <p className="text-xs text-text-muted mt-0.5">
+                  {fromName} ➔ {toName} • Hình thức:{" "}
+                  <strong className="text-yale-blue">
+                    {transfer.paymentMethod === "CASH" ? "Tiền mặt" : "Chuyển khoản"}
+                  </strong>
+                </p>
+              </div>
+              <div className="text-lg font-extrabold text-functional-positive tabular-nums">
+                {formatVnd(displayAmount)}
+              </div>
+            </div>
+          )}
+
           {/* Loading state */}
-          {isLoadingPaymentInfo && (
+          {isUnpaidTransfer && isLoadingPaymentInfo && (
             <div className="py-12 flex flex-col items-center justify-center gap-3 text-center">
               <Loader2 className="w-8 h-8 text-cerulean animate-spin" />
               <p className="text-xs font-semibold text-yale-blue">
@@ -256,7 +289,7 @@ export function TripPaymentQrModal({
           )}
 
           {/* Error Banner when payment info fails */}
-          {!isLoadingPaymentInfo && paymentInfoError && (
+          {isUnpaidTransfer && !isLoadingPaymentInfo && paymentInfoError && (
             <div className="p-4 rounded-2xl bg-functional-warning-bg/90 border border-functional-warning/30 flex items-start gap-3 text-xs text-yale-blue">
               <AlertTriangle className="w-5 h-5 text-functional-warning shrink-0 mt-0.5" />
               <div className="space-y-1">
@@ -276,7 +309,7 @@ export function TripPaymentQrModal({
           )}
 
           {/* Method: BANK_TRANSFER (VietQR) */}
-          {!isLoadingPaymentInfo && method === "BANK_TRANSFER" && paymentInfo && (
+          {isUnpaidTransfer && !isLoadingPaymentInfo && method === "BANK_TRANSFER" && paymentInfo && (
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
               {/* Left Column: QR Code Visual */}
               <div className="sm:col-span-5 bg-bg-canvas border border-divider-border rounded-[20px] p-4 flex flex-col items-center text-center shadow-sm">
@@ -389,7 +422,7 @@ export function TripPaymentQrModal({
           )}
 
           {/* Method: Cash */}
-          {!isLoadingPaymentInfo && method === "CASH" && (
+          {isUnpaidTransfer && !isLoadingPaymentInfo && method === "CASH" && (
             <div className="bg-bg-canvas border border-divider-border rounded-2xl p-5 space-y-4">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-lime-cream text-yale-blue flex items-center justify-center shrink-0">
@@ -472,18 +505,20 @@ export function TripPaymentQrModal({
           </div>
 
           {/* Secure settlement disclaimer */}
-          <div className="bg-functional-positive/10 border border-functional-positive/20 rounded-[12px] p-3 text-xs text-yale-blue flex items-start gap-2.5">
-            <ShieldCheck className="w-4 h-4 text-functional-positive shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold text-yale-blue">
-                HỆ THỐNG QUYẾT TOÁN MINH BẠCH
-              </p>
-              <p className="text-text-muted mt-0.5">
-                Sau khi chuyển tiền thành công qua ngân hàng hoặc trao tiền mặt, bạn hãy bấm nút{" "}
-                <strong>{isProxy ? "Xác nhận đã trả hộ" : "Tôi đã thanh toán"}</strong> bên dưới để cập nhật trạng thái khoản nợ cho nhóm.
-              </p>
+          {isUnpaidTransfer && (
+            <div className="bg-functional-positive/10 border border-functional-positive/20 rounded-[12px] p-3 text-xs text-yale-blue flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-functional-positive shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-yale-blue">
+                  HỆ THỐNG QUYẾT TOÁN MINH BẠCH
+                </p>
+                <p className="text-text-muted mt-0.5">
+                  Sau khi chuyển tiền thành công qua ngân hàng hoặc trao tiền mặt, bạn hãy bấm nút{" "}
+                  <strong>{isProxy ? "Xác nhận đã trả hộ" : "Tôi đã thanh toán"}</strong> bên dưới để cập nhật trạng thái khoản nợ cho nhóm.
+                </p>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Modal Footer */}
@@ -509,7 +544,7 @@ export function TripPaymentQrModal({
                 <CheckCircle className="w-4 h-4 text-functional-positive" />
                 <span>Đã tất toán xong</span>
               </button>
-            ) : transfer.status === "PAID" && !isProxy ? (
+            ) : transfer.status === "PAID" ? (
               <button
                 type="button"
                 onClick={onClose}

@@ -456,11 +456,10 @@ describe("GET /api/trips/[id]/transfers/[transferId]/payment-info (UC18)", () =>
     expect(data.recipientName).toBe("NGUYEN VAN CREDITOR");
     expect(data.transferMemo).toBe("ST CHUYEN DI DA DEBTOR");
 
-    // Must have QR data URL and QR payload
+    // Must have QR data URL without leaking raw EMVCo qrPayload (contains plaintext STK)
     expect(data.qrDataUrl).toMatch(/^data:image\/png;base64,/);
-    expect(data.qrPayload).toContain("000201");
-    expect(data.qrPayload).toContain("970407");
-    expect(data.qrPayload).toContain("350000");
+    expect(data.qrPayload).toBeUndefined();
+    expect(JSON.stringify(body)).not.toContain("19036789123456");
 
     // Critical security assertion: Plaintext account number and ciphertext NOT exposed as separate properties
     expect(data.bankAccountNo).toBeUndefined();

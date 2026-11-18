@@ -13,10 +13,15 @@ export const BETTER_AUTH_SECURE_SESSION_COOKIE = "__Secure-better-auth.session_t
  */
 export function isSafeCallbackUrl(url: string | null | undefined): boolean {
   if (!url || typeof url !== "string") return false;
-  if (!url.startsWith("/")) return false;
-  if (url.startsWith("//") || url.startsWith("/\\")) return false;
+  if (/[\u0000-\u001f\u007f\\]/.test(url)) return false;
+  if (!url.startsWith("/") || url.startsWith("//")) return false;
   if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) return false;
-  return true;
+  try {
+    const parsed = new URL(url, "https://smarttrip.internal");
+    return parsed.origin === "https://smarttrip.internal";
+  } catch {
+    return false;
+  }
 }
 
 /**

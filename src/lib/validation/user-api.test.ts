@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { UpdateCurrentUserProfileSchema } from "./user-api";
+import { UpdateCurrentUserProfileSchema, isValidAvatarUrl } from "./user-api";
 
 describe("UpdateCurrentUserProfileSchema", () => {
   it("accepts valid partial displayName update", () => {
@@ -113,5 +113,17 @@ describe("UpdateCurrentUserProfileSchema", () => {
     };
     const result = UpdateCurrentUserProfileSchema.safeParse(input);
     expect(result.success).toBe(false);
+  });
+
+  it("rejects unsafe avatarUrl schemes such as javascript:, data:image/svg+xml, or data:text/html", () => {
+    expect(isValidAvatarUrl("https://cdn.example.com/avatar.png")).toBe(true);
+    expect(isValidAvatarUrl("javascript:alert(1)")).toBe(false);
+    expect(isValidAvatarUrl("data:image/svg+xml;base64,PHN2Zz4=")).toBe(false);
+    expect(isValidAvatarUrl("data:text/html,<script>alert(1)</script>")).toBe(false);
+
+    const parsed = UpdateCurrentUserProfileSchema.safeParse({
+      avatarUrl: "javascript:alert(1)",
+    });
+    expect(parsed.success).toBe(false);
   });
 });

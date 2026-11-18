@@ -62,7 +62,6 @@ export async function GET(): Promise<Response> {
       accountHolder: dbUser.bankAccountName || dbUser.name,
       bankAccountMasked,
       qrDataUrl,
-      qrPayload,
     });
   } catch (error) {
     return handleApiError(error);

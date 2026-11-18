@@ -176,6 +176,119 @@ describe("/api/trips Route Handlers", () => {
         })
       );
     });
+
+    it("computes real userBalance from trip expenses and active settlement transfers", async () => {
+      vi.mocked(requireAuth).mockResolvedValueOnce({
+        user: mockUser,
+        session: mockSession,
+      });
+
+      const mockDbTrips = [
+        {
+          id: "trip-active-1",
+          name: "Chuyến đi 1",
+          destination: "Đà Nẵng",
+          startDate: new Date("2026-11-20"),
+          endDate: new Date("2026-11-22"),
+          budgetAmount: 5000000,
+          status: "ACTIVE" as const,
+          inviteCode: "DN2026-TRIP01",
+          createdAt: new Date("2026-10-01T00:00:00Z"),
+          updatedAt: new Date("2026-10-15T00:00:00Z"),
+          members: [
+            {
+              id: "mem-1",
+              userId: "usr-current-123",
+              displayName: "Văn A",
+              role: "HOST" as const,
+              status: "ACTIVE" as const,
+              joinOrder: 1,
+              user: { image: null },
+            },
+            {
+              id: "mem-2",
+              userId: "usr-other-456",
+              displayName: "Tuấn B",
+              role: "MEMBER" as const,
+              status: "ACTIVE" as const,
+              joinOrder: 2,
+              user: { image: null },
+            },
+          ],
+          expenses: [
+            {
+              paidByMemberId: "mem-1",
+              amount: 400000,
+              shares: [
+                { memberId: "mem-1", amount: 200000 },
+                { memberId: "mem-2", amount: 200000 },
+              ],
+            },
+          ],
+          settlements: [],
+        },
+        {
+          id: "trip-settling-2",
+          name: "Chuyến đi 2",
+          destination: "Huế",
+          startDate: new Date("2026-12-01"),
+          endDate: new Date("2026-12-03"),
+          budgetAmount: 3000000,
+          status: "SETTLING" as const,
+          inviteCode: "HU2026-TRIP02",
+          createdAt: new Date("2026-10-01T00:00:00Z"),
+          updatedAt: new Date("2026-10-16T00:00:00Z"),
+          members: [
+            {
+              id: "mem-3",
+              userId: "usr-current-123",
+              displayName: "Văn A",
+              role: "MEMBER" as const,
+              status: "ACTIVE" as const,
+              joinOrder: 2,
+              user: { image: null },
+            },
+          ],
+          expenses: [
+            {
+              paidByMemberId: "mem-host",
+              amount: 600000,
+              shares: [{ memberId: "mem-3", amount: 300000 }],
+            },
+          ],
+          settlements: [
+            {
+              transfers: [
+                {
+                  fromMemberId: "mem-3",
+                  toMemberId: "mem-host",
+                  amount: 300000,
+                  status: "COMPLETED",
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      vi.mocked(prisma.trip.findMany).mockResolvedValueOnce(
+        mockDbTrips as unknown as Awaited<ReturnType<typeof prisma.trip.findMany>>
+      );
+
+      const req = new Request("http://localhost:3000/api/trips");
+      const res = await GET(req);
+      expect(res.status).toBe(200);
+
+      const body = await res.json();
+      expect(body.data[0].userBalance).toEqual({
+        type: "RECEIVE",
+        amount: 200000,
+      });
+      expect(body.data[1].userBalance).toEqual({
+        type: "SETTLED",
+        amount: 0,
+      });
+    });
   });
 
   describe("POST /api/trips", () => {
@@ -245,6 +358,28 @@ describe("/api/trips Route Handlers", () => {
       const body = await res.json();
       expect(body.error.code).toBe("VALIDATION_ERROR");
       expect(body.error.details[0].message).toMatch(/Ngày kết thúc phải diễn ra vào hoặc sau/);
+    });
+
+    it("returns 400 VALIDATION_ERROR for non-existent calendar dates like 2026-02-31", async () => {
+      vi.mocked(requireAuth).mockResolvedValueOnce({
+        user: mockUser,
+        session: mockSession,
+      });
+
+      const req = new Request("http://localhost:3000/api/trips", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Chuyến đi tháng 2",
+          startDate: "2026-02-31",
+          endDate: "2026-03-02",
+        }),
+      });
+
+      const res = await POST(req);
+      expect(res.status).toBe(400);
+      const body = await res.json();
+      expect(body.error.code).toBe("VALIDATION_ERROR");
     });
 
     it("atomically creates trip and assigns creator as HOST with join_order 1", async () => {

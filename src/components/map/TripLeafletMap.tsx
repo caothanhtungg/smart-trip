@@ -5,7 +5,11 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
 import { RoadsidePoi } from '@/lib/types/roadside';
-import { getDestinationPhoto } from '@/lib/geo/destination-photos';
+import {
+  buildFocusMapPopupHtml,
+  buildMapPointPopupHtml,
+  buildRoadsidePoiPopupHtml,
+} from './map-popup';
 
 export interface MapPoint {
   id: string;
@@ -108,11 +112,7 @@ export default function TripLeafletMap({
 
         L.popup()
           .setLatLng([latitude, longitude])
-          .setContent(
-            `<div style="font-family: inherit; font-size: 13px; font-weight: 600; color: #184E77; padding: 2px;">📍 ${
-              name || 'Địa điểm gợi ý'
-            }</div>`
-          )
+          .setContent(buildFocusMapPopupHtml(name))
           .openOn(map);
       }
     };
@@ -217,49 +217,7 @@ export default function TripLeafletMap({
       const marker = L.marker([point.latitude, point.longitude], { icon: customIcon }).addTo(markersGroup);
 
       // Popup thông tin điểm đến & thời tiết kèm hình ảnh minh họa
-      const photo = point.photoUrl || getDestinationPhoto(point.title);
-      const popupHtml = `
-        <div style="font-family: 'Be Vietnam Pro', sans-serif; min-width: 200px; max-width: 240px; padding: 2px;">
-          ${photo ? `
-            <div style="
-              width: 100%;
-              height: 96px;
-              border-radius: 8px;
-              margin-bottom: 8px;
-              background-image: url('${photo}');
-              background-size: cover;
-              background-position: center;
-              box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
-            "></div>
-          ` : ''}
-          <div style="font-weight: 700; font-size: 14px; color: #184E77; margin-bottom: 2px; line-height: 1.3;">
-            ${point.title}
-          </div>
-          ${point.address ? `<div style="font-size: 11px; color: #64748B; margin-bottom: 6px; line-height: 1.3;">${point.address}</div>` : ''}
-          ${weather ? `
-            <div style="
-              display: inline-flex;
-              align-items: center;
-              gap: 6px;
-              background: ${weather.isOutdoorWarning ? '#FFF1E6' : '#EEF6E4'};
-              color: ${weather.isOutdoorWarning ? '#C2410C' : '#2E7D5B'};
-              padding: 3px 8px;
-              border-radius: 9999px;
-              font-size: 11px;
-              font-weight: 600;
-            ">
-              <span>${weather.tempC}°C</span>
-              <span>•</span>
-              <span>${weather.labelVi}</span>
-            </div>
-            ${weather.warningMessage ? `
-              <div style="margin-top: 6px; font-size: 11px; color: #C2410C; line-height: 1.4;">
-                ⚠️ ${weather.warningMessage}
-              </div>
-            ` : ''}
-          ` : ''}
-        </div>
-      `;
+      const popupHtml = buildMapPointPopupHtml(point);
 
       marker.bindPopup(popupHtml);
 
@@ -301,48 +259,7 @@ export default function TripLeafletMap({
           iconAnchor: [13, 13],
         });
 
-        const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${poi.latitude},${poi.longitude}`;
-
-        const poiPopup = `
-          <div style="font-family: 'Be Vietnam Pro', sans-serif; min-width: 190px; padding: 4px;">
-            <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 2px;">
-              <span style="font-size: 10px; font-weight: 700; background: ${
-                isGas ? '#FEF3C7' : '#E0F2FE'
-              }; color: ${isGas ? '#92400E' : '#0369A1'}; padding: 2px 6px; border-radius: 4px;">
-                ${isGas ? 'Cây xăng' : 'Sửa xe / Cứu hộ'}
-              </span>
-              ${poi.brand ? `<span style="font-size: 11px; color: #64748B;">• ${poi.brand}</span>` : ''}
-            </div>
-            <div style="font-weight: 700; font-size: 13px; color: #184E77; margin-bottom: 3px;">
-              ${poi.name}
-            </div>
-            <div style="font-size: 11px; color: #64748B; margin-bottom: 4px;">
-              📍 ${poi.address}
-            </div>
-            ${
-              poi.phone
-                ? `
-              <div style="font-size: 12px; font-weight: 600; color: #1E6091; margin-bottom: 8px;">
-                📞 <a href="tel:${poi.phone.replace(/\s+/g, '')}" style="color: inherit; text-decoration: none;">${poi.phone}</a>
-              </div>
-            `
-                : ''
-            }
-            <a href="${googleMapsUrl}" target="_blank" rel="noopener noreferrer" style="
-              display: inline-block;
-              background: #184E77;
-              color: #FFFFFF;
-              font-size: 11px;
-              font-weight: 600;
-              padding: 4px 10px;
-              border-radius: 6px;
-              text-decoration: none;
-              text-align: center;
-            ">
-              Chỉ đường Google Maps ↗
-            </a>
-          </div>
-        `;
+        const poiPopup = buildRoadsidePoiPopupHtml(poi);
 
         L.marker([poi.latitude, poi.longitude], { icon: poiIcon })
           .addTo(markersGroup)

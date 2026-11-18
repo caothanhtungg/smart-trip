@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isTripDetailPathname } from '../layout/app-shell-routes';
 
 describe('FloatingAIAssistant & Drawer Configuration', () => {
   const QUICK_PROMPTS = [
@@ -27,5 +28,14 @@ describe('FloatingAIAssistant & Drawer Configuration', () => {
     expect(welcomeMsg.role).toBe('assistant');
     expect(welcomeMsg.content).toContain('Smart Trip');
     expect(typeof welcomeMsg.timestamp).toBe('string');
+  });
+
+  it('prevents double mounting global FloatingAIAssistant on trip detail routes', () => {
+    expect(isTripDetailPathname('/trips')).toBe(false);
+    expect(isTripDetailPathname('/trips/new')).toBe(false);
+    expect(isTripDetailPathname('/guides')).toBe(false);
+    expect(isTripDetailPathname('/trips/trip-123')).toBe(true);
+    expect(isTripDetailPathname('/trips/trip-123/itinerary')).toBe(true);
+    expect(isTripDetailPathname('/trips/trip-123/settlement')).toBe(true);
   });
 });

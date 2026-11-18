@@ -29,7 +29,7 @@ export function TripDetailLayoutView({
   const handleAddToItinerary = async (suggestion: AISuggestionItem) => {
     try {
       const dayDate = sessionTrip.startDate || new Date().toISOString().split("T")[0];
-      const ok = await handleAddItineraryItem({
+      const res = await handleAddItineraryItem({
         dayDate,
         placeName: suggestion.name,
         startTime: "09:00",
@@ -37,8 +37,10 @@ export function TripDetailLayoutView({
         latitude: suggestion.latitude,
         longitude: suggestion.longitude,
       });
-      if (ok) {
+      if (res.success) {
         toast(`Đã thêm "${suggestion.name}" vào lịch trình ngày ${dayDate}!`, "success");
+      } else {
+        toast(res.message || "Không thể thêm vào lịch trình. Vui lòng thử lại.", "error");
       }
     } catch {
       toast("Không thể thêm vào lịch trình. Vui lòng thử lại.", "error");
@@ -47,13 +49,14 @@ export function TripDetailLayoutView({
 
   const handleAddToExpense = async (suggestion: AISuggestionItem) => {
     try {
-      const payerId = currentMemberId || sessionMembers[0]?.id;
-      if (!payerId) {
-        toast("Không tìm thấy thành viên để gán người trả tiền.", "error");
+      const activeMembers = sessionMembers.filter((m) => m.status === "ACTIVE");
+      const activeMemberIds = activeMembers.map((m) => m.id);
+      const payerId = currentMemberId || activeMemberIds[0];
+      if (!payerId || activeMemberIds.length === 0) {
+        toast("Không tìm thấy thành viên đang hoạt động để gán khoản chi.", "error");
         return;
       }
 
-      const activeMemberIds = sessionMembers.map((m) => m.id);
       const res = await handleSaveExpenseFromModal({
         title: suggestion.name,
         amount: suggestion.estimatedCostMin || 100000,
@@ -75,6 +78,8 @@ export function TripDetailLayoutView({
 
       if (res && res.success) {
         toast(`Đã thêm khoản chi "${suggestion.name}" thành công!`, "success");
+      } else if (res) {
+        toast(res.message || "Không thể thêm khoản chi. Vui lòng thử lại.", "error");
       }
     } catch {
       toast("Không thể thêm khoản chi. Vui lòng thử lại.", "error");

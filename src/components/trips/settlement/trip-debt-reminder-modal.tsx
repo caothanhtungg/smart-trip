@@ -6,51 +6,93 @@ import { SettlementTransfer } from "@/types/settlement";
 import { TripMember } from "@/types/trip";
 import { formatVnd } from "@/lib/money/format";
 import { MOCK_MEMBER_BANK_INFO } from "@/lib/mock/settlement";
+import { isUuid } from "@/lib/services/trips-api";
+
+export interface ReminderBankInfo {
+  bankName: string;
+  accountNumber: string;
+}
+
+export type ReminderToneType = "POLITE" | "CASUAL" | "SHORT_QR";
+
+export function resolveReminderBankInfo(
+  toMemberId?: string | null,
+  explicitBankInfo?: ReminderBankInfo | null
+): ReminderBankInfo | undefined {
+  if (explicitBankInfo?.bankName && explicitBankInfo.accountNumber) {
+    return explicitBankInfo;
+  }
+  if (!toMemberId || isUuid(toMemberId)) {
+    return undefined;
+  }
+  return MOCK_MEMBER_BANK_INFO[toMemberId];
+}
+
+export function buildDebtReminderMessages(params: {
+  amount: number;
+  tripName: string;
+  fromName: string;
+  toName: string;
+  bankInfo?: ReminderBankInfo;
+}): Record<ReminderToneType, string> {
+  const amountStr = formatVnd(params.amount);
+  const debtor = params.fromName;
+  const creditor = params.toName;
+  const bankDetails = params.bankInfo
+    ? ` • ${params.bankInfo.bankName} - STK: ${params.bankInfo.accountNumber}`
+    : "";
+
+  return {
+    POLITE: `Chào ${debtor}, chuyến đi ${params.tripName} đã chốt sổ chi tiêu. Khoản cần chuyển của bạn cho ${creditor} là ${amountStr}${bankDetails}. Nhờ bạn sắp xếp thanh toán sớm giúp nhóm nhé! Cảm ơn bạn 🌿💳`,
+    CASUAL: `Alo ${debtor} ơi! Chuyến ${params.tripName} đã chốt sổ rồi nè. Phần bạn gửi lại ${creditor} là ${amountStr}${bankDetails} nha. Rảnh tay chuyển sớm giùm mình để tất toán nha! Cảm ơn bạn nhiều 🥳✨`,
+    SHORT_QR: `[Smart Trip] ${params.tripName} - Tất toán công nợ: ${debtor} chuyển cho ${creditor} số tiền ${amountStr}${bankDetails}. Nội dung CK: ${debtor} chuyen tien ${params.tripName}. Cảm ơn bạn! ⚡`,
+  };
+}
 
 interface TripDebtReminderModalProps {
   isOpen: boolean;
   transfer: SettlementTransfer | null;
   members: TripMember[];
   tripName: string;
+  recipientBankInfo?: ReminderBankInfo | null;
   onClose: () => void;
   onCopied?: () => void;
 }
 
-type ToneType = "POLITE" | "CASUAL" | "SHORT_QR";
+type ToneType = ReminderToneType;
 
 export function TripDebtReminderModal({
   isOpen,
   transfer,
   members,
   tripName,
+  recipientBankInfo,
   onClose,
   onCopied,
 }: TripDebtReminderModalProps) {
   const [tone, setTone] = React.useState<ToneType>("POLITE");
   const [copied, setCopied] = React.useState(false);
-  const [customMessage, setCustomMessage] = React.useState<string | null>(null);
+  const [customDraft, setCustomDraft] = React.useState<{
+    transferId: string;
+    text: string;
+  } | null>(null);
 
   const fromMember = members.find((m) => m.id === transfer?.fromMemberId);
   const toMember = members.find((m) => m.id === transfer?.toMemberId);
   const fromName = fromMember?.name || "Thành viên";
   const toName = toMember?.name || "Thành viên";
 
-  const bankInfo = transfer ? MOCK_MEMBER_BANK_INFO[transfer.toMemberId] : undefined;
+  const bankInfo = resolveReminderBankInfo(transfer?.toMemberId, recipientBankInfo);
 
   const defaultMessages: Record<ToneType, string> = React.useMemo(() => {
     if (!transfer) return { POLITE: "", CASUAL: "", SHORT_QR: "" };
-    const amountStr = formatVnd(transfer.amount);
-    const debtor = fromName;
-    const creditor = toName;
-    const bankDetails = bankInfo
-      ? ` • ${bankInfo.bankName} - STK: ${bankInfo.accountNumber}`
-      : "";
-
-    return {
-      POLITE: `Chào ${debtor}, chuyến đi ${tripName} đã chốt sổ chi tiêu. Khoản cần chuyển của bạn cho ${creditor} là ${amountStr}${bankDetails}. Nhờ bạn sắp xếp thanh toán sớm giúp nhóm nhé! Cảm ơn bạn 🌿💳`,
-      CASUAL: `Alo ${debtor} ơi! Chuyến ${tripName} đã chốt sổ rồi nè. Phần bạn gửi lại ${creditor} là ${amountStr}${bankDetails} nha. Rảnh tay chuyển sớm giùm mình để tất toán nha! Cảm ơn bạn nhiều 🥳✨`,
-      SHORT_QR: `[Smart Trip] ${tripName} - Tất toán công nợ: ${debtor} chuyển cho ${creditor} số tiền ${amountStr}${bankDetails}. Nội dung CK: ${debtor} chuyen tien ${tripName}. Cảm ơn bạn! ⚡`,
-    };
+    return buildDebtReminderMessages({
+      amount: transfer.amount,
+      tripName,
+      fromName,
+      toName,
+      bankInfo,
+    });
   }, [transfer, tripName, bankInfo, fromName, toName]);
 
   React.useEffect(() => {
@@ -65,6 +107,8 @@ export function TripDebtReminderModal({
 
   if (!isOpen || !transfer) return null;
 
+  const customMessage =
+    customDraft && customDraft.transferId === transfer.id ? customDraft.text : null;
   const activeMessage = customMessage ?? defaultMessages[tone];
 
   const handleCopyMessage = () => {
@@ -144,7 +188,7 @@ export function TripDebtReminderModal({
                 type="button"
                 onClick={() => {
                   setTone("POLITE");
-                  setCustomMessage(null);
+                  setCustomDraft(null);
                 }}
                 className={`text-left p-3 rounded-xl border transition-all flex flex-col justify-between ${tone === "POLITE"
                   ? "border-cerulean bg-surface-container-low shadow-xs ring-1 ring-cerulean"
@@ -172,7 +216,7 @@ export function TripDebtReminderModal({
                 type="button"
                 onClick={() => {
                   setTone("CASUAL");
-                  setCustomMessage(null);
+                  setCustomDraft(null);
                 }}
                 className={`text-left p-3 rounded-xl border transition-all flex flex-col justify-between ${tone === "CASUAL"
                   ? "border-cerulean bg-surface-container-low shadow-xs ring-1 ring-cerulean"
@@ -200,7 +244,7 @@ export function TripDebtReminderModal({
                 type="button"
                 onClick={() => {
                   setTone("SHORT_QR");
-                  setCustomMessage(null);
+                  setCustomDraft(null);
                 }}
                 className={`text-left p-3 rounded-xl border transition-all flex flex-col justify-between ${tone === "SHORT_QR"
                   ? "border-cerulean bg-surface-container-low shadow-xs ring-1 ring-cerulean"
@@ -246,7 +290,7 @@ export function TripDebtReminderModal({
             <div className="relative">
               <textarea
                 value={activeMessage}
-                onChange={(e) => setCustomMessage(e.target.value)}
+                onChange={(e) => setCustomDraft({ transferId: transfer.id, text: e.target.value })}
                 rows={4}
                 className="w-full p-3 rounded-xl bg-bg-canvas border border-divider-border text-text-body text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-cerulean resize-none"
               />

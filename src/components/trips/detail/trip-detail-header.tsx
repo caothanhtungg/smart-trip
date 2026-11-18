@@ -23,6 +23,13 @@ interface TripDetailHeaderProps {
   trip: TripDetailData;
 }
 
+export function canHostOpenTripActionModal(
+  isHost: boolean,
+  status: TripDetailData["status"]
+): boolean {
+  return isHost && (status === "ACTIVE" || status === "COMPLETED");
+}
+
 export function TripDetailHeader({ trip }: TripDetailHeaderProps) {
   const { isHost, sessionInviteCode, handleUpdateTripInfo, handleArchiveTrip, handleResetInviteCode } = useTripSession();
   const [inviteModalOpen, setInviteModalOpen] = React.useState(false);
@@ -120,17 +127,27 @@ export function TripDetailHeader({ trip }: TripDetailHeaderProps) {
             </div>
           </div>
 
-          {/* Action Buttons: Chỉnh sửa chuyến đi + Mời bạn bè */}
+          {/* Action Buttons: Chỉnh sửa / Lưu trữ chuyến đi + Mời bạn bè */}
           <div className="flex items-center gap-3 shrink-0">
-            {isHost && trip.status === "ACTIVE" && (
+            {canHostOpenTripActionModal(isHost, trip.status) && (
               <button
                 type="button"
                 onClick={() => setEditInfoModalOpen(true)}
                 className="h-10 sm:h-10 px-4 rounded-full bg-white hover:bg-hover-row text-yale-blue border border-border-hairline font-semibold text-xs sm:text-sm inline-flex items-center gap-2 shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-95"
-                title="Chỉnh sửa thông tin chuyến đi"
+                title={
+                  trip.status === "COMPLETED"
+                    ? "Lưu trữ chuyến đi"
+                    : "Chỉnh sửa thông tin chuyến đi"
+                }
               >
-                <Pencil className="w-3.5 h-3.5 text-text-muted" />
-                <span className="hidden sm:inline">Chỉnh sửa</span>
+                {trip.status === "COMPLETED" ? (
+                  <Archive className="w-3.5 h-3.5 text-text-muted" />
+                ) : (
+                  <Pencil className="w-3.5 h-3.5 text-text-muted" />
+                )}
+                <span className="hidden sm:inline">
+                  {trip.status === "COMPLETED" ? "Lưu trữ" : "Chỉnh sửa"}
+                </span>
               </button>
             )}
 

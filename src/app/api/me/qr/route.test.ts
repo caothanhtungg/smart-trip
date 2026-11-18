@@ -142,13 +142,12 @@ describe("GET /api/me/qr (Current User VietQR API)", () => {
     expect(body.data.bankName).toBe("Techcombank");
     expect(body.data.accountHolder).toBe("CAOTHANHTUNG");
     expect(body.data.bankAccountMasked).toBe("**** **** 0011");
-    expect(body.data.qrPayload).toContain("000201010211"); // EMVCo static
-    expect(body.data.qrPayload).toContain("970407");
-    expect(body.data.qrPayload).toContain(plainAccount);
+    expect(body.data.qrPayload).toBeUndefined();
     expect(body.data.qrDataUrl).toMatch(/^data:image\/png;base64,/);
 
-    // Security invariant: plaintext account number must NEVER leak directly in JSON attributes
+    // Security invariant: plaintext and encrypted bank account numbers must NEVER leak in JSON response
     const jsonStr = JSON.stringify(body);
+    expect(jsonStr).not.toContain(plainAccount);
     expect(jsonStr).not.toContain(encryptedBank.encryptedAccountNo);
   });
 });

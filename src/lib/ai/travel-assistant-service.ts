@@ -94,7 +94,7 @@ export async function generateTravelSuggestions(
     return queryLocalTravelEngine(query, tripContext);
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
 
   try {
     const controller = new AbortController();
@@ -104,6 +104,7 @@ export async function generateTravelSuggestions(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
       },
       signal: controller.signal,
       body: JSON.stringify({

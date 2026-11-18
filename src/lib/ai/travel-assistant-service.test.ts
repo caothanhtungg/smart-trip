@@ -105,6 +105,11 @@ describe('Travel Assistant Service', () => {
       );
 
       expect(mockFetch).toHaveBeenCalledTimes(1);
+      const [endpoint, init] = mockFetch.mock.calls[0];
+      expect(endpoint).toBe(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+      );
+      expect((init?.headers as Record<string, string>)?.['x-goog-api-key']).toBe('test-gemini-key');
       expect(res.answer).toBe('Chào bạn, đây là các gợi ý từ Gemini AI');
       expect(res.suggestions[0].name).toBe('Khách sạn Sa Pa Horizon');
       expect(res.suggestions[0].estimatedCostMin).toBe(700000);

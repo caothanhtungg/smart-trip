@@ -10,6 +10,27 @@ import { prisma } from "@/lib/db/prisma";
 import { OptimizeItinerarySchema } from "@/lib/validation/itinerary";
 import { optimizeDayRoute } from "@/lib/geo/distance";
 import { resolveItemCoordinates } from "@/lib/geo/destination-coords";
+import { dbTimeToTimeString } from "@/lib/itinerary/date";
+
+function formatOptimizedItem<T extends Record<string, unknown>>(item: T) {
+  const formatted: Record<string, unknown> = { ...item };
+  if (item.dayDate instanceof Date) {
+    formatted.dayDate = item.dayDate.toISOString().split("T")[0];
+  }
+  if ("startTime" in item && (item.startTime instanceof Date || item.startTime === null)) {
+    formatted.startTime = dbTimeToTimeString(item.startTime as Date | null);
+  }
+  if ("endTime" in item && (item.endTime instanceof Date || item.endTime === null)) {
+    formatted.endTime = dbTimeToTimeString(item.endTime as Date | null);
+  }
+  if (item.createdAt instanceof Date) {
+    formatted.createdAt = item.createdAt.toISOString();
+  }
+  if (item.updatedAt instanceof Date) {
+    formatted.updatedAt = item.updatedAt.toISOString();
+  }
+  return formatted;
+}
 
 interface RouteContext {
   params: Promise<{ id: string }> | { id: string };
@@ -53,7 +74,9 @@ export async function POST(
     });
 
     if (items.length <= 1) {
-      return apiSuccess(items);
+      return apiSuccess(
+        items.map((item) => formatOptimizedItem(item as unknown as Record<string, unknown>))
+      );
     }
 
     // Tự động bổ sung tọa độ cho các địa điểm chưa lưu tọa độ (nếu khớp địa danh)
@@ -78,21 +101,24 @@ export async function POST(
     // Tối ưu lộ trình bằng thuật toán TSP (Nearest Neighbor + 2-Opt)
     const optimizedItems = optimizeDayRoute(items);
 
-    // Cập nhật lại sortOrder trong transaction
+    // Cập nhật lại sortOrder (1-based) trong transaction
     await prisma.$transaction(async (tx) => {
       for (let i = 0; i < optimizedItems.length; i++) {
         const item = optimizedItems[i];
-        if (item.sortOrder !== i) {
+        const nextSortOrder = i + 1;
+        if (item.sortOrder !== nextSortOrder) {
           await tx.itineraryItem.update({
             where: { id: item.id },
-            data: { sortOrder: i },
+            data: { sortOrder: nextSortOrder },
           });
-          item.sortOrder = i;
+          item.sortOrder = nextSortOrder;
         }
       }
     });
 
-    return apiSuccess(optimizedItems);
+    return apiSuccess(
+      optimizedItems.map((item) => formatOptimizedItem(item as unknown as Record<string, unknown>))
+    );
   } catch (error) {
     return handleApiError(error);
   }

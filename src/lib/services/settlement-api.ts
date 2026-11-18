@@ -473,7 +473,6 @@ export interface ApiTransferPaymentInfoDto {
   bankAccountMasked: string;
   recipientName: string;
   qrDataUrl: string;
-  qrPayload: string;
 }
 
 /**

@@ -32,6 +32,13 @@ describe("Route Guard Proxy (proxy.ts)", () => {
       expect(isSafeCallbackUrl(null)).toBe(false);
       expect(isSafeCallbackUrl(undefined)).toBe(false);
     });
+
+    it("rejects control characters, backslash tricks, and protocol-relative bypasses", () => {
+      expect(isSafeCallbackUrl("/trips\\evil.com")).toBe(false);
+      expect(isSafeCallbackUrl("/\tevil.com")).toBe(false);
+      expect(isSafeCallbackUrl("/trips\r\nLocation: https://evil.com")).toBe(false);
+      expect(isSafeCallbackUrl("/\x00evil")).toBe(false);
+    });
   });
 
   describe("isProtectedPath", () => {

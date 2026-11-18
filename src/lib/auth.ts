@@ -13,21 +13,7 @@ export const auth = betterAuth({
     accountLinking: {
       enabled: true,
       trustedProviders: ["google"],
-      requireLocalEmailVerified: false,
-    },
-  },
-  databaseHooks: {
-    user: {
-      create: {
-        before: async (user) => {
-          return {
-            data: {
-              ...user,
-              emailVerified: true,
-            },
-          };
-        },
-      },
+      requireLocalEmailVerified: true,
     },
   },
   user: {

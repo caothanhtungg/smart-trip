@@ -100,7 +100,7 @@ export function TripRemoveMemberModal({
                 </p>
                 <p className="text-xs text-text-muted leading-relaxed">
                   {permission.isSoftDelete
-                    ? "Thành viên này đã có lịch sử chi tiêu trong chuyến đi. Hệ thống sẽ chuyển trạng thái sang «Đã rời nhóm» để bảo toàn dữ liệu sổ sách và các phần chia tiền cũ (Rule R6)."
+                    ? "Thành viên này đã có lịch sử chi tiêu trong chuyến đi. Hệ thống sẽ chuyển trạng thái sang «Đã rời nhóm» để bảo toàn dữ liệu sổ sách và các phần chia tiền cũ."
                     : "Thành viên này chưa có bất kỳ giao dịch chi tiêu nào, sẽ được xóa hoàn toàn khỏi danh sách thành viên."}
                 </p>
               </div>

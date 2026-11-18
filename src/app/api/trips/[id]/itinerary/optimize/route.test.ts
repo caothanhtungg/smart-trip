@@ -87,11 +87,75 @@ describe('POST /api/trips/[id]/itinerary/optimize', () => {
 
     const json = await res.json();
     expect(json.success).toBe(true);
-    expect(json.data.map((item: { id: string }) => item.id)).toEqual(['hotel', 'mid_east', 'far_east', 'farther_east'].map(k => {
-      if (k === 'hotel') return 'p1';
-      if (k === 'mid_east') return 'p3';
-      if (k === 'far_east') return 'p2';
-      return 'p4';
-    }));
+    expect(json.data.map((item: { id: string }) => item.id)).toEqual(['p1', 'p3', 'p2', 'p4']);
+    expect(json.data.map((item: { sortOrder: number }) => item.sortOrder)).toEqual([1, 2, 3, 4]);
+  });
+
+  it('chuẩn hóa DTO ngày và giờ hợp lệ khi tối ưu hóa các điểm dừng từ Prisma', async () => {
+    vi.mocked(requireTripMembership).mockResolvedValue(createMockMembershipAuth(tripId));
+
+    const mockItems = [
+      {
+        id: 'p1',
+        tripId,
+        dayDate: new Date('2026-10-27T00:00:00.000Z'),
+        startTime: new Date('1970-01-01T08:30:00.000Z'),
+        endTime: null,
+        latitude: 11.94,
+        longitude: 108.44,
+        isLocked: true,
+        sortOrder: 2,
+        placeName: 'Chợ Đà Lạt',
+        address: null,
+        note: null,
+        createdByMemberId: 'member-1',
+        createdAt: new Date('2026-10-20T00:00:00.000Z'),
+        updatedAt: new Date('2026-10-20T00:00:00.000Z'),
+      },
+      {
+        id: 'p2',
+        tripId,
+        dayDate: new Date('2026-10-27T00:00:00.000Z'),
+        startTime: new Date('1970-01-01T14:00:00.000Z'),
+        endTime: null,
+        latitude: 11.95,
+        longitude: 108.45,
+        isLocked: false,
+        sortOrder: 1,
+        placeName: 'Hồ Xuân Hương',
+        address: null,
+        note: null,
+        createdByMemberId: 'member-1',
+        createdAt: new Date('2026-10-20T00:00:00.000Z'),
+        updatedAt: new Date('2026-10-20T00:00:00.000Z'),
+      },
+    ];
+
+    vi.mocked(prisma.itineraryItem.findMany).mockResolvedValue(
+      mockItems as unknown as Awaited<ReturnType<typeof prisma.itineraryItem.findMany>>
+    );
+    type TransactionCallback = Parameters<typeof prisma.$transaction>[0];
+    vi.mocked(prisma.$transaction).mockImplementation(async (cb: TransactionCallback) => {
+      if (typeof cb === 'function') {
+        return cb({
+          itineraryItem: { update: vi.fn() },
+        } as unknown as Parameters<TransactionCallback>[0]);
+      }
+      return cb;
+    });
+
+    const req = new Request('http://localhost', {
+      method: 'POST',
+      body: JSON.stringify({ dayDate: '2026-10-27' }),
+    });
+
+    const res = await POST(req, { params: Promise.resolve({ id: tripId }) });
+    expect(res.status).toBe(200);
+
+    const json = await res.json();
+    expect(json.data[0].dayDate).toBe('2026-10-27');
+    expect(json.data[0].startTime).toBe('08:30');
+    expect(json.data[0].sortOrder).toBe(1);
+    expect(json.data[1].sortOrder).toBe(2);
   });
 });

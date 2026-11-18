@@ -59,7 +59,7 @@ export function TripExpenseSummaryBar({
             <button
               type="button"
               disabled
-              title="Sổ quỹ đã khóa do chuyến đi đang quyết toán hoặc đã hoàn tất (Quy tắc R7)"
+              title="Sổ quỹ đã khóa do chuyến đi đang quyết toán hoặc đã hoàn tất"
               className="h-10 px-5 rounded-full bg-hover-row text-text-muted font-semibold text-xs sm:text-sm inline-flex items-center gap-2 border border-border-hairline cursor-not-allowed opacity-75"
             >
               <Lock className="w-4 h-4" />

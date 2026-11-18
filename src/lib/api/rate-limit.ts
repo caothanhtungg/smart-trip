@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+import { isIP } from "node:net";
 import { prisma } from "@/lib/db/prisma";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { AppError } from "./errors";
@@ -22,36 +24,28 @@ interface RawRateLimitRow {
   reset_at: Date;
 }
 
-/**
- * Kiểm tra địa chỉ IPv4 hợp lệ (0.0.0.0 đến 255.255.255.255)
- */
-function isValidIpv4(ip: string): boolean {
-  const parts = ip.split(".");
-  if (parts.length !== 4) return false;
-  for (const part of parts) {
-    if (!/^\d{1,3}$/.test(part)) return false;
-    const num = Number(part);
-    if (num < 0 || num > 255) return false;
-    if (part.length > 1 && part.startsWith("0")) return false; // Không cho phép leading zeros
-  }
-  return true;
-}
+const MAX_RATE_LIMIT_KEY_LENGTH = 255;
 
 /**
- * Kiểm tra địa chỉ IPv6 hợp lệ cơ bản
- */
-function isValidIpv6(ip: string): boolean {
-  if (!ip.includes(":")) return false;
-  return /^[0-9a-fA-F:]+$/.test(ip);
-}
-
-/**
- * Xác thực địa chỉ IP có phải là IP hợp lệ hay không
+ * Xác thực địa chỉ IP (hỗ trợ cả IPv4, IPv6 và IPv4-mapped IPv6).
  */
 export function isValidIp(ip: string | null | undefined): boolean {
   if (!ip || typeof ip !== "string") return false;
   const trimmed = ip.trim();
-  return isValidIpv4(trimmed) || isValidIpv6(trimmed);
+  if (!trimmed) return false;
+  return isIP(trimmed) !== 0;
+}
+
+/**
+ * Chuẩn hóa khóa rate-limit sao cho không vượt quá độ dài cột VARCHAR(255) trong DB.
+ */
+export function normalizeRateLimitKey(rawKey: string): string {
+  const trimmed = rawKey.trim();
+  if (trimmed.length <= MAX_RATE_LIMIT_KEY_LENGTH) {
+    return trimmed;
+  }
+  const digest = crypto.createHash("sha256").update(trimmed).digest("hex");
+  return `${trimmed.slice(0, 180)}:${digest}`;
 }
 
 export const ALLOWED_TRUSTED_IP_HEADERS = [
@@ -87,6 +81,34 @@ export interface GetClientIpOptions {
  *      là IP do proxy trực tiếp kết nối tới server ghi nhận. Không chọn phần tử đầu tiên để
  *      tránh client tự gửi header giả mạo phía trước.
  */
+let hasWarnedMissingTrustedHeader = false;
+
+/**
+ * Cảnh báo một lần nếu TRUSTED_CLIENT_IP_HEADER chưa được cấu hình trên môi trường production.
+ */
+export function warnIfMissingTrustedHeaderInProduction(): void {
+  if (
+    process.env.NODE_ENV === "production" &&
+    !process.env.TRUSTED_CLIENT_IP_HEADER?.trim() &&
+    !hasWarnedMissingTrustedHeader
+  ) {
+    hasWarnedMissingTrustedHeader = true;
+    console.warn(
+      "[Security] TRUSTED_CLIENT_IP_HEADER is not configured in production. getClientIp will fallback to '127.0.0.1' for all requests."
+    );
+  }
+}
+
+/**
+ * Đặt lại cờ cảnh báo (phục vụ kiểm thử cô lập).
+ */
+export function resetTrustedHeaderWarnFlag(): void {
+  hasWarnedMissingTrustedHeader = false;
+}
+
+// Kiểm tra cảnh báo một lần lúc khởi động module
+warnIfMissingTrustedHeaderInProduction();
+
 export function getClientIp(
   req: Request | Headers,
   options?: GetClientIpOptions
@@ -101,6 +123,7 @@ export function getClientIp(
 
   // 1. Không có cấu hình hoặc cấu hình không thuộc whitelist -> Không tin bất kỳ header nào
   if (!ALLOWED_TRUSTED_IP_HEADERS.includes(rawConfigured as AllowedTrustedIpHeader)) {
+    warnIfMissingTrustedHeaderInProduction();
     return "127.0.0.1";
   }
 
@@ -179,13 +202,14 @@ export async function checkPostgresRateLimit(
     });
   }
 
+  const normalizedKey = normalizeRateLimitKey(key);
   const db = options.prismaClient ?? prisma;
   const nextResetAt = new Date(Date.now() + windowSeconds * 1000);
 
   try {
     const rows = await db.$queryRaw<RawRateLimitRow[]>`
       INSERT INTO rate_limits (key, count, reset_at)
-      VALUES (${key}, 1, ${nextResetAt})
+      VALUES (${normalizedKey}, 1, ${nextResetAt})
       ON CONFLICT (key) DO UPDATE
       SET count = CASE
         WHEN rate_limits.reset_at < now() THEN 1

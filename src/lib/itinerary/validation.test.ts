@@ -401,5 +401,70 @@ describe("Itinerary Validation & Business Rules", () => {
       const sorted = sortItineraryItems(unsorted);
       expect(sorted.map((i) => i.id)).toEqual(["1", "2", "3", "4"]);
     });
+
+    it("ưu tiên sortOrder đã được tối ưu lộ trình trong cùng một ngày ngay cả khi startTime không đổi", () => {
+      const optimizedItems: ItineraryItem[] = [
+        {
+          id: "early-time-later-stop",
+          tripId: "t1",
+          dayDate: "2026-11-20",
+          sortOrder: 3,
+          placeName: "Hồ Tuyền Lâm",
+          startTime: "08:00",
+          createdByMemberId: "m1",
+        },
+        {
+          id: "mid-stop",
+          tripId: "t1",
+          dayDate: "2026-11-20",
+          sortOrder: 2,
+          placeName: "Crazy House",
+          startTime: "14:00",
+          createdByMemberId: "m1",
+        },
+        {
+          id: "start-anchor",
+          tripId: "t1",
+          dayDate: "2026-11-20",
+          sortOrder: 1,
+          placeName: "Chợ Đà Lạt",
+          startTime: "09:00",
+          createdByMemberId: "m1",
+        },
+      ];
+
+      const sorted = sortItineraryItems(optimizedItems);
+      expect(sorted.map((i) => i.id)).toEqual([
+        "start-anchor",
+        "mid-stop",
+        "early-time-later-stop",
+      ]);
+    });
+
+    it("dùng startTime làm tiêu chí phụ khi sortOrder trùng nhau", () => {
+      const tiedSortOrder: ItineraryItem[] = [
+        {
+          id: "afternoon",
+          tripId: "t1",
+          dayDate: "2026-11-20",
+          sortOrder: 1,
+          placeName: "Điểm chiều",
+          startTime: "15:00",
+          createdByMemberId: "m1",
+        },
+        {
+          id: "morning",
+          tripId: "t1",
+          dayDate: "2026-11-20",
+          sortOrder: 1,
+          placeName: "Điểm sáng",
+          startTime: "08:30",
+          createdByMemberId: "m1",
+        },
+      ];
+
+      const sorted = sortItineraryItems(tiedSortOrder);
+      expect(sorted.map((i) => i.id)).toEqual(["morning", "afternoon"]);
+    });
   });
 });

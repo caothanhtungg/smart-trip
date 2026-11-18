@@ -3,7 +3,9 @@ import {
   checkPostgresRateLimit,
   getClientIp,
   isValidIp,
+  normalizeRateLimitKey,
   ALLOWED_TRUSTED_IP_HEADERS,
+  resetTrustedHeaderWarnFlag,
 } from "./rate-limit";
 import { prisma } from "@/lib/db/prisma";
 import { AppError } from "./errors";
@@ -16,13 +18,17 @@ vi.mock("@/lib/db/prisma", () => ({
 
 describe("PostgreSQL Rate Limiting Module", () => {
   const originalEnv = process.env.TRUSTED_CLIENT_IP_HEADER;
+  const originalNodeEnv = process.env.NODE_ENV;
 
   beforeEach(() => {
     vi.clearAllMocks();
     delete process.env.TRUSTED_CLIENT_IP_HEADER;
+    resetTrustedHeaderWarnFlag();
   });
 
   afterEach(() => {
+    (process.env as Record<string, string | undefined>).NODE_ENV = originalNodeEnv;
+    resetTrustedHeaderWarnFlag();
     if (originalEnv !== undefined) {
       process.env.TRUSTED_CLIENT_IP_HEADER = originalEnv;
     } else {
@@ -49,10 +55,29 @@ describe("PostgreSQL Rate Limiting Module", () => {
       expect(isValidIp(undefined)).toBe(false);
     });
 
-    it("validates standard IPv6 addresses", () => {
+    it("validates standard IPv6 and IPv4-mapped IPv6 addresses cleanly", () => {
       expect(isValidIp("::1")).toBe(true);
       expect(isValidIp("2001:0db8:85a3:0000:0000:8a2e:0370:7334")).toBe(true);
       expect(isValidIp("fe80::1ff:fe23:4567:890a")).toBe(true);
+      expect(isValidIp("::ffff:203.0.113.1")).toBe(true);
+      expect(isValidIp(":::")).toBe(false);
+    });
+  });
+
+  describe("normalizeRateLimitKey", () => {
+    it("caps oversized keys at <= 255 characters deterministically", () => {
+      const shortKey = "otp:verify:email:user@example.com";
+      expect(normalizeRateLimitKey(shortKey)).toBe(shortKey);
+
+      const longKeyA = `otp:verify:email:${"a".repeat(300)}@example.com`;
+      const longKeyB = `otp:verify:email:${"a".repeat(300)}@example.org`;
+      const normA = normalizeRateLimitKey(longKeyA);
+      const normB = normalizeRateLimitKey(longKeyB);
+
+      expect(normA.length).toBeLessThanOrEqual(255);
+      expect(normB.length).toBeLessThanOrEqual(255);
+      expect(normA).not.toBe(normB);
+      expect(normA).toBe(normalizeRateLimitKey(longKeyA));
     });
   });
 
@@ -76,6 +101,59 @@ describe("PostgreSQL Rate Limiting Module", () => {
 
       // No env and no options configured -> fail-closed, does not allow client to spoof new keys
       expect(getClientIp(req)).toBe("127.0.0.1");
+    });
+
+    it("explicitly confirms getClientIp returns '127.0.0.1' when TRUSTED_CLIENT_IP_HEADER is not set", () => {
+      delete process.env.TRUSTED_CLIENT_IP_HEADER;
+      const req = new Request("http://localhost", {
+        headers: {
+          "cf-connecting-ip": "198.51.100.22",
+          "x-forwarded-for": "203.0.113.88",
+        },
+      });
+      expect(getClientIp(req)).toBe("127.0.0.1");
+    });
+
+    it("warns via console.warn exactly once when TRUSTED_CLIENT_IP_HEADER is missing in production", () => {
+      delete process.env.TRUSTED_CLIENT_IP_HEADER;
+      (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+      resetTrustedHeaderWarnFlag();
+
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => { });
+
+      const req = new Request("http://localhost", {
+        headers: { "cf-connecting-ip": "203.0.113.10" },
+      });
+
+      // Lần gọi 1: kích hoạt cảnh báo duy nhất và trả fallback 127.0.0.1
+      expect(getClientIp(req)).toBe("127.0.0.1");
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining("TRUSTED_CLIENT_IP_HEADER is not configured in production")
+      );
+
+      // Lần gọi 2: không cảnh báo lặp lại (chống spam log)
+      expect(getClientIp(req)).toBe("127.0.0.1");
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+
+      warnSpy.mockRestore();
+    });
+
+    it("does not warn when TRUSTED_CLIENT_IP_HEADER is set in production", () => {
+      process.env.TRUSTED_CLIENT_IP_HEADER = "cf-connecting-ip";
+      (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+      resetTrustedHeaderWarnFlag();
+
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => { });
+
+      const req = new Request("http://localhost", {
+        headers: { "cf-connecting-ip": "203.0.113.10" },
+      });
+
+      expect(getClientIp(req)).toBe("203.0.113.10");
+      expect(warnSpy).not.toHaveBeenCalled();
+
+      warnSpy.mockRestore();
     });
 
     it("when trusted header is cf-connecting-ip, extracts IP solely from cf-connecting-ip", () => {

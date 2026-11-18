@@ -24,6 +24,7 @@ export function TripMembersView() {
     sessionClaims,
     sessionExpenses,
     sessionStatus,
+    sessionInviteCode,
     currentMemberId,
     isHost,
     handleAddGuestMember,
@@ -32,6 +33,7 @@ export function TripMembersView() {
     handleLeaveTrip,
     handleApproveClaim,
     handleRejectClaim,
+    handleResetInviteCode,
   } = useTripSession();
 
   // Modal states
@@ -164,7 +166,9 @@ export function TripMembersView() {
         isOpen={isInviteModalOpen}
         onClose={() => setIsInviteModalOpen(false)}
         tripTitle={sessionTrip.name}
-        inviteCode={sessionTrip.inviteCode}
+        inviteCode={sessionInviteCode}
+        isHost={isHost}
+        onResetInviteCode={handleResetInviteCode}
       />
 
       {/* Modal Thêm thành viên chưa có tài khoản */}

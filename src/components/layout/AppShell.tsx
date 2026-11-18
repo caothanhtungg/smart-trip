@@ -10,6 +10,7 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppFooter } from "@/components/layout/app-footer";
 import FloatingAIAssistant from "@/components/ai/FloatingAIAssistant";
 import { AppShellProvider, useAppShell } from "./app-shell-context";
+import { isTripDetailPathname } from "./app-shell-routes";
 
 function AppShellInner({ children }: { children: React.ReactNode }) {
   const { isMobileSidebarOpen, closeMobileSidebar, isSidebarCollapsed, openMobileSidebar } = useAppShell();
@@ -100,8 +101,8 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
         <AppFooter />
       </div>
 
-      {/* Global AI Travel Assistant Floating Button */}
-      <FloatingAIAssistant />
+      {/* Global AI Travel Assistant Floating Button (omitted inside trip detail where trip-scoped assistant renders) */}
+      {!isTripDetailPathname(pathname) && <FloatingAIAssistant />}
     </div>
   );
 }

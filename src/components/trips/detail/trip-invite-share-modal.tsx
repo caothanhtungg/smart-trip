@@ -337,7 +337,7 @@ export function TripInviteShareModal({
             {!confirmRotateOpen ? (
               <div className="flex items-center justify-between gap-2">
                 <div className="text-xs text-text-muted">
-                  <span className="font-semibold text-yale-blue">Đổi mã mời mới (UC28):</span> Mã cũ và mã QR trước đó sẽ bị vô hiệu hóa ngay lập tức.
+                  <span className="font-semibold text-yale-blue">Đổi mã mời mới:</span> Mã cũ và mã QR trước đó sẽ bị vô hiệu hóa ngay lập tức.
                 </div>
                 <button
                   type="button"

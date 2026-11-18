@@ -130,7 +130,7 @@ export function AppSidebar({ isMobileOpen, onCloseMobile }: AppSidebarProps) {
                   Smart Trip
                 </span>
                 <span className="text-[11px] font-medium text-text-muted dark:text-slate-400">
-                  Dream Destini
+                  Đồng hành mọi chuyến đi
                 </span>
               </div>
             </Link>

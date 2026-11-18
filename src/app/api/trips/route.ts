@@ -13,6 +13,7 @@ import {
   isInviteCodeUniqueViolation,
   MAX_INVITE_CODE_ATTEMPTS,
 } from "@/lib/trips/invite-code";
+import { computeMemberUserBalance } from "@/lib/trips/balance";
 import type { TripStatus } from "@/generated/prisma/enums";
 
 /**
@@ -83,6 +84,37 @@ export async function GET(req: Request): Promise<Response> {
             joinOrder: "asc",
           },
         },
+        expenses: {
+          select: {
+            paidByMemberId: true,
+            amount: true,
+            shares: {
+              select: {
+                memberId: true,
+                amount: true,
+              },
+            },
+          },
+        },
+        settlements: {
+          where: {
+            status: "ACTIVE",
+          },
+          select: {
+            transfers: {
+              select: {
+                fromMemberId: true,
+                toMemberId: true,
+                amount: true,
+                status: true,
+              },
+            },
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+          take: 1,
+        },
       },
       orderBy,
       skip,
@@ -93,6 +125,12 @@ export async function GET(req: Request): Promise<Response> {
     const data = trips.map((trip) => {
       const myMember = trip.members.find((m) => m.userId === user.id);
       const myRole = myMember?.role ?? "MEMBER";
+      const activeSettlement = trip.settlements?.[0] ?? null;
+      const userBalance = computeMemberUserBalance({
+        memberId: myMember?.id,
+        expenses: trip.expenses ?? [],
+        activeSettlementTransfers: activeSettlement?.transfers ?? null,
+      });
 
       return {
         id: trip.id,
@@ -118,10 +156,7 @@ export async function GET(req: Request): Promise<Response> {
           isHost: m.role === "HOST",
           joinOrder: m.joinOrder,
         })),
-        userBalance: {
-          type: "SETTLED" as const,
-          amount: 0,
-        },
+        userBalance,
       };
     });
 

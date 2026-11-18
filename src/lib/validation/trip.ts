@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MAX_TRIP_BUDGET } from "@/lib/money/constants";
+import { isValidCalendarDate } from "@/lib/itinerary/date";
 
 /**
  * Schema xác thực dữ liệu tạo mới chuyến đi (POST /api/trips).
@@ -26,11 +27,13 @@ export const CreateTripSchema = z
     startDate: z
       .string({ required_error: "Vui lòng chọn ngày khởi hành." })
       .trim()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày khởi hành không đúng định dạng YYYY-MM-DD."),
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày khởi hành không đúng định dạng YYYY-MM-DD.")
+      .refine(isValidCalendarDate, "Ngày khởi hành không hợp lệ theo lịch dương."),
     endDate: z
       .string({ required_error: "Vui lòng chọn ngày kết thúc." })
       .trim()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày kết thúc không đúng định dạng YYYY-MM-DD."),
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày kết thúc không đúng định dạng YYYY-MM-DD.")
+      .refine(isValidCalendarDate, "Ngày kết thúc không hợp lệ theo lịch dương."),
     budgetAmount: z
       .number({ invalid_type_error: "Ngân sách dự kiến phải là số nguyên VND." })
       .int("Ngân sách dự kiến phải là số nguyên VND.")
@@ -91,11 +94,13 @@ export const UpdateTripSchema = z
       .string()
       .trim()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày khởi hành không đúng định dạng YYYY-MM-DD.")
+      .refine(isValidCalendarDate, "Ngày khởi hành không hợp lệ theo lịch dương.")
       .optional(),
     endDate: z
       .string()
       .trim()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày kết thúc không đúng định dạng YYYY-MM-DD.")
+      .refine(isValidCalendarDate, "Ngày kết thúc không hợp lệ theo lịch dương.")
       .optional(),
     budgetAmount: z
       .number({ invalid_type_error: "Ngân sách dự kiến phải là số nguyên VND." })

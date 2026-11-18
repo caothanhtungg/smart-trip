@@ -12,6 +12,7 @@ import {
 } from "@/lib/services/trips-api";
 import { getTripDetailById, MOCK_TRIPS } from "@/lib/mock/trips";
 import { generateMetadata } from "@/app/(app)/trips/[id]/layout";
+import { canHostOpenTripActionModal } from "./trip-detail-header";
 
 describe("Phase 3D-2D: Trip Detail & Header Integration Tests", () => {
   beforeEach(() => {
@@ -545,6 +546,15 @@ describe("Phase 3D-2D: Trip Detail & Header Integration Tests", () => {
         `/api/trips/${validUuid}/archive`,
         expect.objectContaining({ method: "POST" })
       );
+    });
+
+    it("5.6. Cho phép Host mở modal lưu trữ khi chuyến đi ở trạng thái COMPLETED", () => {
+      expect(canHostOpenTripActionModal(true, "ACTIVE")).toBe(true);
+      expect(canHostOpenTripActionModal(true, "COMPLETED")).toBe(true);
+      expect(canHostOpenTripActionModal(true, "SETTLING")).toBe(false);
+      expect(canHostOpenTripActionModal(true, "ARCHIVED")).toBe(false);
+      expect(canHostOpenTripActionModal(false, "ACTIVE")).toBe(false);
+      expect(canHostOpenTripActionModal(false, "COMPLETED")).toBe(false);
     });
   });
 });

@@ -34,7 +34,6 @@ export interface SafeTransferPaymentInfoDto {
   bankAccountMasked: string;
   recipientName: string;
   qrDataUrl: string;
-  qrPayload: string;
 }
 
 /**
@@ -214,7 +213,6 @@ export async function GET(
       bankAccountMasked,
       recipientName: rawAccountName.toUpperCase(),
       qrDataUrl,
-      qrPayload,
     };
 
     return apiSuccess(data);

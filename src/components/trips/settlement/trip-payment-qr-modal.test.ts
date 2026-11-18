@@ -5,6 +5,7 @@ import {
   SettlementApiError,
 } from "@/lib/services/settlement-api";
 import { SettlementTransfer } from "@/types/settlement";
+import { shouldFetchTransferPaymentInfo } from "./trip-payment-qr-modal";
 
 vi.mock("@/lib/services/settlement-api", () => ({
   fetchTransferPaymentInfo: vi.fn(),
@@ -48,7 +49,6 @@ describe("TripPaymentQrModal Integration Logic (UC18)", () => {
       bankAccountMasked: "**** **** 3456",
       recipientName: "NGUYEN VAN CREDITOR",
       qrDataUrl: "data:image/png;base64,mockqrdata",
-      qrPayload: "00020101021238...",
     };
 
     vi.mocked(fetchTransferPaymentInfo).mockResolvedValue(mockData);
@@ -90,5 +90,16 @@ describe("TripPaymentQrModal Integration Logic (UC18)", () => {
       code: "FORBIDDEN",
       status: 403,
     });
+  });
+
+  it("fetches payment info only when modal is open and transfer is UNPAID", () => {
+    expect(shouldFetchTransferPaymentInfo(true, mockTransfer, tripId)).toBe(true);
+    expect(
+      shouldFetchTransferPaymentInfo(true, { ...mockTransfer, status: "PAID" }, tripId)
+    ).toBe(false);
+    expect(
+      shouldFetchTransferPaymentInfo(true, { ...mockTransfer, status: "COMPLETED" }, tripId)
+    ).toBe(false);
+    expect(shouldFetchTransferPaymentInfo(false, mockTransfer, tripId)).toBe(false);
   });
 });

@@ -5,12 +5,9 @@ import {
   Search,
   Menu,
   X,
-  Bell,
   Ticket,
 } from "lucide-react";
-import { useUserProfile } from "@/lib/user/user-context";
 import { useAppShell } from "./app-shell-context";
-import { NotificationPopover } from "@/components/layout/notification-popover";
 import {
   formatKeyboardShortcut,
 } from "./top-bar-logic";
@@ -34,15 +31,12 @@ export function AppTopBar({
   onOpenInviteModal,
 }: AppTopBarProps) {
   const { openMobileSidebar } = useAppShell();
-  const { unreadNotificationCount } = useUserProfile();
   const isMac = React.useSyncExternalStore(
     () => () => {},
     () => navigator.userAgent.toUpperCase().includes("MAC"),
     () => false
   );
-  const [notificationsOpen, setNotificationsOpen] = React.useState(false);
   const searchInputRef = React.useRef<HTMLInputElement>(null);
-  const notifRef = React.useRef<HTMLDivElement>(null);
 
   // Keyboard shortcut listener (Cmd+K / Ctrl+K)
   React.useEffect(() => {
@@ -75,7 +69,7 @@ export function AppTopBar({
           </h1>
         </div>
 
-        {/* Right: Search, Compact Nhập mã mời & Notifications */}
+        {/* Right: Search & Compact Nhập mã mời */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {/* Quick Search Input */}
           {onSearchChange && (
@@ -120,27 +114,6 @@ export function AppTopBar({
               <span className="hidden md:inline whitespace-nowrap">Nhập mã mời</span>
             </button>
           )}
-
-          {/* Notifications Popover */}
-          <div className="relative" ref={notifRef}>
-            <button
-              type="button"
-              aria-label="Thông báo hệ thống"
-              title="Thông báo hệ thống"
-              onClick={() => setNotificationsOpen((prev) => !prev)}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-text-muted hover:text-yale-blue dark:hover:text-white hover:bg-hover-row dark:hover:bg-[#243050] transition-colors relative focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-mist cursor-pointer"
-            >
-              <Bell className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-              {unreadNotificationCount > 0 && (
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#E05833] ring-2 ring-white" />
-              )}
-            </button>
-
-            <NotificationPopover
-              isOpen={notificationsOpen}
-              onClose={() => setNotificationsOpen(false)}
-            />
-          </div>
         </div>
       </div>
     </header>
