@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { searchPlaces } from './nominatim';
+import { searchPlaces, reverseGeocodePlace } from './nominatim';
 
 describe('searchPlaces', () => {
   it('tìm kiếm và chuẩn hóa kết quả từ Nominatim OpenStreetMap', async () => {
@@ -33,5 +33,42 @@ describe('searchPlaces', () => {
     globalThis.fetch = vi.fn().mockRejectedValue(new Error('Network failure'));
     const results = await searchPlaces('Nha Trang');
     expect(results).toEqual([]);
+  });
+});
+
+describe('reverseGeocodePlace', () => {
+  it('chuyển tọa độ bản đồ thành tên địa phương và tỉnh ngắn gọn, dễ đọc', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        display_name: 'Phường Hương Hồ, Thị xã Hương Trà, Thừa Thiên Huế, Việt Nam',
+        address: {
+          suburb: 'Hương Hồ',
+          town: 'Hương Trà',
+          state: 'Thừa Thiên Huế',
+          country: 'Việt Nam',
+        },
+      }),
+    });
+
+    const res = await reverseGeocodePlace(16.4637, 107.5909);
+    expect(res).not.toBeNull();
+    expect(res?.displayLabel).toBe('Hương Trà, Thừa Thiên Huế');
+  });
+
+  it('fallback sang display_name khi address bị thiếu và trả null khi lỗi mạng', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        display_name: 'Cửa Lò, Nghệ An, Việt Nam',
+      }),
+    });
+
+    const fallback = await reverseGeocodePlace(18.807, 105.714);
+    expect(fallback?.displayLabel).toBe('Cửa Lò, Nghệ An');
+
+    globalThis.fetch = vi.fn().mockRejectedValue(new Error('Offline'));
+    expect(await reverseGeocodePlace(16.4637, 107.5909)).toBeNull();
+    expect(await reverseGeocodePlace(Number.NaN, 107)).toBeNull();
   });
 });

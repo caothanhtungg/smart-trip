@@ -7,7 +7,7 @@ import {
 import { POPULAR_BANKS } from "@/lib/mock/banks";
 
 /**
- * Chuẩn hóa tên chủ tài khoản ngân hàng:
+ * Chuẩn hóa tên chủ tài khoản ngân hàng khi lưu:
  * - Chuyển sang chữ IN HOA
  * - Bỏ toàn bộ dấu tiếng Việt
  * - Loại bỏ ký tự đặc biệt, chỉ giữ lại chữ cái và khoảng trắng đơn
@@ -21,12 +21,32 @@ export function normalizeAccountHolderName(name: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/g, "d")
     .replace(/Đ/g, "D")
-    .replace(/[^a-zA-Z0-9\s]/g, " ")
+    .replace(/[^a-zA-Z\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .toUpperCase();
 
   return unaccented;
+}
+
+/**
+ * Định dạng tên chủ tài khoản ngân hàng trong lúc người dùng đang gõ:
+ * - Chuyển sang chữ IN HOA
+ * - Bỏ dấu tiếng Việt
+ * - Loại bỏ ký tự đặc biệt
+ * - Giữ lại dấu cách tự do giữa các từ (không trim đuôi để người dùng có thể gõ tiếp)
+ */
+export function formatAccountHolderInput(name: string): string {
+  if (!name) return "";
+
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .replace(/[^a-zA-Z\s]/g, "")
+    .replace(/\s{2,}/g, " ")
+    .toUpperCase();
 }
 
 /**
@@ -76,8 +96,10 @@ export function validateBankForm(
   const cleanAccountNumber = data.accountNumber.trim();
   if (!cleanAccountNumber) {
     errors.accountNumber = "Vui lòng nhập số tài khoản ngân hàng";
-  } else if (!/^[0-9A-Za-z]{6,20}$/.test(cleanAccountNumber)) {
-    errors.accountNumber = "Số tài khoản phải từ 6 đến 20 ký tự (chữ hoặc số, không có khoảng trắng)";
+  } else if (!/^\d+$/.test(cleanAccountNumber)) {
+    errors.accountNumber = "Số tài khoản chỉ được chứa chữ số (0-9), không được chứa chữ cái";
+  } else if (cleanAccountNumber.length < 6 || cleanAccountNumber.length > 20) {
+    errors.accountNumber = "Số tài khoản phải từ 6 đến 20 chữ số";
   }
 
   const normalizedHolder = normalizeAccountHolderName(data.accountHolder);

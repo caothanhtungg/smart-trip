@@ -8,107 +8,107 @@ import {
 describe('Destination Photos Service', () => {
   it('returns accurate photo and caption for curated Vietnamese tourist destinations', () => {
     const trangAnPhoto = getDestinationPhoto('Khu sinh thái Tràng An', 'Ninh Bình');
-    expect(trangAnPhoto.url).toContain('https://images.unsplash.com/');
+    expect(trangAnPhoto.url.startsWith('http') || trangAnPhoto.url.startsWith('/images/')).toBe(true);
     expect(trangAnPhoto.caption.toLowerCase()).toContain('tràng an');
 
     const sonDoongPhoto = getDestinationPhoto('Hang Sơn Đoòng', 'Quảng Bình');
-    expect(sonDoongPhoto.url).toContain('https://images.unsplash.com/');
+    expect(sonDoongPhoto.url.startsWith('http') || sonDoongPhoto.url.startsWith('/images/')).toBe(true);
     expect(sonDoongPhoto.caption.toLowerCase()).toContain('sơn đoòng');
 
     const haLongPhoto = getDestinationPhoto('Vịnh Hạ Long', 'Quảng Ninh');
-    expect(haLongPhoto.url).toContain('https://images.unsplash.com/');
+    expect(haLongPhoto.url.startsWith('http') || haLongPhoto.url.startsWith('/images/')).toBe(true);
     expect(haLongPhoto.caption.toLowerCase()).toContain('hạ long');
 
     const saPaPhoto = getDestinationPhoto('Đỉnh Fansipan', 'Sa Pa');
-    expect(saPaPhoto.url).toContain('https://images.unsplash.com/');
+    expect(saPaPhoto.url.startsWith('http') || saPaPhoto.url.startsWith('/images/')).toBe(true);
     expect(saPaPhoto.caption.toLowerCase()).toContain('fansipan');
 
     const haGiangPhoto = getDestinationPhoto('Đèo Mã Pí Lèng', 'Hà Giang');
-    expect(haGiangPhoto.url).toContain('https://images.unsplash.com/');
+    expect(haGiangPhoto.url.startsWith('http') || haGiangPhoto.url.startsWith('/images/')).toBe(true);
     expect(haGiangPhoto.caption.toLowerCase()).toContain('mã pí lèng');
 
     const mySonPhoto = getDestinationPhoto('Tháp Chăm cổ', 'Thánh địa Mỹ Sơn');
-    expect(mySonPhoto.url).toContain('https://images.unsplash.com/');
+    expect(mySonPhoto.url.startsWith('http') || mySonPhoto.url.startsWith('/images/')).toBe(true);
     expect(mySonPhoto.caption.toLowerCase()).toContain('mỹ sơn');
 
     const huePhoto = getDestinationPhoto('Ngọ Môn', 'Đại Nội Huế');
-    expect(huePhoto.url).toContain('https://images.unsplash.com/');
+    expect(huePhoto.url.startsWith('http') || huePhoto.url.startsWith('/images/')).toBe(true);
     expect(huePhoto.caption.toLowerCase()).toContain('hoàng thành huế');
 
     const thienMuPhoto = getDestinationPhoto('Chùa Thiên Mụ', 'Huế');
-    expect(thienMuPhoto.url).toContain('https://images.unsplash.com/');
+    expect(thienMuPhoto.url.startsWith('http') || thienMuPhoto.url.startsWith('/images/')).toBe(true);
     expect(thienMuPhoto.caption.toLowerCase()).toContain('phước duyên');
 
     const hoiAnPhoto = getDestinationPhoto('Chùa Cầu', 'Phố cổ Hội An');
-    expect(hoiAnPhoto.url).toContain('https://images.unsplash.com/');
+    expect(hoiAnPhoto.url.startsWith('http') || hoiAnPhoto.url.startsWith('/images/')).toBe(true);
     expect(hoiAnPhoto.caption.toLowerCase()).toContain('chùa cầu');
 
     const catBaPhoto = getDestinationPhoto('Vịnh Lan Hạ', 'Cát Bà');
-    expect(catBaPhoto.url).toContain('https://images.unsplash.com/');
+    expect(catBaPhoto.url.startsWith('http') || catBaPhoto.url.startsWith('/images/')).toBe(true);
     expect(catBaPhoto.caption.toLowerCase()).toContain('lan hạ');
 
     const banGiocPhoto = getDestinationPhoto('Thác Bản Giốc', 'Cao Bằng');
-    expect(banGiocPhoto.url).toContain('https://images.unsplash.com/');
+    expect(banGiocPhoto.url.startsWith('http') || banGiocPhoto.url.startsWith('/images/')).toBe(true);
     expect(banGiocPhoto.caption.toLowerCase()).toContain('bản giốc');
 
     const phuQuocPhoto = getDestinationPhoto('Cầu Hôn', 'Phú Quốc');
-    expect(phuQuocPhoto.url).toContain('https://images.unsplash.com/');
+    expect(phuQuocPhoto.url.startsWith('http') || phuQuocPhoto.url.startsWith('/images/')).toBe(true);
     expect(phuQuocPhoto.caption.toLowerCase()).toContain('cầu hôn');
 
     const daLatPhoto = getDestinationPhoto('Quảng trường Lâm Viên', 'Đà Lạt');
-    expect(daLatPhoto.url).toContain('https://images.unsplash.com/');
+    expect(daLatPhoto.url.startsWith('http') || daLatPhoto.url.startsWith('/images/')).toBe(true);
     expect(daLatPhoto.caption.toLowerCase()).toContain('lâm viên');
 
     const conDaoPhoto = getDestinationPhoto('Bãi Đầm Trầu', 'Côn Đảo');
-    expect(conDaoPhoto.url).toContain('https://images.unsplash.com/');
+    expect(conDaoPhoto.url.startsWith('http') || conDaoPhoto.url.startsWith('/images/')).toBe(true);
     expect(conDaoPhoto.caption.toLowerCase()).toContain('đầm trầu');
 
     const muiNePhoto = getDestinationPhoto('Bàu Trắng', 'Mũi Né');
-    expect(muiNePhoto.url).toContain('https://images.unsplash.com/');
+    expect(muiNePhoto.url.startsWith('http') || muiNePhoto.url.startsWith('/images/')).toBe(true);
     expect(muiNePhoto.caption.toLowerCase()).toContain('bàu trắng');
 
     const maiChauPhoto = getDestinationPhoto('Bản Lác', 'Mai Châu');
-    expect(maiChauPhoto.url).toContain('https://images.unsplash.com/');
+    expect(maiChauPhoto.url.startsWith('http') || maiChauPhoto.url.startsWith('/images/')).toBe(true);
     expect(maiChauPhoto.caption.toLowerCase()).toContain('mai châu');
 
     const baDenPhoto = getDestinationPhoto('Chùa Bà Đen', 'Tây Ninh');
-    expect(baDenPhoto.url).toContain('https://images.unsplash.com/');
+    expect(baDenPhoto.url.startsWith('http') || baDenPhoto.url.startsWith('/images/')).toBe(true);
     expect(baDenPhoto.caption.toLowerCase()).toContain('bà đen');
 
     const baNaPhoto = getDestinationPhoto('Cầu Vàng', 'Bà Nà Hills');
-    expect(baNaPhoto.url).toContain('https://images.unsplash.com/');
+    expect(baNaPhoto.url.startsWith('http') || baNaPhoto.url.startsWith('/images/')).toBe(true);
     expect(baNaPhoto.caption.toLowerCase()).toContain('cầu vàng');
 
     const tamDaoPhoto = getDestinationPhoto('Nhà thờ Đá', 'Tam Đảo');
-    expect(tamDaoPhoto.url).toContain('https://images.unsplash.com/');
+    expect(tamDaoPhoto.url.startsWith('http') || tamDaoPhoto.url.startsWith('/images/')).toBe(true);
     expect(tamDaoPhoto.caption.toLowerCase()).toContain('tam đảo');
 
     const baViPhoto = getDestinationPhoto('Rừng thông Cốt 400', 'Ba Vì');
-    expect(baViPhoto.url).toContain('https://images.unsplash.com/');
+    expect(baViPhoto.url.startsWith('http') || baViPhoto.url.startsWith('/images/')).toBe(true);
     expect(baViPhoto.caption.toLowerCase()).toContain('ba vì');
 
     const hamLonPhoto = getDestinationPhoto('Hồ Núi Bàu', 'Hàm Lợn');
-    expect(hamLonPhoto.url).toContain('https://images.unsplash.com/');
+    expect(hamLonPhoto.url.startsWith('http') || hamLonPhoto.url.startsWith('/images/')).toBe(true);
     expect(hamLonPhoto.caption.toLowerCase()).toContain('hàm lợn');
 
     const samSonPhoto = getDestinationPhoto('Bãi biển Sầm Sơn', 'Thanh Hóa');
-    expect(samSonPhoto.url).toContain('https://images.unsplash.com/');
+    expect(samSonPhoto.url.startsWith('http') || samSonPhoto.url.startsWith('/images/')).toBe(true);
     expect(samSonPhoto.caption.toLowerCase()).toContain('sầm sơn');
 
     const tamChucPhoto = getDestinationPhoto('Điện Tam Thế', 'Tam Chúc');
-    expect(tamChucPhoto.url).toContain('https://images.unsplash.com/');
+    expect(tamChucPhoto.url.startsWith('http') || tamChucPhoto.url.startsWith('/images/')).toBe(true);
     expect(tamChucPhoto.caption.toLowerCase()).toContain('tam chúc');
 
     const batTrangPhoto = getDestinationPhoto('Bảo tàng Gốm', 'Bát Tràng');
-    expect(batTrangPhoto.url).toContain('https://images.unsplash.com/');
+    expect(batTrangPhoto.url.startsWith('http') || batTrangPhoto.url.startsWith('/images/')).toBe(true);
     expect(batTrangPhoto.caption.toLowerCase()).toContain('bát tràng');
 
     const eoGioPhoto = getDestinationPhoto('Khu Du Lịch Eo Gió', 'Quy Nhơn');
-    expect(eoGioPhoto.url).toContain('https://images.unsplash.com/');
+    expect(eoGioPhoto.url.startsWith('http') || eoGioPhoto.url.startsWith('/images/')).toBe(true);
     expect(eoGioPhoto.caption.toLowerCase()).toContain('eo gió');
 
     const nhaTrangPhoto = getDestinationPhoto('Bãi biển Nha Trang', 'Khánh Hòa');
-    expect(nhaTrangPhoto.url).toContain('https://images.unsplash.com/');
+    expect(nhaTrangPhoto.url.startsWith('http') || nhaTrangPhoto.url.startsWith('/images/')).toBe(true);
     expect(nhaTrangPhoto.caption.toLowerCase()).toContain('nha trang');
   });
 

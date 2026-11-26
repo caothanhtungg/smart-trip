@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Fuel, Wrench, MapPin, Navigation, Phone, ExternalLink } from 'lucide-react';
+import { Fuel, Wrench, MapPin, Navigation, Phone, ExternalLink, Hotel, UtensilsCrossed, ShieldAlert } from 'lucide-react';
 import { RoadsidePoi } from '@/lib/types/roadside';
 import { formatDistance } from '@/lib/geo/roadside-format';
 
@@ -11,8 +11,32 @@ interface RoadsidePoiCardProps {
 }
 
 export default function RoadsidePoiCard({ poi, onFocusOnMap }: RoadsidePoiCardProps) {
-  const isGas = poi.type === 'gas_station';
-  const Icon = isGas ? Fuel : Wrench;
+  let Icon = Wrench;
+  let iconBg = 'bg-sky-100 text-[#1A759F]';
+  let badgeStyle = 'bg-sky-50 text-sky-800 border-sky-200';
+  let badgeLabel = 'Sửa xe & Cứu hộ';
+
+  if (poi.type === 'gas_station') {
+    Icon = Fuel;
+    iconBg = 'bg-amber-100 text-amber-700';
+    badgeStyle = 'bg-amber-50 text-amber-800 border-amber-200';
+    badgeLabel = 'Cây xăng';
+  } else if (poi.type === 'lodging') {
+    Icon = Hotel;
+    iconBg = 'bg-purple-100 text-purple-700';
+    badgeStyle = 'bg-purple-50 text-purple-800 border-purple-200';
+    badgeLabel = 'Nhà nghỉ / Khách sạn';
+  } else if (poi.type === 'food') {
+    Icon = UtensilsCrossed;
+    iconBg = 'bg-orange-100 text-orange-700';
+    badgeStyle = 'bg-orange-50 text-orange-800 border-orange-200';
+    badgeLabel = 'Quán ăn / Cafe';
+  } else if (poi.type === 'emergency') {
+    Icon = ShieldAlert;
+    iconBg = 'bg-red-100 text-red-700';
+    badgeStyle = 'bg-red-50 text-red-800 border-red-200';
+    badgeLabel = 'Y tế / Cứu hộ';
+  }
 
   const handleMapFocus = () => {
     if (onFocusOnMap) {
@@ -37,9 +61,7 @@ export default function RoadsidePoiCard({ poi, onFocusOnMap }: RoadsidePoiCardPr
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-2.5">
           <div
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-              isGas ? 'bg-amber-100 text-amber-700' : 'bg-sky-100 text-[#1A759F]'
-            }`}
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${iconBg}`}
           >
             <Icon className="h-4 w-4" />
           </div>
@@ -47,11 +69,9 @@ export default function RoadsidePoiCard({ poi, onFocusOnMap }: RoadsidePoiCardPr
           <div>
             <div className="flex items-center gap-1.5 flex-wrap">
               <span
-                className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
-                  isGas ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-sky-50 text-sky-800 border border-sky-200'
-                }`}
+                className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold border ${badgeStyle}`}
               >
-                {isGas ? 'Cây xăng' : 'Sửa xe & Cứu hộ'}
+                {badgeLabel}
               </span>
               {poi.brand && (
                 <span className="text-[11px] font-medium text-neutral-500">

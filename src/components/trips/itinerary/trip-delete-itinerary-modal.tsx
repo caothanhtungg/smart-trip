@@ -60,7 +60,7 @@ export function TripDeleteItineraryModal({
       aria-modal="true"
       aria-labelledby="delete-itinerary-title"
     >
-      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-[0_20px_40px_rgba(24,78,119,0.18)] border border-divider-border overflow-hidden p-6 my-auto animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-md bg-white dark:bg-[#141C2E] rounded-3xl shadow-[0_20px_40px_rgba(24,78,119,0.18)] dark:shadow-[0_20px_40px_rgba(0,0,0,0.6)] border border-divider-border dark:border-[#1E2A42] overflow-hidden p-6 my-auto animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-2xl bg-red-100 text-functional-negative flex items-center justify-center shrink-0">
             <AlertTriangle className="w-6 h-6" />

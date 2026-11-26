@@ -11,10 +11,12 @@ import {
   ArrowRight,
   Plus,
   Sparkles,
-  Camera,
 } from "lucide-react";
 import { TravelGuide } from "@/lib/guides/guide-data";
-import { buildTripCreationUrlFromGuide } from "@/lib/guides/guide-utils";
+import {
+  buildTripCreationUrlFromGuide,
+  getGuideDisplayTitle,
+} from "@/lib/guides/guide-utils";
 import { motion } from "motion/react";
 import { spring } from "@animate-ui/react/utils/motion";
 
@@ -25,7 +27,7 @@ export interface GuideCardProps {
 
 export function GuideCard({ guide, onOpenDetail }: GuideCardProps) {
   const tripUrl = buildTripCreationUrlFromGuide(guide);
-  const photoCount = (guide.gallery?.length || 0) + 1;
+  const displayTitle = getGuideDisplayTitle(guide.title);
 
   return (
     <motion.div
@@ -35,10 +37,10 @@ export function GuideCard({ guide, onOpenDetail }: GuideCardProps) {
       className="group flex flex-col bg-white dark:bg-[#141C2E] rounded-2xl border border-[#E9ECEF] dark:border-[#24314A] hover:border-[#B5E48C] dark:hover:border-[#38BDF8]/40 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
       onClick={() => onOpenDetail(guide)}
       role="article"
-      aria-label={guide.title}
+      aria-label={displayTitle}
     >
       {/* Cover Image Container */}
-      <div className="relative w-full aspect-16/10 overflow-hidden bg-slate-100">
+      <div className="relative w-full aspect-16/10 overflow-hidden bg-slate-100 dark:bg-slate-800">
         <Image
           src={guide.coverPhoto.url}
           alt={guide.coverPhoto.caption}
@@ -52,19 +54,13 @@ export function GuideCard({ guide, onOpenDetail }: GuideCardProps) {
         {/* Region & Duration Badges */}
         <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/90 dark:bg-black/80 text-[#184E77] dark:text-white border border-transparent dark:border-white/20 shadow-xs backdrop-blur-xs">
-            <MapPin className="w-3 h-3 text-[#1A759F]" />
+            <MapPin className="w-3 h-3 text-[#1A759F] dark:text-[#38BDF8]" />
             {guide.destination}
           </span>
           <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-black/50 text-white backdrop-blur-xs">
             <Clock className="w-3 h-3 text-[#D9ED92]" />
             {guide.durationText}
           </span>
-        </div>
-
-        {/* Photo Count Badge */}
-        <div className="absolute top-3 right-3 flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold bg-black/50 hover:bg-black/70 text-white backdrop-blur-xs border border-white/20 transition-colors">
-          <Camera className="w-3 h-3 text-[#D9ED92]" />
-          <span>{photoCount} ảnh</span>
         </div>
 
         {/* Best Season Badge */}
@@ -79,12 +75,12 @@ export function GuideCard({ guide, onOpenDetail }: GuideCardProps) {
       {/* Content Area */}
       <div className="flex-1 flex flex-col p-4 sm:p-5">
         {/* Title */}
-        <h3 className="text-base sm:text-lg font-bold text-[#184E77] group-hover:text-[#1A759F] line-clamp-2 transition-colors">
-          {guide.title}
+        <h3 className="text-base sm:text-lg font-bold text-[#184E77] dark:text-white group-hover:text-[#1A759F] dark:group-hover:text-[#38BDF8] line-clamp-2 transition-colors">
+          {displayTitle}
         </h3>
 
         {/* Summary Description */}
-        <p className="mt-2 text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
+        <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
           {guide.summary}
         </p>
 
@@ -100,14 +96,14 @@ export function GuideCard({ guide, onOpenDetail }: GuideCardProps) {
             </span>
           ))}
           {guide.tags.length > 3 && (
-            <span className="text-[11px] text-slate-400 self-center">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 self-center">
               +{guide.tags.length - 3}
             </span>
           )}
         </div>
 
         {/* Estimated Budget */}
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-700">
+        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#24314A] flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
           <Wallet className="w-4 h-4 text-[#52B69A] shrink-0" />
           <span className="font-semibold text-slate-800 dark:text-slate-100">
             {guide.estimatedBudget}
@@ -115,7 +111,7 @@ export function GuideCard({ guide, onOpenDetail }: GuideCardProps) {
         </div>
 
         {/* Action Buttons */}
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#24314A] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={(e) => {

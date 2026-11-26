@@ -3,39 +3,50 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-bg-canvas: #F4F9EC;
+  --color-primary: #0284C7;
+  --color-primary-hover: #0369A1;
+  --color-primary-soft: #E0F2FE;
+  --color-primary-soft-text: #0369A1;
+
+  --color-semantic-success: #10B981;
+  --color-semantic-warning: #F59E0B;
+  --color-semantic-danger: #EF4444;
+
+  --color-bg-canvas: #F8FAFC;
   --color-surface-card: #FFFFFF;
-  --color-surface-container: #EEF6E4;
-  --color-border-hairline: #DDEBD0;
-  --color-hover-row: #EEF6E4;
-  --color-text-body: #2B3A46;
-  --color-text-muted: #5B6B78;
+  --color-surface-container: #F1F5F9;
+  --color-surface-elevated: #FFFFFF;
+  --color-border-hairline: #E2E8F0;
+  --color-divider-border: #E2E8F0;
+  --color-hover-row: #F1F5F9;
+  --color-text-body: #0F172A;
+  --color-text-muted: #64748B;
 
-  --color-cerulean: #1A759F;
-  --color-baltic-blue: #1E6091;
-  --color-yale-blue: #184E77;
-  --color-ocean-mist: #52B69A;
-  --color-lime-cream: #D9ED92;
-  --color-light-green: #B5E48C;
-  --color-mint-green: #99D98C;
-  --color-emerald-fill: #76C893;
-  --color-tropical-teal: #34A0A4;
-  --color-bondi-blue: #168AAD;
+  --color-cerulean: #0284C7;
+  --color-baltic-blue: #0369A1;
+  --color-yale-blue: #0F172A;
+  --color-ocean-mist: #0284C7;
+  --color-lime-cream: #E0F2FE;
+  --color-light-green: #E0F2FE;
+  --color-mint-green: #BAE6FD;
+  --color-emerald-fill: #10B981;
+  --color-tropical-teal: #0284C7;
+  --color-bondi-blue: #0369A1;
 
-  --color-functional-negative: #B42318;
-  --color-functional-positive: #2E7D5B;
-  --color-functional-warning: #C2410C;
-  --color-functional-warning-bg: #FFF1E6;
+  --color-functional-negative: #EF4444;
+  --color-functional-positive: #10B981;
+  --color-functional-warning: #F59E0B;
+  --color-functional-warning-bg: #FEF3C7;
 
   --font-sans: var(--font-be-vietnam-pro), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  
+
   --radius-card: 20px;
   --radius-modal: 24px;
   --radius-control: 12px;
 
-  --shadow-card: 0 4px 16px rgba(24, 78, 119, 0.06);
-  --shadow-hover: 0 8px 24px rgba(24, 78, 119, 0.12);
-  --shadow-modal: 0 20px 48px rgba(24, 78, 119, 0.22);
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
+  --shadow-hover: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-modal: 0 20px 48px rgba(15, 23, 42, 0.16);
 }
 
 /* =========================================================================
@@ -43,150 +54,124 @@
    Contrast ratios target WCAG AAA (7:1+) for primary and AA (4.5:1+) for secondary
    ========================================================================= */
 html.dark {
-  --color-bg-canvas: #0A0F1D;        /* Deep midnight canvas */
-  --color-surface-card: #141C2E;     /* Elevated slate card */
-  --color-surface-container: #1B253B; /* Nested container */
-  --color-border-hairline: #24314A;  /* Crisp border */
-  --color-hover-row: #1E2A42;        /* Row hover state */
-  --color-text-body: #E2E8F0;        /* 12:1 AAA contrast text */
-  --color-text-muted: #94A3B8;       /* 6:1 AA secondary text */
-  --color-cerulean: #38BDF8;         /* Sky 400 crisp accent */
-  --color-baltic-blue: #60A5FA;      /* Blue 400 */
-  --color-yale-blue: #0A0F1D;        /* Retain dark background for bg-yale-blue */
+  --color-primary: #0EA5E9;
+  --color-primary-hover: #38BDF8;
+  --color-primary-soft: rgba(14, 165, 233, 0.15);
+  --color-primary-soft-text: #38BDF8;
+
+  --color-semantic-success: #34D399;
+  --color-semantic-warning: #FBBF24;
+  --color-semantic-danger: #F87171;
+
+  --color-bg-canvas: #0A0F1D;
+  --color-surface-card: #141C2E;
+  --color-surface-container: #1E293B;
+  --color-surface-elevated: #1E293B;
+  --color-border-hairline: #1E2A42;
+  --color-divider-border: #1E2A42;
+  --color-hover-row: #1E293B;
+  --color-text-body: #F8FAFC;
+  --color-text-muted: #94A3B8;
+
+  --color-cerulean: #38BDF8;
+  --color-baltic-blue: #0EA5E9;
+  --color-yale-blue: #0F172A;
+  --color-ocean-mist: #38BDF8;
+  --color-lime-cream: #1A2840;
+  --color-light-green: #38BDF8;
+  --color-mint-green: #52B69A;
+  --color-emerald-fill: rgba(52, 211, 153, 0.2);
+  --color-tropical-teal: #38BDF8;
+  --color-bondi-blue: #0EA5E9;
+
+  --color-functional-negative: #F87171;
+  --color-functional-positive: #34D399;
+  --color-functional-warning: #FBBF24;
+  --color-functional-warning-bg: rgba(245, 158, 11, 0.15);
 
   color-scheme: dark;
 }
 
-/* 1. All white backgrounds and opacity variants */
-html.dark [class*="bg-white"] {
-  background-color: #141C2E !important;
+/* 1. Precise Dark Mode Surface Fallbacks (Non-destructive, respects dark: and opacity utilities) */
+html.dark .bg-surface-card {
+  background-color: var(--color-surface-card);
+}
+
+html.dark .bg-bg-canvas {
+  background-color: var(--color-bg-canvas);
 }
 
 /* 2. Floating badges and translucent headers over photos become dark glass with pure white text */
-html.dark [class*="bg-white/95"],
-html.dark [class*="bg-white/90"],
-html.dark [class*="bg-white/85"],
-html.dark [class*="bg-white/80"] {
-  background-color: rgba(20, 28, 46, 0.92) !important;
-  color: #F8FAFC !important;
-}
-
-/* 3. Headings and primary labels that used text-yale-blue or text-[#184E77] become crisp light white */
-html.dark .text-yale-blue,
-html.dark [class*="text-[#184E77]"],
-html.dark .hover\:text-yale-blue:hover,
-html.dark [class*="hover:text-yale-blue"]:hover,
-html.dark .group:hover .group-hover\:text-yale-blue,
-html.dark .group:hover [class*="group-hover:text-yale-blue"] {
-  color: #F8FAFC !important;
-}
-
-/* 4. Slate text colors inside cards become crisp and readable */
-html.dark .text-slate-950,
-html.dark .text-slate-900,
-html.dark .text-slate-800,
-html.dark .text-slate-700 {
-  color: #F8FAFC !important;
-}
-html.dark .text-slate-600 {
-  color: #CBD5E1 !important;
-}
-html.dark .text-slate-500,
-html.dark .text-slate-400 {
-  color: #94A3B8 !important;
-}
-
-/* 5. Hardcoded light borders become subtle dark borders */
-html.dark .border-border-hairline,
-html.dark .border-divider-border,
-html.dark [class*="border-[#E9ECEF]"],
-html.dark [class*="border-[#DDEBD0]"],
-html.dark [class*="border-slate-100"],
-html.dark [class*="border-slate-200"],
-html.dark [class*="border-slate-300"] {
-  border-color: #24314A !important;
-}
-
-/* 6. Light background utilities become dark container backgrounds */
-html.dark [class*="bg-slate-50"],
-html.dark [class*="bg-slate-100"],
-html.dark [class*="bg-[#F8F9FA]"],
-html.dark [class*="bg-[#F1F3F5]"],
-html.dark [class*="bg-[#F4F9EC]"],
-html.dark [class*="bg-[#F0F6E8]"],
-html.dark [class*="bg-[#F8FAF6]"],
-html.dark [class*="bg-[#EBF5DF]"] {
-  background-color: #0F172A !important;
-}
-
-/* 7. Footer: Keeps its dark navy background with crisp white text */
-html.dark footer,
-html.dark footer.bg-yale-blue,
-html.dark .bg-yale-blue {
-  background-color: #0A0F1D !important;
-}
-
-/* 8. Status chips & badges in dark mode */
-html.dark .bg-lime-cream,
-html.dark [class*="bg-[#D9ED92]"] {
-  background-color: #163323 !important;
-  color: #4ADE80 !important;
-  border-color: rgba(74, 222, 128, 0.35) !important;
-}
-html.dark .bg-lime-cream *,
-html.dark [class*="bg-[#D9ED92]"] * {
-  color: #4ADE80 !important;
-}
-html.dark [class*="bg-emerald-fill"] {
-  background-color: rgba(74, 222, 128, 0.15) !important;
-  color: #4ADE80 !important;
-}
-html.dark .bg-functional-warning-bg {
-  background-color: rgba(249, 115, 22, 0.15) !important;
-  color: #FB923C !important;
-}
-
-/* 9. Top bar sticky blur in dark mode (excludes explicitly transparent headers like landing hero) */
 html.dark header:not(.bg-transparent):not([data-transparent="true"]) {
-  background-color: rgba(10, 15, 29, 0.92) !important;
-  border-color: #24314A !important;
+  background-color: rgba(10, 15, 29, 0.92);
+  border-color: #1E2A42;
 }
 
-/* 10. Sidebar in dark mode */
-html.dark aside {
-  background-color: #0E1527 !important;
-  border-color: #24314A !important;
+/* 3. Primary typography utilities in dark mode */
+html.dark .text-yale-blue {
+  color: #F8FAFC;
 }
 
-/* 11. Sidebar CTA button in dark mode */
-html.dark aside a[href="/trips/new"] {
-  background-color: #1B253B !important;
-  border-color: #24314A !important;
-  color: #F8FAFC !important;
-}
-html.dark aside a[href="/trips/new"]:hover {
-  background-color: #24314A !important;
+html.dark .text-text-muted {
+  color: #94A3B8;
 }
 
-/* 12. Dropdown select element in dark mode */
+html.dark .text-cerulean {
+  color: #38BDF8;
+}
+
+html.dark .text-baltic-blue {
+  color: #7DD3FC;
+}
+
+html.dark .text-ocean-mist {
+  color: #38BDF8;
+}
+
+/* 4. Hardcoded borders adapt seamlessly */
+html.dark .border-border-hairline,
+html.dark .border-divider-border {
+  border-color: #1E2A42;
+}
+
+/* 5. Footer: Keeps its dark navy background with crisp white text */
+html.dark footer,
+html.dark footer.bg-yale-blue {
+  background-color: #070C18;
+}
+
+/* 6. Form Inputs & Textareas in dark mode */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+html.dark textarea,
 html.dark select {
-  background-color: #1B253B !important;
-  color: #F8FAFC !important;
-  border-color: #24314A !important;
-}
-html.dark select option {
-  background-color: #141C2E !important;
-  color: #F8FAFC !important;
+  color: #F8FAFC;
 }
 
-/* 13. Form Inputs & Textareas in dark mode */
-html.dark input,
-html.dark textarea {
-  color: #F8FAFC !important;
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([class*="dark:bg-"]),
+html.dark textarea:not([class*="dark:bg-"]),
+html.dark select:not([class*="dark:bg-"]) {
+  background-color: #1E293B;
+  border-color: #2E3C54;
 }
+
+html.dark select option {
+  background-color: #1E293B;
+  color: #F8FAFC;
+}
+
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #64748B !important;
+  color: #64748B;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 html,
@@ -210,6 +195,7 @@ body {
 .focus-ring {
   outline: none;
 }
+
 .focus-ring:focus-visible {
   outline: 3px solid var(--color-ocean-mist);
   outline-offset: 2px;
@@ -219,6 +205,7 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none !important;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
@@ -229,13 +216,16 @@ html.dark ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
+
 html.dark ::-webkit-scrollbar-track {
   background: #0E1527;
 }
+
 html.dark ::-webkit-scrollbar-thumb {
   background: #24314A;
   border-radius: 4px;
 }
+
 html.dark ::-webkit-scrollbar-thumb:hover {
   background: #3B4D6E;
 }
@@ -269,9 +259,93 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
   z-index: 0 !important;
 }
 
+/* Leaflet map Dark Mode chrome & popups (keeps OpenStreetMap tiles in crisp daylight colors) */
+html.dark .leaflet-bar {
+  border-color: #2E3C54 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.dark .leaflet-bar a,
+html.dark .leaflet-bar a:hover {
+  background-color: #141C2E !important;
+  color: #F8FAFC !important;
+  border-bottom-color: #2E3C54 !important;
+}
+
+html.dark .leaflet-bar a:hover {
+  background-color: #1E293B !important;
+}
+
+html.dark .leaflet-control-attribution {
+  background-color: rgba(20, 28, 46, 0.85) !important;
+  color: #CBD5E1 !important;
+  backdrop-filter: blur(4px);
+}
+
+html.dark .leaflet-control-attribution a {
+  color: #38BDF8 !important;
+}
+
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-popup-tip {
+  background-color: #1E293B !important;
+  color: #F8FAFC !important;
+}
+
+html.dark .leaflet-popup-content {
+  --color-yale-blue: #F8FAFC;
+  --color-baltic-blue: #38BDF8;
+  --color-text-muted: #94A3B8;
+  color: #F8FAFC;
+}
+
+html.dark .leaflet-popup-content a[target="_blank"] {
+  background-color: #0284C7 !important;
+  color: #FFFFFF !important;
+}
+
+/* Autofill background fix for Light & Dark mode */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-text-body) !important;
+  -webkit-box-shadow: 0 0 0px 1000px #FFFFFF inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+html.dark input:-webkit-autofill,
+html.dark input:-webkit-autofill:hover,
+html.dark input:-webkit-autofill:focus,
+html.dark textarea:-webkit-autofill,
+html.dark select:-webkit-autofill {
+  -webkit-text-fill-color: #F8FAFC !important;
+  -webkit-box-shadow: 0 0 0px 1000px #1E293B inset !important;
+  caret-color: #F8FAFC;
+}
+
 /* Prevent unwanted horizontal viewport blowout on mobile */
-html, body {
+html,
+body {
   overflow-x: clip;
   max-width: 100vw;
 }
 
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-reverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}

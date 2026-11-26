@@ -12,7 +12,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { TripDatePicker } from "./trip-date-picker";
-import { DestinationQuickPills } from "./destination-quick-pills";
 import { DestinationMapPicker } from "./destination-map-picker";
 import { BudgetPresetChips } from "./budget-preset-chips";
 import { CreateTripPreviewModal } from "./create-trip-preview-modal";
@@ -89,9 +88,20 @@ export function CreateTripForm() {
   };
 
   const handleChangeDestination = (value: string) => {
-    setFormData((prev) => ({ ...prev, destination: value }));
+    setFormData((prev) => {
+      const next = { ...prev, destination: value };
+      if (!prev.name.trim() && value.trim()) {
+        next.name = "Khám phá " + value.trim();
+      } else if (prev.destination && prev.name === "Khám phá " + prev.destination && value.trim()) {
+        next.name = "Khám phá " + value.trim();
+      }
+      return next;
+    });
     if (errors.destination) {
       setErrors((prev) => ({ ...prev, destination: undefined }));
+    }
+    if (errors.name) {
+      setErrors((prev) => ({ ...prev, name: undefined }));
     }
   };
 
@@ -210,7 +220,7 @@ export function CreateTripForm() {
 
   return (
     <>
-      <div className="bg-white rounded-[20px] p-6 sm:p-8 shadow-[0_6px_20px_rgba(24,78,119,0.08)] border border-border-hairline relative overflow-hidden">
+      <div className="bg-white dark:bg-[#141C2E] rounded-[20px] p-6 sm:p-8 shadow-[0_6px_20px_rgba(24,78,119,0.08)] dark:shadow-[0_20px_48px_rgba(0,0,0,0.6)] border border-border-hairline dark:border-[#1E2A42] relative overflow-hidden">
         {/* Ambient Coastal Gradient Top Trim */}
         <div
           className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-lime-cream via-ocean-mist to-cerulean"
@@ -219,18 +229,18 @@ export function CreateTripForm() {
 
         {/* Card Header */}
         <div className="flex flex-col items-start gap-4 mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-hover-row flex items-center justify-center text-cerulean shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-hover-row dark:bg-[#1E293B] flex items-center justify-center text-cerulean dark:text-sky-400 shadow-xs">
             <Compass className="w-6 h-6 stroke-[2.2]" />
           </div>
           <div className="flex flex-col gap-1">
-            <h1 className="text-2xl sm:text-[26px] font-bold text-yale-blue tracking-tight">
+            <h1 className="text-2xl sm:text-[26px] font-bold text-yale-blue dark:text-white tracking-tight">
               Tạo chuyến đi mới
             </h1>
-            <p className="text-sm text-text-muted leading-relaxed">
+            <p className="text-sm text-text-muted dark:text-slate-400 leading-relaxed">
               Khởi đầu kế hoạch tuyệt vời cùng nhóm bạn. Bạn có thể mời bạn bè và thêm lịch trình chi tiết ngay sau bước này.
             </p>
           </div>
-          <div className="w-full h-px bg-border-hairline" />
+          <div className="w-full h-px bg-border-hairline dark:bg-[#1E2A42]" />
         </div>
 
         {/* Form Inputs Container */}
@@ -239,7 +249,7 @@ export function CreateTripForm() {
           <div className="flex flex-col gap-2">
             <label
               htmlFor="trip-name"
-              className="text-sm font-semibold text-yale-blue flex items-center gap-1"
+              className="text-sm font-semibold text-yale-blue dark:text-slate-200 flex items-center gap-1"
             >
               Tên chuyến đi <span className="text-functional-negative">*</span>
             </label>
@@ -252,10 +262,10 @@ export function CreateTripForm() {
                 value={formData.name}
                 onChange={(e) => handleChangeName(e.target.value)}
                 placeholder="Ví dụ: Đà Lạt 3N2Đ cùng hội bạn thân, Phú Quốc đón hè..."
-                className={`w-full h-12 px-4 rounded-xl bg-white text-yale-blue font-medium text-base border shadow-2xs transition-all duration-150 outline-none placeholder:text-text-muted/60 ${
+                className={`w-full h-12 px-4 rounded-xl bg-white dark:bg-[#1E293B] text-yale-blue dark:text-slate-100 font-medium text-base border shadow-2xs transition-all duration-150 outline-none placeholder:text-text-muted/60 dark:placeholder:text-slate-500 ${
                   errors.name
                     ? "border-functional-negative ring-2 ring-functional-negative/20"
-                    : "border-border-hairline focus:border-cerulean focus:ring-3 focus:ring-ocean-mist/30"
+                    : "border-border-hairline dark:border-[#2E3C54] focus:border-cerulean dark:focus:border-sky-400 focus:ring-3 focus:ring-ocean-mist/30 dark:focus:ring-sky-500/20"
                 }`}
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? "trip-name-error" : "trip-name-helper"}
@@ -266,8 +276,8 @@ export function CreateTripForm() {
                 {errors.name}
               </p>
             ) : (
-              <span id="trip-name-helper" className="text-xs text-text-muted flex items-center gap-1.5">
-                <Info className="w-3.5 h-3.5 text-text-muted shrink-0" />
+              <span id="trip-name-helper" className="text-xs text-text-muted dark:text-slate-400 flex items-center gap-1.5">
+                <Info className="w-3.5 h-3.5 text-text-muted dark:text-slate-400 shrink-0" />
                 <span>Đặt một cái tên ngắn gọn, dễ nhớ cho cả nhóm.</span>
               </span>
             )}
@@ -278,9 +288,9 @@ export function CreateTripForm() {
             <div className="flex items-center justify-between">
               <label
                 htmlFor="trip-destination"
-                className="text-sm font-semibold text-yale-blue"
+                className="text-sm font-semibold text-yale-blue dark:text-slate-200"
               >
-                Điểm đến <span className="text-xs font-normal text-text-muted">(không bắt buộc)</span>
+                Điểm đến <span className="text-xs font-normal text-text-muted dark:text-slate-400">(không bắt buộc)</span>
               </label>
             </div>
             <DestinationMapPicker
@@ -289,31 +299,21 @@ export function CreateTripForm() {
               onChange={handleChangeDestination}
               error={errors.destination}
             />
-            {/* Quick Suggestion Pills */}
-            <DestinationQuickPills
-              currentValue={formData.destination}
-              onSelect={(dest) => {
-                handleChangeDestination(dest);
-                if (destinationInputRef.current) {
-                  destinationInputRef.current.focus();
-                }
-              }}
-            />
           </div>
 
           {/* Field 3: Date Range Picker */}
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <span className="text-sm font-semibold text-yale-blue flex items-center gap-1">
+              <span className="text-sm font-semibold text-yale-blue dark:text-slate-200 flex items-center gap-1">
                 Ngày đi – Ngày về <span className="text-functional-negative">*</span>
               </span>
               {durationText ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lime-cream/80 border border-emerald/40 text-yale-blue font-bold text-xs">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lime-cream/80 dark:bg-emerald-950/60 border border-emerald/40 dark:border-emerald-500/30 text-yale-blue dark:text-emerald-300 font-bold text-xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald shrink-0" />
                   <span>{durationText}</span>
                 </span>
               ) : formData.startDate && formData.endDate && formData.endDate < formData.startDate ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-functional-warning-bg border border-functional-warning/30 text-functional-warning font-semibold text-xs">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-functional-warning-bg dark:bg-amber-950/50 border border-functional-warning/30 dark:border-amber-500/30 text-functional-warning dark:text-amber-300 font-semibold text-xs">
                   Khoảng ngày không hợp lệ
                 </span>
               ) : null}
@@ -331,7 +331,7 @@ export function CreateTripForm() {
               </div>
 
               <div
-                className="hidden sm:flex w-8 h-8 rounded-full bg-hover-row items-center justify-center text-text-muted shrink-0 self-center"
+                className="hidden sm:flex w-8 h-8 rounded-full bg-hover-row dark:bg-[#1E293B] items-center justify-center text-text-muted dark:text-slate-400 shrink-0 self-center"
                 aria-hidden="true"
               >
                 <ArrowRight className="w-4 h-4" />
@@ -354,10 +354,10 @@ export function CreateTripForm() {
           <div className="flex flex-col gap-2">
             <label
               htmlFor="trip-budget"
-              className="text-sm font-semibold text-yale-blue"
+              className="text-sm font-semibold text-yale-blue dark:text-slate-200"
             >
               Ngân sách dự kiến{" "}
-              <span className="text-xs font-normal text-text-muted">(không bắt buộc)</span>
+              <span className="text-xs font-normal text-text-muted dark:text-slate-400">(không bắt buộc)</span>
             </label>
             <div className="relative flex items-center">
               <input
@@ -367,15 +367,15 @@ export function CreateTripForm() {
                 value={formatMoneyInputValue(formData.budgetAmount)}
                 onChange={(e) => handleChangeBudgetRaw(e.target.value)}
                 placeholder="Nhập số tiền (vd: 10.000.000)"
-                className={`w-full h-12 pl-4 pr-10 rounded-xl bg-white text-yale-blue font-bold text-base border shadow-2xs transition-all duration-150 outline-none tabular-nums placeholder:text-text-muted/60 placeholder:font-normal ${
+                className={`w-full h-12 pl-4 pr-10 rounded-xl bg-white dark:bg-[#1E293B] text-yale-blue dark:text-slate-100 font-bold text-base border shadow-2xs transition-all duration-150 outline-none tabular-nums placeholder:text-text-muted/60 dark:placeholder:text-slate-500 placeholder:font-normal ${
                   errors.budgetAmount
                     ? "border-functional-negative ring-2 ring-functional-negative/20"
-                    : "border-border-hairline focus:border-cerulean focus:ring-3 focus:ring-ocean-mist/30"
+                    : "border-border-hairline dark:border-[#2E3C54] focus:border-cerulean dark:focus:border-sky-400 focus:ring-3 focus:ring-ocean-mist/30 dark:focus:ring-sky-500/20"
                 }`}
                 aria-invalid={Boolean(errors.budgetAmount)}
                 aria-describedby={errors.budgetAmount ? "trip-budget-error" : "trip-budget-helper"}
               />
-              <span className="absolute right-4 font-bold text-text-muted pointer-events-none select-none">
+              <span className="absolute right-4 font-bold text-text-muted dark:text-slate-400 pointer-events-none select-none">
                 ₫
               </span>
             </div>
@@ -384,7 +384,7 @@ export function CreateTripForm() {
                 {errors.budgetAmount}
               </p>
             ) : (
-              <span id="trip-budget-helper" className="text-xs text-text-muted">
+              <span id="trip-budget-helper" className="text-xs text-text-muted dark:text-slate-400">
                 Smart Trip sẽ giúp bạn theo dõi tỷ lệ chi tiêu so với hạn mức này.
               </span>
             )}
@@ -398,15 +398,15 @@ export function CreateTripForm() {
           </div>
 
           {/* Section 5: Host Notice Banner */}
-          <div className="rounded-xl bg-hover-row/90 border border-divider-border p-4 flex items-start gap-3.5 shadow-2xs">
-            <div className="w-9 h-9 rounded-full bg-lime-cream flex items-center justify-center text-yale-blue shrink-0 shadow-xs">
-              <ShieldCheck className="w-5 h-5 text-yale-blue" />
+          <div className="rounded-xl bg-hover-row/90 dark:bg-[#0E1527] border border-divider-border dark:border-[#1E2A42] p-4 flex items-start gap-3.5 shadow-2xs">
+            <div className="w-9 h-9 rounded-full bg-lime-cream dark:bg-sky-950/60 flex items-center justify-center text-yale-blue dark:text-sky-300 shrink-0 shadow-xs">
+              <ShieldCheck className="w-5 h-5 text-yale-blue dark:text-sky-300" />
             </div>
             <div className="flex flex-col gap-0.5">
-              <h3 className="text-sm font-bold text-yale-blue">
+              <h3 className="text-sm font-bold text-yale-blue dark:text-white">
                 Bạn sẽ là Trưởng nhóm của chuyến đi này
               </h3>
-              <p className="text-xs text-text-muted leading-relaxed">
+              <p className="text-xs text-text-muted dark:text-slate-400 leading-relaxed">
                 Bạn có toàn quyền chỉnh sửa thông tin, kiểm soát bảng chia tiền và mời thành viên mới tham gia chuyến phiêu lưu.
               </p>
             </div>
@@ -419,7 +419,7 @@ export function CreateTripForm() {
               variant="outline"
               onClick={handleCancelClick}
               disabled={isSubmitting}
-              className="h-12 px-6 rounded-xl text-text-muted hover:text-functional-negative hover:bg-functional-warning-bg/40 font-semibold"
+              className="h-12 px-6 rounded-xl text-text-muted dark:text-slate-300 hover:text-functional-negative hover:bg-functional-warning-bg/40 font-semibold"
             >
               Hủy
             </Button>

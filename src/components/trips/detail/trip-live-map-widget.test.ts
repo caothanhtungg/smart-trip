@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculateNavigationStatus, findNearbyRoadsidePois } from '@/lib/geo/roadside-service';
 import { formatDistance, formatTravelTime } from '@/lib/geo/roadside-format';
+import { selectLiveOverviewStops } from '@/lib/itinerary/live-overview';
 import { ItineraryItem } from '@/types/trip';
 
 describe('TripLiveMapWidget Data & HUD Synchronization Logic', () => {
@@ -58,5 +59,21 @@ describe('TripLiveMapWidget Data & HUD Synchronization Logic', () => {
     expect(pois.length).toBeGreaterThan(0);
     expect(pois.some((p) => p.type === 'gas_station')).toBe(true);
     expect(pois.some((p) => p.type === 'repair_shop')).toBe(true);
+  });
+
+  it('picks only remaining stops of today for navigation status instead of completed morning or next-day stops', () => {
+    const dayItems: ItineraryItem[] = [
+      { ...mockItineraryItems[0], dayDate: '2026-11-26', startTime: '08:00', endTime: '10:00' },
+      { ...mockItineraryItems[1], dayDate: '2026-11-26', startTime: '15:00', endTime: '17:00' },
+      { ...mockItineraryItems[0], id: 'it-day2', dayDate: '2026-11-27', startTime: '08:00', endTime: '10:00' },
+    ];
+    const filtered = selectLiveOverviewStops(
+      { startDate: '2026-11-26', endDate: '2026-11-28' },
+      dayItems,
+      new Date(2026, 10, 26, 14, 15, 0)
+    );
+    const status = calculateNavigationStatus(dalatGps, filtered.remainingStops.map((s) => s.item));
+    expect(status.nextStop?.id).toBe('it-2');
+    expect(status.nextStop?.title).toBe('Đỉnh Langbiang');
   });
 });

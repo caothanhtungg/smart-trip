@@ -1,9 +1,31 @@
 import { describe, it, expect } from "vitest";
 import {
   normalizeAccountHolderName,
+  formatAccountHolderInput,
   validateProfileForm,
   validateBankForm,
 } from "./validation";
+
+describe("formatAccountHolderInput", () => {
+  it("converts lowercase accented names to uppercase unaccented while typing", () => {
+    expect(formatAccountHolderInput("Nguyễn Phương Lan")).toBe("NGUYEN PHUONG LAN");
+    expect(formatAccountHolderInput("đoàn")).toBe("DOAN");
+  });
+
+  it("preserves trailing spaces while typing so users can type subsequent words", () => {
+    expect(formatAccountHolderInput("NGUYEN ")).toBe("NGUYEN ");
+    expect(formatAccountHolderInput("Nguyễn ")).toBe("NGUYEN ");
+    expect(formatAccountHolderInput("LE QUANG ")).toBe("LE QUANG ");
+  });
+
+  it("strips special characters and numbers", () => {
+    expect(formatAccountHolderInput("Nguyễn @123 Văn")).toBe("NGUYEN VAN");
+  });
+
+  it("returns empty string for empty input", () => {
+    expect(formatAccountHolderInput("")).toBe("");
+  });
+});
 
 describe("normalizeAccountHolderName", () => {
   it("converts lowercase accented names to uppercase unaccented", () => {
@@ -101,6 +123,8 @@ describe("validateBankForm", () => {
     expect(validateBankForm({ ...validBank, accountNumber: "12345" }).isValid).toBe(false);
     expect(validateBankForm({ ...validBank, accountNumber: "123 456 789" }).isValid).toBe(false);
     expect(validateBankForm({ ...validBank, accountNumber: "12345-6789" }).isValid).toBe(false);
+    expect(validateBankForm({ ...validBank, accountNumber: "123456abcd" }).isValid).toBe(false);
+    expect(validateBankForm({ ...validBank, accountNumber: "ABC123456" }).isValid).toBe(false);
   });
 
   it("fails when account holder is empty or too short", () => {

@@ -10,43 +10,40 @@ import { Magnetic } from "@animate-ui/react/primitives/effects/magnetic";
 export function LandingCtaBanner() {
   return (
     <ReducedMotionConfig>
-      <section className="w-full py-20 lg:py-28 bg-yale-blue dark:bg-[#070C18] border-t border-transparent dark:border-[#1E2A42] text-white relative overflow-hidden">
-        {/* Radiant ambient glow blobs in background */}
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-cerulean/30 dark:bg-sky-600/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald/20 dark:bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+      <section className="w-full py-20 lg:py-28 pb-24 lg:pb-32 bg-[#144369]/80 dark:bg-[#070C18]/55 text-white relative overflow-hidden">
+        {/* Smooth bottom fade into Footer so animated Ribbon Glow below stays seamless */}
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-slate-900 dark:to-[#070C18] pointer-events-none" />
 
         <div className="relative max-w-[1000px] mx-auto px-4 sm:px-6 text-center">
-          {/* Floating review badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-semibold text-lime-cream dark:text-emerald-300 mb-8">
-            <Sparkles className="w-4 h-4 text-lime-cream dark:text-emerald-300" />
-            <span>Sẵn sàng cho chuyến đi tuyệt vời tiếp theo của nhóm bạn?</span>
-          </div>
+          {/* Minimal Editorial Eyebrow */}
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-200 dark:text-sky-300 mb-4">
+            Sẵn sàng cho chuyến đi tuyệt vời tiếp theo của nhóm bạn?
+          </p>
 
           {/* Big Catchy Title */}
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] max-w-3xl mx-auto text-white">
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.15] max-w-3xl mx-auto text-white">
             Đi chung vui vẻ, chia tiền sòng phẳng chỉ trong một chạm.
           </h2>
 
           {/* Subtitle */}
-          <p className="mt-6 text-base sm:text-xl text-white/80 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Gia nhập hàng ngàn bạn trẻ và nhóm phượt khắp Việt Nam đang tận hưởng những chuyến đi nhẹ đầu, không còn áp lực tính toán hay đòi nợ.
+          <p className="mt-6 text-base sm:text-xl text-white/85 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
+            Cùng nhóm bạn tận hưởng những chuyến đi nhẹ đầu với lịch trình rõ ràng, chi tiêu minh bạch và tất toán nhanh gọn qua VietQR.
           </p>
 
           {/* Big CTA Action */}
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Magnetic strength={0.3} range={90} disableOnTouch className="w-full sm:w-auto">
               <motion.div
-                whileHover={{ y: -2 }}
                 whileTap={{ scale: scale.press }}
                 transition={spring.press}
                 className="w-full sm:w-auto"
               >
                 <Link
                   href="/login"
-                  className="w-full sm:w-auto h-14 px-8 rounded-2xl bg-lime-cream text-yale-blue font-bold text-base sm:text-lg hover:bg-white dark:bg-emerald-400 dark:text-slate-950 dark:hover:bg-emerald-300 transition-colors shadow-[0_10px_30px_rgba(217,237,146,0.3)] dark:shadow-[0_10px_30px_rgba(52,211,153,0.2)] flex items-center justify-center gap-3 cursor-pointer group"
+                  className="w-full sm:w-auto h-12 px-7 rounded-full bg-white text-[#184E77] font-bold text-base hover:bg-slate-100 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100 transition-colors shadow-lg flex items-center justify-center gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-yale-blue group"
                 >
                   {/* Google Icon SVG */}
-                  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                     <path
                       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
                       fill="#4285F4"
@@ -65,20 +62,19 @@ export function LandingCtaBanner() {
                     />
                   </svg>
                   <span>Bắt đầu ngay với Google</span>
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                 </Link>
               </motion.div>
             </Magnetic>
 
             <motion.div
-              whileHover={{ y: -2 }}
               whileTap={{ scale: scale.press }}
               transition={spring.press}
               className="w-full sm:w-auto"
             >
               <Link
                 href="/guides"
-                className="w-full sm:w-auto h-14 px-7 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-base border border-white/20 transition-colors flex items-center justify-center gap-2"
+                className="w-full sm:w-auto h-12 px-7 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-base border border-white/25 transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-yale-blue"
               >
                 <span>Khám phá cẩm nang du lịch</span>
               </Link>
@@ -86,19 +82,19 @@ export function LandingCtaBanner() {
           </div>
 
           {/* Trust Points */}
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-sm text-white/70 dark:text-slate-400">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-sm text-white/80 dark:text-slate-300">
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-lime-cream dark:text-emerald-400" />
-              100% Miễn phí trọn đời
+              <CheckCircle2 className="w-4 h-4 text-sky-300" aria-hidden="true" />
+              Miễn phí sử dụng
             </span>
-            <span className="text-white/30 dark:text-slate-600 hidden sm:inline">•</span>
+            <span className="text-white/40 dark:text-slate-600 hidden sm:inline" aria-hidden="true">•</span>
             <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-lime-cream dark:text-emerald-400" />
-              Mã hóa tài khoản AES-256-GCM
+              <ShieldCheck className="w-4 h-4 text-sky-300" aria-hidden="true" />
+              Bảo vệ dữ liệu cá nhân
             </span>
-            <span className="text-white/30 dark:text-slate-600 hidden sm:inline">•</span>
+            <span className="text-white/40 dark:text-slate-600 hidden sm:inline" aria-hidden="true">•</span>
             <span className="flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-lime-cream dark:text-emerald-400" />
+              <Sparkles className="w-4 h-4 text-sky-300" aria-hidden="true" />
               Tạo chuyến đi trong 30 giây
             </span>
           </div>

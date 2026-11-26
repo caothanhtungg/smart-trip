@@ -57,9 +57,9 @@ export function TripMembersHeader({
           type="button"
           variant="outline"
           onClick={onOpenInviteModal}
-          className="h-11 px-4 border-cerulean text-cerulean hover:bg-hover-row font-semibold rounded-xl shadow-xs flex items-center gap-2"
+          className="h-11 px-4 border-[#0284C7]/40 dark:border-slate-700 text-[#0284C7] dark:text-[#38BDF8] hover:bg-[#E0F2FE] dark:hover:bg-slate-800 font-semibold rounded-xl shadow-xs flex items-center gap-2 transition-colors cursor-pointer"
         >
-          <UserPlus className="w-4 h-4 text-cerulean" />
+          <UserPlus className="w-4 h-4 text-[#0284C7] dark:text-[#38BDF8]" />
           <span>Mời thêm bạn bè</span>
         </Button>
 
@@ -75,7 +75,7 @@ export function TripMembersHeader({
                 ? "Chỉ có thể thêm thành viên khi chuyến đi đang lên kế hoạch"
                 : undefined
             }
-            className="h-11 px-4 bg-cerulean hover:bg-baltic-blue text-white font-semibold rounded-xl shadow-md hover:shadow-lg flex items-center gap-2"
+            className="h-11 px-4 bg-[#0284C7] hover:bg-[#0369A1] dark:bg-[#0EA5E9] dark:hover:bg-[#0284C7] text-white font-semibold rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
             <span>Thêm thành viên chưa có tài khoản</span>

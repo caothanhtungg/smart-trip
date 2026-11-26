@@ -12,6 +12,7 @@ interface TripDatePickerProps {
   minDate?: string; // ISO format: YYYY-MM-DD
   error?: string;
   placeholder?: string;
+  align?: "left" | "right";
 }
 
 const DAYS_OF_WEEK = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
@@ -38,6 +39,7 @@ export function TripDatePicker({
   minDate,
   error,
   placeholder = "DD/MM/YYYY",
+  align = "left",
 }: TripDatePickerProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -97,18 +99,19 @@ export function TripDatePicker({
     };
   }, [isOpen]);
 
-  // Handle Escape key to close
+  // Handle Escape key to close calendar without dismissing parent modal
   React.useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && isOpen) {
+        e.stopPropagation();
         setIsOpen(false);
       }
     }
     if (isOpen) {
-      document.addEventListener("keydown", handleKeyDown);
+      document.addEventListener("keydown", handleKeyDown, true);
     }
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown, true);
     };
   }, [isOpen]);
 
@@ -236,20 +239,20 @@ export function TripDatePicker({
       <div
         onClick={handleToggle}
         className={cn(
-          "relative flex items-center w-full h-12 pl-10 pr-3 rounded-xl bg-white border border-border-hairline shadow-xs cursor-pointer select-none transition-all duration-150",
-          "hover:border-cerulean/50 focus-within:ring-3 focus-within:ring-ocean-mist/30 focus-within:border-cerulean",
-          isOpen && "border-cerulean ring-3 ring-ocean-mist/30",
+          "relative flex items-center w-full h-12 pl-10 pr-3 rounded-xl bg-white dark:bg-[#1E293B] border border-border-hairline dark:border-[#2E3C54] shadow-xs cursor-pointer select-none transition-all duration-150",
+          "hover:border-cerulean/50 dark:hover:border-sky-400/50 focus-within:ring-3 focus-within:ring-ocean-mist/30 focus-within:border-cerulean dark:focus-within:border-sky-400",
+          isOpen && "border-cerulean dark:border-sky-400 ring-3 ring-ocean-mist/30 dark:ring-sky-500/20",
           error && "border-functional-negative focus-within:border-functional-negative focus-within:ring-functional-negative/20"
         )}
       >
-        <CalendarIcon className="absolute left-3.5 top-3.5 w-5 h-5 text-text-muted pointer-events-none" />
+        <CalendarIcon className="absolute left-3.5 top-3.5 w-5 h-5 text-text-muted dark:text-slate-400 pointer-events-none" />
         <input
           id={id}
           type="text"
           readOnly
           value={displayFormatted}
           placeholder={placeholder}
-          className="w-full bg-transparent text-yale-blue font-semibold text-sm outline-none cursor-pointer placeholder:text-text-muted/60 placeholder:font-normal"
+          className="w-full bg-transparent text-yale-blue dark:text-slate-100 font-semibold text-sm outline-none cursor-pointer placeholder:text-text-muted/60 dark:placeholder:text-slate-500 placeholder:font-normal"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
         />
@@ -266,11 +269,14 @@ export function TripDatePicker({
         <div
           role="dialog"
           aria-label="Chọn ngày trên lịch"
-          className="absolute z-40 top-full left-0 mt-2 p-3 bg-white border border-border-hairline rounded-2xl shadow-[0_12px_32px_rgba(24,78,119,0.14)] w-[280px] sm:w-[290px] animate-in fade-in zoom-in-95 duration-150"
+          className={cn(
+            "absolute z-[70] top-full mt-2 p-3 bg-white dark:bg-[#141C2E] border border-border-hairline dark:border-[#1E2A42] rounded-2xl shadow-[0_12px_32px_rgba(24,78,119,0.14)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.6)] w-[280px] sm:w-[290px] animate-in fade-in zoom-in-95 duration-150",
+            align === "right" ? "right-0" : "left-0"
+          )}
         >
           {/* Calendar Header */}
           <div className="flex items-center justify-between mb-3 px-1">
-            <span className="text-sm font-bold text-yale-blue">
+            <span className="text-sm font-bold text-yale-blue dark:text-white">
               {MONTH_NAMES[viewMonth]}, {viewYear}
             </span>
             <div className="flex items-center gap-1">
@@ -278,7 +284,7 @@ export function TripDatePicker({
                 type="button"
                 onClick={handlePrevMonth}
                 aria-label="Tháng trước"
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-text-muted hover:text-yale-blue hover:bg-hover-row transition-colors"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-text-muted dark:text-slate-400 hover:text-yale-blue dark:hover:text-white hover:bg-hover-row dark:hover:bg-[#1E293B] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -286,7 +292,7 @@ export function TripDatePicker({
                 type="button"
                 onClick={handleNextMonth}
                 aria-label="Tháng sau"
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-text-muted hover:text-yale-blue hover:bg-hover-row transition-colors"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-text-muted dark:text-slate-400 hover:text-yale-blue dark:hover:text-white hover:bg-hover-row dark:hover:bg-[#1E293B] transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -296,7 +302,7 @@ export function TripDatePicker({
           {/* Days of week header */}
           <div className="grid grid-cols-7 gap-1 text-center mb-1.5">
             {DAYS_OF_WEEK.map((d) => (
-              <span key={d} className="text-[11px] font-semibold text-text-muted/80 py-1">
+              <span key={d} className="text-[11px] font-semibold text-text-muted/80 dark:text-slate-400 py-1">
                 {d}
               </span>
             ))}
@@ -312,13 +318,13 @@ export function TripDatePicker({
                   disabled={item.isDisabled}
                   onClick={() => handleSelectDay(item.isoString, item.isDisabled)}
                   className={cn(
-                    "h-8 w-8 mx-auto text-xs rounded-lg flex items-center justify-center font-medium transition-all duration-150",
-                    item.isCurrentMonth ? "text-yale-blue" : "text-text-muted/40",
+                    "h-8 w-8 mx-auto text-xs rounded-lg flex items-center justify-center font-medium transition-all duration-150 cursor-pointer",
+                    item.isCurrentMonth ? "text-yale-blue dark:text-slate-200" : "text-text-muted/40 dark:text-slate-600",
                     item.isDisabled && "opacity-30 cursor-not-allowed pointer-events-none",
                     item.isSelected
                       ? "bg-cerulean text-white font-bold shadow-xs hover:bg-baltic-blue"
-                      : "hover:bg-hover-row",
-                    item.isToday && !item.isSelected && "ring-1.5 ring-emerald font-bold text-cerulean"
+                      : "hover:bg-hover-row dark:hover:bg-[#1E293B]",
+                    item.isToday && !item.isSelected && "ring-1.5 ring-emerald font-bold text-cerulean dark:text-sky-300"
                   )}
                 >
                   {item.day}
@@ -328,7 +334,7 @@ export function TripDatePicker({
           </div>
 
           {/* Today button */}
-          <div className="mt-3 pt-2.5 border-t border-border-hairline flex items-center justify-between text-xs">
+          <div className="mt-3 pt-2.5 border-t border-border-hairline dark:border-[#1E2A42] flex items-center justify-between text-xs">
             <button
               type="button"
               onClick={() => {
@@ -336,14 +342,14 @@ export function TripDatePicker({
                 const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
                 handleSelectDay(todayIso, false);
               }}
-              className="font-semibold text-cerulean hover:underline cursor-pointer"
+              className="font-semibold text-cerulean dark:text-sky-300 hover:underline cursor-pointer"
             >
               Hôm nay
             </button>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-text-muted hover:text-yale-blue cursor-pointer"
+              className="text-text-muted dark:text-slate-400 hover:text-yale-blue dark:hover:text-white cursor-pointer"
             >
               Đóng
             </button>

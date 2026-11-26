@@ -34,6 +34,7 @@ export async function GET(): Promise<Response> {
         bankBin: true,
         bankAccountName: true,
         bankAccountNo: true,
+        accounts: { select: { providerId: true, password: true } },
         createdAt: true,
       },
     });
@@ -64,6 +65,8 @@ export async function GET(): Promise<Response> {
       bankAccountName: dbUser.bankAccountName,
       bankAccountMasked,
       hasBankAccount: !!dbUser.bankAccountNo,
+      hasPassword: (dbUser.accounts ?? []).some((account) => account.providerId === "credential" && !!account.password),
+      isGoogleLinked: (dbUser.accounts ?? []).some((account) => account.providerId === "google"),
       createdAt: dbUser.createdAt.toISOString(),
     };
 
@@ -136,6 +139,7 @@ export async function PATCH(req: Request): Promise<Response> {
         bankBin: true,
         bankAccountName: true,
         bankAccountNo: true,
+        accounts: { select: { providerId: true, password: true } },
         createdAt: true,
       },
     });
@@ -160,6 +164,8 @@ export async function PATCH(req: Request): Promise<Response> {
       bankAccountName: updatedUser.bankAccountName,
       bankAccountMasked,
       hasBankAccount: !!updatedUser.bankAccountNo,
+      hasPassword: (updatedUser.accounts ?? []).some((account) => account.providerId === "credential" && !!account.password),
+      isGoogleLinked: (updatedUser.accounts ?? []).some((account) => account.providerId === "google"),
       createdAt: updatedUser.createdAt.toISOString(),
     };
 

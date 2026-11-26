@@ -99,8 +99,8 @@ export function ProfileVietQrCard({ bankInfo }: ProfileVietQrCardProps) {
 
   return (
     <>
-      <div className="flex flex-col items-center justify-center p-4 sm:p-5 bg-hover-row/80 rounded-2xl shadow-sm border border-divider-border/80">
-        <div className="w-full max-w-[280px] bg-surface-card rounded-2xl p-4 shadow-[0_8px_24px_rgba(24,78,119,0.12)] flex flex-col items-center text-center">
+      <div className="flex flex-col items-center justify-center p-4 sm:p-5 bg-slate-50 dark:bg-slate-800/40 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700/60">
+        <div className="w-full max-w-[280px] bg-white dark:bg-[#111827] rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center">
           {/* VietQR Header Brands */}
           <div className="w-full flex items-center justify-between pb-2.5 border-b border-divider-border mb-3">
             <div className="flex items-center gap-1">
@@ -116,7 +116,7 @@ export function ProfileVietQrCard({ bankInfo }: ProfileVietQrCardProps) {
           {/* QR Code Container with Zoom button */}
           <div
             onClick={() => setZoomOpen(true)}
-            className="relative w-44 h-44 bg-surface-card p-2 rounded-xl shadow-inner flex items-center justify-center mb-3 group cursor-pointer border border-border-hairline overflow-hidden"
+            className="relative w-44 h-44 bg-white p-2 rounded-xl shadow-inner flex items-center justify-center mb-3 group cursor-pointer border border-slate-200 dark:border-slate-700 overflow-hidden"
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {

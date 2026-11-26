@@ -12,15 +12,15 @@ const securityHeaders = [
   {
     key: "Content-Security-Policy",
     value:
-      `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob: https:; ${
-        isDev
-          ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-          : "script-src 'self' 'unsafe-inline'"
+      `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data: blob: https:; ${isDev
+        ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+        : "script-src 'self' 'unsafe-inline'"
       }; style-src 'self' 'unsafe-inline'; connect-src 'self' https:`,
   },
 ];
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   async headers() {
     return [
       {
@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: false,
   partialPrefetching: false,
+  experimental: {
+    agentUpgrade: "security",
+  },
   images: {
     remotePatterns: [
       {

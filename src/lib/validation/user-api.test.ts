@@ -115,6 +115,24 @@ describe("UpdateCurrentUserProfileSchema", () => {
     expect(result.success).toBe(false);
   });
 
+  it("rejects bankAccountNo containing letters or letters mixed with numbers", () => {
+    const inputWithLetters = {
+      bankBin: "970436",
+      bankAccountNo: "123456abcd",
+      bankAccountName: "NGUYEN VAN A",
+    };
+    const result1 = UpdateCurrentUserProfileSchema.safeParse(inputWithLetters);
+    expect(result1.success).toBe(false);
+
+    const inputAllLetters = {
+      bankBin: "970436",
+      bankAccountNo: "ABCDEFGH",
+      bankAccountName: "NGUYEN VAN A",
+    };
+    const result2 = UpdateCurrentUserProfileSchema.safeParse(inputAllLetters);
+    expect(result2.success).toBe(false);
+  });
+
   it("rejects unsafe avatarUrl schemes such as javascript:, data:image/svg+xml, or data:text/html", () => {
     expect(isValidAvatarUrl("https://cdn.example.com/avatar.png")).toBe(true);
     expect(isValidAvatarUrl("javascript:alert(1)")).toBe(false);

@@ -30,12 +30,12 @@ export function TripExpenseSummaryBar({
   const count = expenseCount ?? totalExpensesCount ?? trip.expenseCount ?? 0;
 
   return (
-    <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-[0_4px_20px_rgba(24,78,119,0.04)] border border-border-hairline mb-6 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(24,78,119,0.07)]">
+    <section className="bg-white dark:bg-[#141C2E] rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-[0_4px_20px_rgba(24,78,119,0.04)] dark:shadow-none border border-border-hairline dark:border-[#1E2A42] mb-6 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(24,78,119,0.07)]">
       {/* Top Section: Financial Highlights & Actions */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-border-hairline">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-border-hairline dark:border-[#1E2A42]">
         {/* Left: Total Spent Big Metric */}
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-surface-container flex items-center justify-center text-cerulean shrink-0 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-surface-container dark:bg-[#1E293B] flex items-center justify-center text-cerulean dark:text-sky-400 shrink-0 shadow-xs">
             <CreditCard className="w-6 h-6" />
           </div>
           <div>

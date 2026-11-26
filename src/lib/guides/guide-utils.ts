@@ -1,5 +1,17 @@
 import { TravelGuide, GuideRegion } from "./guide-data";
 
+const GUIDE_TITLE_PREFIX = "Cẩm nang du lịch ";
+
+/**
+ * Returns the concise title used in guide content displays while retaining
+ * the full stored title for search and data compatibility.
+ */
+export function getGuideDisplayTitle(title: string): string {
+  return title.startsWith(GUIDE_TITLE_PREFIX)
+    ? title.slice(GUIDE_TITLE_PREFIX.length)
+    : title;
+}
+
 /**
  * Builds the URL to redirect the user to the trip creation page
  * with pre-filled destination and suggested title.

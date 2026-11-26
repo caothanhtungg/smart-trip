@@ -28,11 +28,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       primary:
         "bg-cerulean text-white hover:bg-baltic-blue active:bg-baltic-blue shadow-sm",
       secondary:
-        "bg-white text-cerulean border-[1.5px] border-cerulean hover:bg-hover-row",
+        "bg-white dark:bg-[#1E293B] text-cerulean dark:text-sky-400 border-[1.5px] border-cerulean dark:border-sky-500 hover:bg-hover-row dark:hover:bg-[#2A3B52]",
       outline:
-        "bg-white text-yale-blue border border-border-hairline hover:bg-hover-row",
+        "bg-white dark:bg-[#1E293B] text-yale-blue dark:text-slate-200 border border-border-hairline dark:border-[#2E3C54] hover:bg-hover-row dark:hover:bg-[#2A3B52]",
       ghost:
-        "bg-transparent text-yale-blue hover:bg-hover-row",
+        "bg-transparent text-yale-blue dark:text-slate-200 hover:bg-hover-row dark:hover:bg-[#1E293B]",
       destructive:
         "bg-transparent text-functional-negative hover:bg-functional-warning-bg hover:text-functional-negative",
     };

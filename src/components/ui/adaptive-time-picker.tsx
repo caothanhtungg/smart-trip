@@ -270,10 +270,10 @@ export function AdaptiveTimePicker({
         }}
         className={`w-full h-10 px-2.5 rounded-xl border flex items-center justify-between text-xs sm:text-sm transition-all select-none cursor-pointer ${
           hasError
-            ? "border-functional-negative bg-red-50/50"
+            ? "border-functional-negative bg-red-50/50 dark:bg-red-950/30"
             : isOpen
-            ? "border-cerulean ring-2 ring-cerulean/20 bg-white"
-            : "border-divider-border bg-bg-canvas/30 hover:bg-white hover:border-cerulean/40"
+            ? "border-cerulean ring-2 ring-cerulean/20 bg-white dark:bg-[#1E293B] dark:border-sky-400"
+            : "border-divider-border dark:border-[#2E3C54] bg-bg-canvas/30 dark:bg-[#1E293B]/60 hover:bg-white dark:hover:bg-[#1E293B] hover:border-cerulean/40"
         } ${disabled ? "opacity-50 pointer-events-none" : ""} ${className}`}
       >
         <div className="flex items-center gap-1 min-w-0">
@@ -283,7 +283,7 @@ export function AdaptiveTimePicker({
           />
 
           {/* Time digits container */}
-          <div className="flex items-center font-mono font-semibold text-slate-800">
+          <div className="flex items-center font-mono font-semibold text-slate-800 dark:text-slate-100">
             {/* Hour Segment */}
             <span
               ref={hourSegmentRef}
@@ -303,13 +303,13 @@ export function AdaptiveTimePicker({
               className={`px-1 py-0.5 rounded transition-colors focus:outline-none ${
                 activeSegment === "hour" && isOpen
                   ? "bg-cerulean/15 text-cerulean font-bold"
-                  : "text-yale-blue hover:bg-slate-100"
+                  : "text-yale-blue dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#2A3B52]"
               }`}
             >
               {String(parts.hour).padStart(2, "0")}
             </span>
 
-            <span className="text-slate-400 font-bold px-0.5">:</span>
+            <span className="text-slate-400 dark:text-slate-500 font-bold px-0.5">:</span>
 
             {/* Minute Segment */}
             <span
@@ -330,7 +330,7 @@ export function AdaptiveTimePicker({
               className={`px-1 py-0.5 rounded transition-colors focus:outline-none ${
                 activeSegment === "minute" && isOpen
                   ? "bg-cerulean/15 text-cerulean font-bold"
-                  : "text-yale-blue hover:bg-slate-100"
+                  : "text-yale-blue dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#2A3B52]"
               }`}
             >
               {String(parts.minute).padStart(2, "0")}
@@ -353,7 +353,7 @@ export function AdaptiveTimePicker({
             className={`ml-1 px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold tracking-wider transition-colors focus:outline-none shrink-0 ${
               activeSegment === "period" && isOpen
                 ? "bg-cerulean text-white"
-                : "bg-surface-card border border-divider-border text-cerulean hover:bg-slate-100"
+                : "bg-surface-card dark:bg-[#1E293B] border border-divider-border dark:border-[#2E3C54] text-cerulean dark:text-sky-400 hover:bg-slate-100 dark:hover:bg-[#2A3B52]"
             }`}
           >
             {parts.period}
@@ -382,13 +382,13 @@ export function AdaptiveTimePicker({
           aria-label="Bộ chọn giờ bánh xe iOS"
           className={`absolute z-50 mt-1.5 ${
             align === "right" ? "right-0" : "left-0"
-          } w-[215px] bg-white rounded-2xl shadow-[0_12px_32px_rgba(24,78,119,0.18)] border border-slate-200/90 p-2.5 flex flex-col items-center animate-in fade-in zoom-in-95 duration-150 select-none touch-none`}
+          } w-[215px] bg-white dark:bg-[#141C2E] rounded-2xl shadow-[0_12px_32px_rgba(24,78,119,0.18)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.6)] border border-slate-200/90 dark:border-[#1E2A42] p-2.5 flex flex-col items-center animate-in fade-in zoom-in-95 duration-150 select-none touch-none`}
         >
           {/* Wheel Frame */}
           <div className="relative w-full h-[150px] flex items-center justify-around overflow-hidden">
             {/* Gray Selection Band (matches iOS mockup) */}
             <div
-              className="absolute left-1 right-1 h-9 rounded-xl bg-slate-100 border border-slate-200/80 pointer-events-none z-0"
+              className="absolute left-1 right-1 h-9 rounded-xl bg-slate-100 dark:bg-[#1E293B] border border-slate-200/80 dark:border-[#2E3C54] pointer-events-none z-0"
               style={{ top: "calc(50% - 18px)" }}
             />
 
@@ -414,10 +414,10 @@ export function AdaptiveTimePicker({
                     }}
                     className={`h-7 sm:h-8 flex items-center justify-center font-mono transition-all duration-150 ${
                       isSelected
-                        ? "text-slate-900 font-extrabold text-base sm:text-lg scale-105"
+                        ? "text-slate-900 dark:text-white font-extrabold text-base sm:text-lg scale-105"
                         : Math.abs(offset) === 1
-                        ? "text-slate-600 font-medium text-xs sm:text-sm opacity-70"
-                        : "text-slate-300 font-normal text-[11px] opacity-35"
+                        ? "text-slate-600 dark:text-slate-300 font-medium text-xs sm:text-sm opacity-70"
+                        : "text-slate-300 dark:text-slate-600 font-normal text-[11px] opacity-35"
                     }`}
                   >
                     {String(h).padStart(2, "0")}
@@ -448,10 +448,10 @@ export function AdaptiveTimePicker({
                     }}
                     className={`h-7 sm:h-8 flex items-center justify-center font-mono transition-all duration-150 ${
                       isSelected
-                        ? "text-slate-900 font-extrabold text-base sm:text-lg scale-105"
+                        ? "text-slate-900 dark:text-white font-extrabold text-base sm:text-lg scale-105"
                         : Math.abs(offset) === 1
-                        ? "text-slate-600 font-medium text-xs sm:text-sm opacity-70"
-                        : "text-slate-300 font-normal text-[11px] opacity-35"
+                        ? "text-slate-600 dark:text-slate-300 font-medium text-xs sm:text-sm opacity-70"
+                        : "text-slate-300 dark:text-slate-600 font-normal text-[11px] opacity-35"
                     }`}
                   >
                     {String(m).padStart(2, "0")}
@@ -482,10 +482,10 @@ export function AdaptiveTimePicker({
                   }}
                   className={`h-7 sm:h-8 flex items-center justify-center font-bold tracking-wider transition-all duration-150 ${
                     isSelected
-                      ? "text-slate-900 font-extrabold text-sm sm:text-base scale-105"
+                      ? "text-slate-900 dark:text-white font-extrabold text-sm sm:text-base scale-105"
                       : Math.abs(offset) === 1
-                      ? "text-slate-600 font-medium text-xs opacity-70"
-                      : "text-slate-300 font-normal text-[10px] opacity-35"
+                      ? "text-slate-600 dark:text-slate-300 font-medium text-xs opacity-70"
+                      : "text-slate-300 dark:text-slate-600 font-normal text-[10px] opacity-35"
                   }`}
                 >
                   {p}
@@ -495,14 +495,14 @@ export function AdaptiveTimePicker({
           </div>
 
           {/* Bottom Bar: Done button & Hint */}
-          <div className="w-full mt-1.5 pt-1.5 border-t border-slate-100 flex items-center justify-between">
-            <span className="text-[10px] text-text-muted font-medium">
+          <div className="w-full mt-1.5 pt-1.5 border-t border-slate-100 dark:border-[#1E2A42] flex items-center justify-between">
+            <span className="text-[10px] text-text-muted dark:text-slate-400 font-medium">
               Kéo chuột, cuộn hoặc chạm
             </span>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="px-2 py-0.5 rounded-lg text-xs font-bold text-cerulean hover:bg-cerulean/10 transition-colors flex items-center gap-1"
+              className="px-2 py-0.5 rounded-lg text-xs font-bold text-cerulean dark:text-sky-400 hover:bg-cerulean/10 dark:hover:bg-sky-500/10 transition-colors flex items-center gap-1 cursor-pointer"
             >
               <Check className="w-3 h-3" />
               <span>Xong</span>

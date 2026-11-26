@@ -1,9 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown, HelpCircle, ShieldCheck } from "lucide-react";
+import { Plus, ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { transition, ReducedMotionConfig } from "@animate-ui/react/utils/motion";
+import {
+  transition,
+  blur,
+  ReducedMotionConfig,
+  useShouldReduceMotion,
+  useTempoTransition,
+} from "@animate-ui/react/utils/motion";
 
 interface FAQItem {
   question: string;
@@ -19,7 +25,7 @@ const FAQS: FAQItem[] = [
   {
     question: "Thuật toán chia tiền có bị lệch số lẻ (1 đồng, 2 đồng) so với hóa đơn gốc không?",
     answer:
-      "Chính xác tuyệt đối 100%! Smart Trip sử dụng thuật toán phân bổ số dư nguyên tệ VND có kiểm soát thứ tự tham gia, đảm bảo tổng tiền chia cho từng thành viên luôn cộng lại bằng chính xác số tiền trên hóa đơn gốc. Hoàn toàn không bao giờ có chuyện lệch lẻ hay thiếu hụt.",
+      "Chính xác theo từng đồng! Smart Trip sử dụng thuật toán phân bổ số dư nguyên tệ VND có kiểm soát thứ tự tham gia, đảm bảo tổng tiền chia cho từng thành viên luôn cộng lại khớp đúng số tiền trên hóa đơn gốc.",
   },
   {
     question: "Mã VietQR hoạt động thế nào? Tôi có phải liên kết thẻ ngân hàng vào Smart Trip không?",
@@ -29,7 +35,7 @@ const FAQS: FAQItem[] = [
   {
     question: "Số tài khoản ngân hàng và dữ liệu cá nhân của tôi có được bảo mật không?",
     answer:
-      "An toàn tối đa! Mọi thông tin số tài khoản ngân hàng đều được mã hóa bằng thuật toán tiêu chuẩn quân đội AES-256-GCM tại tầng máy chủ trước khi lưu trữ. Chỉ những thành viên cùng tham gia trong chuyến đi cần chuyển tiền đối soát mới được cấp quyền xem mã VietQR thanh toán.",
+      "An toàn và riêng tư! Mọi thông tin số tài khoản ngân hàng đều được mã hóa bằng chuẩn AES-256-GCM tại tầng máy chủ trước khi lưu trữ. Chỉ những thành viên cùng tham gia trong chuyến đi cần chuyển tiền đối soát mới được cấp quyền xem mã VietQR thanh toán.",
   },
   {
     question: "Nếu trong bữa ăn có người không uống bia rượu hay ăn chay thì chia thế nào?",
@@ -43,7 +49,7 @@ const FAQS: FAQItem[] = [
   },
 ];
 
-const collapsed = { height: 0, opacity: 0, filter: "blur(2px)" };
+const collapsed = { height: 0, opacity: 0, filter: blur.disclosure };
 const expanded = {
   height: "auto",
   opacity: 1,
@@ -51,98 +57,106 @@ const expanded = {
   transitionEnd: { filter: "none" },
 };
 
-export function LandingFAQ() {
+function LandingFAQInner() {
   const [openIndex, setOpenIndex] = React.useState<number | null>(0);
+  const reduceMotion = useShouldReduceMotion();
+  const disclosureTransition = useTempoTransition(transition.disclosure);
 
   const toggle = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
   };
 
   return (
-    <ReducedMotionConfig>
-      <section id="faq" className="w-full py-20 lg:py-28 bg-bg-canvas relative">
-        <div className="max-w-[900px] mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-xl mx-auto mb-14">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#141C2E] border border-border-hairline dark:border-[#24314A] shadow-sm mb-4">
-              <HelpCircle className="w-4 h-4 text-cerulean dark:text-sky-400" />
-              <span className="text-xs font-bold text-yale-blue dark:text-slate-200 uppercase tracking-wider">
-                Giải đáp thắc mắc
-              </span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-yale-blue dark:text-white tracking-tight leading-[1.2]">
-              Những câu hỏi thường gặp
-            </h2>
-            <p className="mt-4 text-base text-text-muted dark:text-slate-400">
-              Mọi điều bạn cần biết trước khi bắt đầu lên kế hoạch cho chuyến đi đầu tiên cùng Smart Trip.
-            </p>
-          </div>
-
-          {/* Accordion List with Animate UI Disclosure Recipe */}
-          <div className="space-y-3.5">
-            {FAQS.map((faq, index) => {
-              const isOpen = openIndex === index;
-              return (
-                <div
-                  key={index}
-                  className="rounded-2xl bg-white dark:bg-[#141C2E] border border-border-hairline dark:border-[#24314A] overflow-hidden shadow-[0_2px_12px_rgba(24,78,119,0.03)] dark:shadow-none"
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggle(index)}
-                    className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-hover-row/60 dark:hover:bg-[#1E2A42]/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cerulean"
-                    aria-expanded={isOpen}
-                  >
-                    <span className="text-base sm:text-lg font-bold text-yale-blue dark:text-white leading-snug">
-                      {faq.question}
-                    </span>
-                    <motion.div
-                      animate={{ rotate: isOpen ? 180 : 0 }}
-                      transition={transition.disclosure}
-                      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                        isOpen
-                          ? "bg-cerulean dark:bg-sky-600 text-white"
-                          : "bg-bg-canvas dark:bg-[#0B1120] text-yale-blue dark:text-slate-300"
-                      }`}
-                    >
-                      <ChevronDown className="w-4 h-4" />
-                    </motion.div>
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={collapsed}
-                        animate={expanded}
-                        exit={collapsed}
-                        transition={transition.disclosure}
-                        style={{ overflow: "hidden" }}
-                      >
-                        <div className="px-5 sm:px-6 pb-6 pt-1 text-sm sm:text-base text-text-muted dark:text-slate-300 leading-relaxed border-t border-border-hairline/60 dark:border-[#24314A] bg-bg-canvas/30 dark:bg-[#0B1120]/60">
-                          {faq.answer}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Trust Footnote */}
-          <div className="mt-10 p-4 rounded-2xl bg-white dark:bg-[#141C2E] border border-border-hairline dark:border-[#24314A] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-muted dark:text-slate-400 text-center sm:text-left">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-functional-positive dark:text-emerald-400 shrink-0" />
-              <span>Bạn còn câu hỏi khác? Chúng tôi luôn sẵn sàng hỗ trợ bạn bất cứ lúc nào.</span>
-            </div>
-            <a
-              href="mailto:support@smarttrip.vn"
-              className="font-bold text-cerulean dark:text-sky-400 hover:underline shrink-0"
-            >
-              Liên hệ hỗ trợ →
-            </a>
-          </div>
+    <section id="faq" className="w-full py-20 lg:py-28 bg-bg-canvas/55 dark:bg-[#0B1120]/55 relative scroll-mt-20">
+      <div className="max-w-[820px] mx-auto px-4 sm:px-6">
+        <div className="text-center max-w-xl mx-auto mb-12">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cerulean dark:text-sky-400 mb-3">
+            Giải đáp thắc mắc
+          </p>
+          <h2 className="text-3xl sm:text-4xl font-bold text-yale-blue dark:text-white tracking-tight leading-[1.2]">
+            Những câu hỏi thường gặp
+          </h2>
+          <p className="mt-3 text-base text-text-muted dark:text-slate-400">
+            Mọi điều bạn cần biết trước khi bắt đầu lên kế hoạch cho chuyến đi đầu tiên cùng Smart Trip.
+          </p>
         </div>
-      </section>
+
+        {/* Accordion List with Animate UI Disclosure Recipe */}
+        <div className="space-y-2.5">
+          {FAQS.map((faq, index) => {
+            const isOpen = openIndex === index;
+            return (
+              <div
+                key={index}
+                className="rounded-2xl bg-white/85 dark:bg-[#141C2E]/90 border border-border-hairline dark:border-[#24314A] overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => toggle(index)}
+                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-hover-row/50 dark:hover:bg-[#1E2A42]/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cerulean"
+                  aria-expanded={isOpen}
+                >
+                  <span className="text-base sm:text-lg font-semibold text-yale-blue dark:text-white leading-snug">
+                    {faq.question}
+                  </span>
+                  <motion.div
+                    animate={reduceMotion ? undefined : { rotate: isOpen ? 45 : 0 }}
+                    transition={disclosureTransition}
+                    className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 transition-colors ${
+                      isOpen
+                        ? "bg-cerulean dark:bg-sky-500 text-white dark:text-slate-950"
+                        : "bg-yale-blue/5 dark:bg-[#0B1120] text-yale-blue dark:text-slate-300"
+                    }`}
+                  >
+                    <Plus
+                      className={`w-4 h-4 ${reduceMotion && isOpen ? "rotate-45" : ""}`}
+                      aria-hidden="true"
+                    />
+                  </motion.div>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={collapsed}
+                      animate={expanded}
+                      exit={collapsed}
+                      transition={disclosureTransition}
+                      style={{ overflow: "hidden" }}
+                    >
+                      <div className="px-5 sm:px-6 pb-6 pt-1 text-sm sm:text-base text-text-muted dark:text-slate-300 leading-relaxed border-t border-border-hairline/60 dark:border-[#24314A] bg-bg-canvas/30 dark:bg-[#0B1120]/60">
+                        {faq.answer}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Trust Footnote */}
+        <div className="mt-10 p-4 rounded-2xl bg-white dark:bg-[#141C2E] border border-border-hairline dark:border-[#24314A] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-muted dark:text-slate-400 text-center sm:text-left">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-functional-positive dark:text-emerald-400 shrink-0" aria-hidden="true" />
+            <span>Bạn còn câu hỏi khác? Chúng tôi luôn sẵn sàng hỗ trợ bạn bất cứ lúc nào.</span>
+          </div>
+          <a
+            href="mailto:support@smarttrip.vn"
+            className="font-bold text-cerulean dark:text-sky-400 hover:underline shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cerulean"
+          >
+            Liên hệ hỗ trợ →
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function LandingFAQ() {
+  return (
+    <ReducedMotionConfig>
+      <LandingFAQInner />
     </ReducedMotionConfig>
   );
 }

@@ -63,9 +63,8 @@ export function buildMapPointPopupHtml(point: MapPointPopupData): string {
 
   return `
     <div style="font-family: 'Be Vietnam Pro', sans-serif; min-width: 200px; max-width: 240px; padding: 2px;">
-      ${
-        safePhotoUrl
-          ? `
+      ${safePhotoUrl
+      ? `
         <div style="
           width: 100%;
           height: 96px;
@@ -77,19 +76,17 @@ export function buildMapPointPopupHtml(point: MapPointPopupData): string {
           box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
         "></div>
       `
-          : ""
-      }
+      : ""
+    }
       <div style="font-weight: 700; font-size: 14px; color: var(--color-yale-blue); margin-bottom: 2px; line-height: 1.3;">
         ${safeTitle}
       </div>
-      ${
-        safeAddress
-          ? `<div style="font-size: 11px; color: var(--color-text-muted); margin-bottom: 6px; line-height: 1.3;">${safeAddress}</div>`
-          : ""
-      }
-      ${
-        weather
-          ? `
+      ${safeAddress
+      ? `<div style="font-size: 11px; color: var(--color-text-muted); margin-bottom: 6px; line-height: 1.3;">${safeAddress}</div>`
+      : ""
+    }
+      ${weather
+      ? `
         <div style="
           display: inline-flex;
           align-items: center;
@@ -105,24 +102,26 @@ export function buildMapPointPopupHtml(point: MapPointPopupData): string {
           <span>•</span>
           <span>${escapeHtml(weather.labelVi)}</span>
         </div>
-        ${
-          weather.warningMessage
-            ? `
+        ${weather.warningMessage
+        ? `
           <div style="margin-top: 6px; font-size: 11px; color: var(--color-functional-warning); line-height: 1.4;">
             ⚠️ ${escapeHtml(weather.warningMessage)}
           </div>
         `
-            : ""
-        }
-      `
-          : ""
+        : ""
       }
+      `
+      : ""
+    }
     </div>
   `;
 }
 
 export function buildRoadsidePoiPopupHtml(poi: RoadsidePoi): string {
   const isGas = poi.type === "gas_station";
+  const isLodging = poi.type === "lodging";
+  const isFood = poi.type === "food";
+  const isEmergency = poi.type === "emergency";
   const safeLat = Number.isFinite(poi.latitude) ? poi.latitude : 0;
   const safeLng = Number.isFinite(poi.longitude) ? poi.longitude : 0;
   const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${safeLat},${safeLng}`)}`;
@@ -132,13 +131,33 @@ export function buildRoadsidePoiPopupHtml(poi: RoadsidePoi): string {
   const safeAddress = escapeHtml(poi.address);
   const safePhone = poi.phone ? escapeHtml(poi.phone) : "";
 
+  let badgeBg = "var(--color-surface-container)";
+  let badgeColor = "var(--color-cerulean)";
+  let badgeText = "Sửa xe / Cứu hộ";
+
+  if (isGas) {
+    badgeBg = "var(--color-functional-warning-bg)";
+    badgeColor = "var(--color-functional-warning)";
+    badgeText = "Cây xăng";
+  } else if (isLodging) {
+    badgeBg = "#F3E8FF";
+    badgeColor = "#7C3AED";
+    badgeText = "Nhà nghỉ / Khách sạn";
+  } else if (isFood) {
+    badgeBg = "#FFEDD5";
+    badgeColor = "#C2410C";
+    badgeText = "Quán ăn / Cafe";
+  } else if (isEmergency) {
+    badgeBg = "#FEE2E2";
+    badgeColor = "#B91C1C";
+    badgeText = "Y tế / Cứu thương";
+  }
+
   return `
     <div style="font-family: 'Be Vietnam Pro', sans-serif; min-width: 190px; padding: 4px;">
       <div style="display: flex; align-items: center; gap: 4px; margin-bottom: 2px;">
-        <span style="font-size: 10px; font-weight: 700; background: ${
-          isGas ? "var(--color-functional-warning-bg)" : "var(--color-surface-container)"
-        }; color: ${isGas ? "var(--color-functional-warning)" : "var(--color-cerulean)"}; padding: 2px 6px; border-radius: 4px;">
-          ${isGas ? "Cây xăng" : "Sửa xe / Cứu hộ"}
+        <span style="font-size: 10px; font-weight: 700; background: ${badgeBg}; color: ${badgeColor}; padding: 2px 6px; border-radius: 4px;">
+          ${badgeText}
         </span>
         ${safeBrand ? `<span style="font-size: 11px; color: var(--color-text-muted);">• ${safeBrand}</span>` : ""}
       </div>
@@ -148,15 +167,14 @@ export function buildRoadsidePoiPopupHtml(poi: RoadsidePoi): string {
       <div style="font-size: 11px; color: var(--color-text-muted); margin-bottom: 4px;">
         📍 ${safeAddress}
       </div>
-      ${
-        safePhone && sanitizedPhoneHref
-          ? `
+      ${safePhone && sanitizedPhoneHref
+      ? `
         <div style="font-size: 12px; font-weight: 600; color: var(--color-baltic-blue); margin-bottom: 8px;">
           📞 <a href="tel:${escapeHtml(sanitizedPhoneHref)}" style="color: inherit; text-decoration: none;">${safePhone}</a>
         </div>
       `
-          : ""
-      }
+      : ""
+    }
       <a href="${escapeHtml(googleMapsUrl)}" target="_blank" rel="noopener noreferrer" style="
         display: inline-block;
         background: var(--color-yale-blue);

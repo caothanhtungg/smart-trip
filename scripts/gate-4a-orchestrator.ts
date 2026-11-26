@@ -5,7 +5,7 @@
  * Grounded in:
  * - Gate 4A Specification (0883d2f9-941c-4d13-be1b-b7fdc8759588 manifest standard)
  * - Phase 3ZF Blocker Analysis: Database mutation MUST NOT occur before write-ahead intent is flushed
- * - Phase 3ZG Strict Staging Allowlist: Enforces staging project `rwvptwjpfhtfkiwboexz` and blocks `fzdaasbckmnndqzqopex`
+ * - Phase 3ZG Strict Staging Allowlist: Enforces `APPROVED_STAGING_PROJECT_REF` and blocks `KNOWN_PRODUCTION_PROJECT_REF`
  *
  * CRITICAL SAFETY RULES:
  * 1. Zero side-effects on import: Merely importing this module does NOT connect to database or send HTTP requests.
@@ -596,7 +596,7 @@ export async function runGate4aOrchestration(
   }
 
   // Fail-closed Safety Guard: Validates database target before locks or manifests
-  let projectRef = "rwvptwjpfhtfkiwboexz";
+  let projectRef = process.env.APPROVED_STAGING_PROJECT_REF?.trim() || "dry-run-staging";
   if (!options.skipTargetCheck) {
     const verified = assertNonProductionDatabase();
     projectRef = verified.projectRef;

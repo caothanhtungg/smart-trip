@@ -25,7 +25,7 @@ describe("TripItineraryCard Photo & Layout Data Contracts", () => {
   it("resolves destination photo thumbnail for horizontal card view", () => {
     const photo = getDestinationPhoto(sampleItem.placeName, sampleItem.address ?? undefined);
     expect(photo.url).toBeDefined();
-    expect(photo.url).toContain("unsplash.com");
+    expect(photo.url).toMatch(/unsplash\.com|\/images\/destinations\//);
     expect(photo.caption).toContain("Tràng An");
   });
 

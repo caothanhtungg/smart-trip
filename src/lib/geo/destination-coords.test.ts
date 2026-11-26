@@ -86,6 +86,19 @@ describe('destination-coords', () => {
       expect(coords).toEqual([12.2388, 109.1967]);
     });
 
+    it('returns Cao Bang / Ban Gioc coordinates for Cao Bang destination string', () => {
+      const coords1 = getDestinationCoordinates('Thác Bản Giốc & Non nước Cao Bằng');
+      expect(coords1).toEqual([22.8545, 106.7235]);
+
+      const coords2 = getDestinationCoordinates(null, 'Khám phá Thác Bản Giốc & Non nước Cao Bằng');
+      expect(coords2).toEqual([22.8545, 106.7235]);
+    });
+
+    it('returns Cat Ba coordinates for Cat Ba destination string', () => {
+      const coords = getDestinationCoordinates('Vịnh Lan Hạ & Quần đảo Cát Bà');
+      expect(coords).toEqual([20.7385, 107.0545]);
+    });
+
     it('returns Da Lat coordinates as fallback when destination is empty', () => {
       const coords = getDestinationCoordinates(null);
       expect(coords).toEqual([11.9404, 108.4583]);
@@ -145,6 +158,45 @@ describe('destination-coords', () => {
       };
       const coords = resolveItemCoordinates(item);
       expect(coords).toBeNull();
+    });
+
+    it('resolves multi-stop Chùa Thiên Mụ guide stops to distinct Huế coordinates instead of collapsing', () => {
+      const dest = 'Chùa Thiên Mụ & Nhà vườn sông Hương';
+      const stops = [
+        'Xuất phát từ Bến thuyền Tòa Khâm, ngồi thuyền Rồng xuôi dòng sông Hương cập Bến thuyền Chùa Thiên Mụ',
+        'Bước lên đồi Hà Khê chiêm ngưỡng Tháp Phước Duyên 7 tầng',
+        'Tham quan Điện Đại Hùng, khu vườn bonsai cổ thụ',
+        'Thưởng thức Đậu hũ gừng sầu riêng dưới chân chùa',
+        'Thăm Nhà vườn An Hiên (nhà rường cổ hơn 130 năm tuổi)',
+        'Ghé thăm Văn Thánh Huế sát bờ sông Hương',
+      ];
+      const resolved = stops.map((s) =>
+        resolveItemCoordinates({ placeName: s, address: dest }, dest)
+      );
+      expect(resolved.every((c) => c !== null)).toBe(true);
+      const unique = new Set(resolved.map((c) => `${c![0].toFixed(4)},${c![1].toFixed(4)}`));
+      expect(unique.size).toBeGreaterThanOrEqual(5);
+    });
+
+    it('keeps Phố cổ Hội An and Đường ven biển Hồ Xuân Hương (Sầm Sơn) in their own regions', () => {
+      const hoiAnCoords = resolveItemCoordinates(
+        { placeName: 'Check-in Chùa Cầu & Phố cổ Hội An', address: 'Quảng Nam' },
+        'Phố Cổ Hội An (Quảng Nam)'
+      );
+      expect(hoiAnCoords).not.toBeNull();
+      expect(hoiAnCoords![0]).toBeCloseTo(15.87, 1);
+
+      const samSonCoords = resolveItemCoordinates(
+        { placeName: 'Đường ven biển Hồ Xuân Hương', address: 'Thanh Hóa' },
+        'Bãi biển Sầm Sơn'
+      );
+      expect(samSonCoords).not.toBeNull();
+      expect(samSonCoords![0]).toBeCloseTo(19.74, 1);
+
+      // Generic province in address should not hijack unknown stop to Bảo tàng Quảng Ninh
+      expect(
+        resolveItemCoordinates({ placeName: 'Quán cà phê ven đường X', address: 'Quảng Ninh' }, 'Vịnh Hạ Long')
+      ).toBeNull();
     });
   });
 });

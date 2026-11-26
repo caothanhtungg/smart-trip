@@ -27,7 +27,7 @@ describe("map-popup security and rendering", () => {
     });
 
     expect(html).not.toContain("[object Object]");
-    expect(html).toContain("https://images.unsplash.com/");
+    expect(html).toMatch(/\/images\/destinations\/|https:\/\/images\.unsplash\.com\//);
     expect(html).not.toContain("<script>");
     expect(html).not.toContain("<svg");
     expect(html).not.toContain("<img");

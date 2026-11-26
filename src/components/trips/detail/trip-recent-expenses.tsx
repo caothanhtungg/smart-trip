@@ -51,7 +51,7 @@ export function TripRecentExpenses({
   };
 
   return (
-    <section className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-[0_4px_20px_rgba(24,78,119,0.04)] border border-border-hairline transition-all duration-300 hover:shadow-[0_8px_30px_rgba(24,78,119,0.07)]">
+    <section className="bg-white dark:bg-[#141C2E] rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-[0_4px_20px_rgba(24,78,119,0.04)] dark:shadow-none border border-border-hairline dark:border-[#1E2A42] transition-all duration-300 hover:shadow-[0_8px_30px_rgba(24,78,119,0.07)]">
       {/* Header Row */}
       <div className="flex items-center justify-between pb-4 border-b border-border-hairline">
         <div className="flex items-center gap-2.5">

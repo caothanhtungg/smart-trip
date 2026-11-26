@@ -3,7 +3,7 @@
  * and real-time on-the-road navigation status.
  */
 
-export type RoadsidePoiType = 'gas_station' | 'repair_shop';
+export type RoadsidePoiType = 'gas_station' | 'repair_shop' | 'lodging' | 'food' | 'emergency';
 
 export interface RoadsidePoi {
   id: string;

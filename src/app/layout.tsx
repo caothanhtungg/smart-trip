@@ -12,7 +12,7 @@ export const viewport: Viewport = {
 };
 
 const beVietnamPro = Be_Vietnam_Pro({
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800", "900"],
   subsets: ["latin", "vietnamese"],
   variable: "--font-be-vietnam-pro",
   display: "swap",
@@ -21,6 +21,10 @@ const beVietnamPro = Be_Vietnam_Pro({
 export const metadata: Metadata = {
   title: "Smart Trip - Kế hoạch & Chi tiêu du lịch",
   description: "Ứng dụng lập kế hoạch du lịch và chia tiền nhóm tự động, công bằng, minh bạch.",
+  icons: {
+    icon: "/images/brand/smart-trip-app-icon.svg",
+    apple: "/images/brand/smart-trip-app-icon.png",
+  },
 };
 
 export default function RootLayout({

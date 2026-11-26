@@ -11,8 +11,8 @@ export function findNearbyRoadsidePois(
   userLat: number,
   userLng: number,
   type?: RoadsidePoiType,
-  maxRadiusKm = 50,
-  limit = 10
+  maxRadiusKm = 60,
+  limit = 20
 ): RoadsidePoi[] {
   if (isNaN(userLat) || isNaN(userLng)) {
     return [];
@@ -33,6 +33,21 @@ export function findNearbyRoadsidePois(
         ...poi,
         distanceKm: Math.round(dist * 10) / 10,
       });
+    }
+  }
+
+  // Nếu chưa có kết quả trong bán kính hẹp, mở rộng nhẹ để luôn có gợi ý trong khu vực
+  if (results.length === 0 && maxRadiusKm <= 60) {
+    for (const poi of VIETNAM_ROADSIDE_POIS) {
+      if (type && poi.type !== type) continue;
+      const distMeters = calculateHaversineDistance(userLat, userLng, poi.latitude, poi.longitude);
+      const dist = distMeters / 1000;
+      if (dist <= 250) {
+        results.push({
+          ...poi,
+          distanceKm: Math.round(dist * 10) / 10,
+        });
+      }
     }
   }
 

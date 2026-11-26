@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Sparkles, X, Send, Bot, User, Loader2 } from 'lucide-react';
+import { Sparkles, X, Send, Bot, User, Loader2, Home, Bus, Utensils, Wallet } from 'lucide-react';
 import { AIAssistantMessage, AISuggestionItem } from '@/lib/types/ai-assistant';
 import AISuggestionCard from './AISuggestionCard';
 
@@ -16,10 +16,10 @@ export interface TripAIAssistantDrawerProps {
 }
 
 const QUICK_PROMPTS = [
-  '🏡 Gợi ý homestay view đẹp',
-  '🚌 Tìm nhà xe & vé xe',
-  '🍜 Quán ăn & đặc sản ngon',
-  '💰 Dự toán chi phí chuyến đi',
+  { label: 'Homestay view đẹp', prompt: 'Gợi ý homestay view đẹp', icon: Home },
+  { label: 'Vé & nhà xe', prompt: 'Tìm nhà xe & vé xe', icon: Bus },
+  { label: 'Quán ăn ngon', prompt: 'Quán ăn & đặc sản ngon', icon: Utensils },
+  { label: 'Dự toán chi phí', prompt: 'Dự toán chi phí chuyến đi', icon: Wallet },
 ];
 
 let globalAiMessageCounter = 0;
@@ -119,16 +119,16 @@ export default function TripAIAssistantDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[420px] flex-col bg-white shadow-2xl transition-all duration-300 border-l border-[#DDEBD0]">
+    <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[420px] flex-col bg-white dark:bg-[#0B1120] shadow-2xl transition-all duration-300 border-l border-slate-200 dark:border-slate-800">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#DDEBD0] bg-[#184E77] px-4 py-3.5 text-white">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-[#0284C7] dark:bg-[#0EA5E9] px-4 py-3.5 text-white">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D9ED92] text-[#184E77]">
-            <Sparkles className="h-5 w-5" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-white backdrop-blur-xs">
+            <Sparkles className="h-4 w-4" />
           </div>
           <div>
             <h3 className="text-sm font-semibold tracking-wide">Trợ lý du lịch Smart Trip</h3>
-            <p className="text-[11px] text-[#D9ED92] truncate max-w-[240px]">
+            <p className="text-[11px] text-sky-100 truncate max-w-[240px]">
               {destination ? `Điểm đến: ${destination}` : tripTitle || 'Đang sẵn sàng'}
             </p>
           </div>
@@ -137,7 +137,7 @@ export default function TripAIAssistantDrawer({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg p-1.5 text-white/80 transition hover:bg-white/10 hover:text-white"
+          className="rounded-lg p-1.5 text-white/80 transition hover:bg-white/10 hover:text-white cursor-pointer"
           aria-label="Đóng bảng trợ lý"
         >
           <X className="h-5 w-5" />
@@ -145,18 +145,22 @@ export default function TripAIAssistantDrawer({
       </div>
 
       {/* Quick Prompts */}
-      <div className="flex gap-1.5 overflow-x-auto border-b border-[#DDEBD0] bg-[#F4F9EC] p-2.5 scrollbar-none">
-        {QUICK_PROMPTS.map((prompt, idx) => (
-          <button
-            key={idx}
-            type="button"
-            disabled={isLoading}
-            onClick={() => handleSendMessage(prompt)}
-            className="shrink-0 rounded-full border border-[#B5E48C] bg-white px-2.5 py-1 text-xs font-medium text-[#184E77] transition hover:bg-[#D9ED92] disabled:opacity-50"
-          >
-            {prompt}
-          </button>
-        ))}
+      <div className="flex gap-1.5 overflow-x-auto border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-2.5 scrollbar-none">
+        {QUICK_PROMPTS.map((item, idx) => {
+          const IconComponent = item.icon;
+          return (
+            <button
+              key={idx}
+              type="button"
+              disabled={isLoading}
+              onClick={() => handleSendMessage(item.prompt)}
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#0284C7] hover:bg-[#E0F2FE] dark:hover:bg-slate-700 transition disabled:opacity-50 cursor-pointer shadow-2xs"
+            >
+              <IconComponent className="w-3.5 h-3.5 text-[#0284C7] dark:text-[#38BDF8]" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Messages List */}
@@ -222,7 +226,7 @@ export default function TripAIAssistantDrawer({
           e.preventDefault();
           handleSendMessage();
         }}
-        className="border-t border-[#DDEBD0] bg-white p-3"
+        className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] p-3"
       >
         <div className="flex items-center gap-2">
           <input
@@ -231,12 +235,12 @@ export default function TripAIAssistantDrawer({
             onChange={(e) => setInputValue(e.target.value)}
             placeholder="Hỏi về homestay, nhà xe, ăn uống..."
             disabled={isLoading}
-            className="flex-1 rounded-xl border border-[#DDEBD0] bg-[#F4F9EC] px-3.5 py-2 text-xs text-neutral-800 placeholder-neutral-400 focus:border-[#52B69A] focus:bg-white focus:outline-none"
+            className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:border-[#0284C7] dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#111827] focus:outline-none"
           />
           <button
             type="submit"
             disabled={!inputValue.trim() || isLoading}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#184E77] text-white transition hover:bg-[#1E6091] disabled:opacity-40"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0284C7] hover:bg-[#0369A1] dark:bg-[#0EA5E9] dark:hover:bg-[#38BDF8] text-white transition disabled:opacity-40 cursor-pointer shadow-xs"
             aria-label="Gửi tin nhắn"
           >
             <Send className="h-4 w-4" />

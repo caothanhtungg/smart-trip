@@ -21,7 +21,12 @@ import {
   TripStatus,
   TimeConflictInfo,
 } from "@/types/trip";
-import { classifyTimeOfDay, getTimeOfDayColorClasses } from "@/lib/itinerary/date";
+import {
+  calculateItemTimeStatus,
+  classifyTimeOfDay,
+  getTimeOfDayColorClasses,
+  ItemTimeStatus,
+} from "@/lib/itinerary/date";
 import { formatVnd } from "@/lib/money/format";
 import { canEditItineraryItem, canDeleteItineraryItem } from "@/lib/itinerary/validation";
 import { TripItineraryConflictBadge } from "./trip-itinerary-conflict-badge";
@@ -30,66 +35,8 @@ import { resolveItemCoordinates } from "@/lib/geo/destination-coords";
 import { getDestinationPhoto } from "@/lib/geo/destination-photos";
 import { DestinationGalleryModal } from "@/components/itinerary/DestinationGalleryModal";
 
-export interface ItemTimeStatus {
-  isPast: boolean;
-  isInProgress: boolean;
-  isUpcoming: boolean;
-}
-
-/**
- * Tính toán trạng thái thời gian thực tế của một điểm dừng:
- * - Đã qua (isPast)
- * - Đang diễn ra (isInProgress): giờ hiện tại nằm giữa startTime và endTime trong ngày hôm nay
- * - Sắp tới (isUpcoming)
- */
-export function calculateItemTimeStatus(
-  dayDate: string,
-  startTime?: string | null,
-  endTime?: string | null,
-  referenceDate: Date = new Date()
-): ItemTimeStatus {
-  try {
-    const todayStr = [
-      referenceDate.getFullYear(),
-      String(referenceDate.getMonth() + 1).padStart(2, "0"),
-      String(referenceDate.getDate()).padStart(2, "0"),
-    ].join("-");
-
-    if (dayDate < todayStr) {
-      return { isPast: true, isInProgress: false, isUpcoming: false };
-    }
-    if (dayDate > todayStr) {
-      return { isPast: false, isInProgress: false, isUpcoming: true };
-    }
-
-    if (!startTime) {
-      return { isPast: false, isInProgress: false, isUpcoming: true };
-    }
-
-    // dayDate === todayStr (Hôm nay)
-    const currentMinutes = referenceDate.getHours() * 60 + referenceDate.getMinutes();
-
-    const [startH, startM] = startTime.split(":").map(Number);
-    const startMinutes = (startH || 0) * 60 + (startM || 0);
-
-    let endMinutes = startMinutes + 60; // Mặc định 1 tiếng nếu không có endTime
-    if (endTime) {
-      const [endH, endM] = endTime.split(":").map(Number);
-      endMinutes = (endH || 0) * 60 + (endM || 0);
-    }
-
-    if (currentMinutes > endMinutes) {
-      return { isPast: true, isInProgress: false, isUpcoming: false };
-    }
-    if (currentMinutes >= startMinutes && currentMinutes <= endMinutes) {
-      return { isPast: false, isInProgress: true, isUpcoming: false };
-    }
-
-    return { isPast: false, isInProgress: false, isUpcoming: true };
-  } catch {
-    return { isPast: false, isInProgress: false, isUpcoming: true };
-  }
-}
+export { calculateItemTimeStatus };
+export type { ItemTimeStatus };
 
 export interface TripItineraryCardProps {
   item: ItineraryItem;
@@ -205,7 +152,7 @@ export function TripItineraryCard({
 
         {/* Card Content: Modern Horizontal Bento Card */}
         <div
-          className={`bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 transition-all duration-200 ${
+          className={`bg-white dark:bg-[#141C2E] rounded-2xl sm:rounded-3xl p-4 sm:p-5 transition-all duration-200 border border-border-hairline dark:border-[#1E2A42] ${
             hasConflict
               ? "border border-functional-warning/50 shadow-[0_4px_20px_rgba(194,65,12,0.08)] hover:shadow-[0_8px_30px_rgba(194,65,12,0.12)]"
               : "border border-border-hairline shadow-[0_4px_20px_rgba(24,78,119,0.04)] hover:shadow-[0_8px_30px_rgba(24,78,119,0.08)]"
@@ -328,7 +275,7 @@ export function TripItineraryCard({
                       </button>
 
                       {menuOpen && (
-                        <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-xl shadow-lg border border-divider-border py-1 z-20 animate-in fade-in zoom-in-95 duration-100">
+                        <div className="absolute right-0 top-full mt-1 w-44 bg-white dark:bg-[#1E293B] rounded-xl shadow-lg border border-divider-border dark:border-[#2E3C54] py-1 z-20 animate-in fade-in zoom-in-95 duration-100">
                           {canEdit && (
                             <button
                               type="button"

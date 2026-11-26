@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  Compass,
   Mail,
   Lock,
   Eye,
@@ -15,13 +14,17 @@ import {
   CheckCircle2,
   Info,
   ArrowLeft,
+  ArrowRight,
   ShieldCheck,
 } from "lucide-react";
+import { ReducedMotionConfig } from "@animate-ui/react/utils/motion";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { authClient } from "@/lib/auth-client";
 import { useSearchParams } from "next/navigation";
 import { isSafeCallbackUrl } from "@/proxy";
+import { SmartTripAnimatedLogo } from "@/components/brand/smart-trip-animated-logo";
+import { LandingRibbonBackdrop } from "@/components/landing/landing-ribbon-backdrop";
 
 function LoginUrlListener({
   onError,
@@ -377,14 +380,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-bg-canvas text-text-body dark:text-slate-200 flex flex-col justify-between items-center relative overflow-x-hidden font-sans antialiased transition-colors">
+    <div className="w-full min-h-screen bg-bg-canvas text-text-body dark:text-slate-200 flex flex-col justify-between items-center relative isolate overflow-x-clip font-sans antialiased transition-colors">
       <React.Suspense fallback={null}>
         <LoginUrlListener onError={setAuthError} onCallbackUrl={setCallbackUrl} />
       </React.Suspense>
 
-      {/* Ambient background glows */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-lime-cream/40 dark:bg-cerulean/10 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute bottom-10 right-1/4 w-96 h-96 bg-ocean-mist/20 dark:bg-baltic-blue/15 rounded-full blur-3xl pointer-events-none -z-10" />
+      {/* Ambient WebGL2 Ribbon Glow backdrop (respects prefers-reduced-motion) */}
+      <ReducedMotionConfig>
+        <LandingRibbonBackdrop />
+      </ReducedMotionConfig>
 
       {/* Top Navigation Bar - Clean, seamless, aligned with card */}
       <nav className="w-full py-4 px-4 sm:px-6 md:px-8 z-10 !bg-transparent border-none">
@@ -399,12 +403,11 @@ export default function LoginPage() {
 
           {/* Brand Center */}
           <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group cursor-pointer">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#184E77] text-[#D9ED92] dark:bg-[#1E293B] dark:text-[#38BDF8] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-              <Compass className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
-            </div>
-            <span className="font-bold text-base sm:text-lg text-yale-blue dark:text-white tracking-tight">
-              Smart Trip
-            </span>
+            <SmartTripAnimatedLogo
+              variant="horizontal"
+              className="h-9 w-auto max-w-[150px]"
+              priority
+            />
           </Link>
 
           {/* Language Badge */}
@@ -419,7 +422,7 @@ export default function LoginPage() {
           MAIN AUTH SLIDING CONTAINER (Refined based on Images 2 & 3)
           ========================================================================= */}
       <main className="my-auto py-4 sm:py-6 px-4 w-full flex justify-center items-center z-10">
-        <div className="relative w-full max-w-[920px] min-h-[580px] bg-white dark:bg-[#111827] rounded-[32px] overflow-hidden shadow-[0_20px_60px_rgba(24,78,119,0.12)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.6)] border border-slate-200/70 dark:border-[#1F2937]">
+        <div className="relative w-full max-w-[920px] min-h-[580px] bg-white/90 dark:bg-[#111827]/85 backdrop-blur-xl rounded-[32px] overflow-hidden shadow-[0_20px_60px_rgba(24,78,119,0.14)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.65)] border border-slate-200/75 dark:border-[#1F2937]/85">
           {/* Mobile Top Segmented Tab (visible only on mobile md:hidden) */}
           <div className="md:hidden p-4 pb-0 bg-slate-50 dark:bg-[#0F172A] border-b border-slate-200/70 dark:border-[#1F2937]">
             <div className="flex rounded-xl bg-slate-200/70 dark:bg-[#1E293B] p-1">
@@ -427,8 +430,8 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => handleSwitchTab("signin")}
                 className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${authMode === "signin"
-                    ? "bg-white dark:bg-[#111827] text-yale-blue dark:text-white shadow-xs"
-                    : "text-text-muted dark:text-slate-400"
+                  ? "bg-white dark:bg-[#111827] text-yale-blue dark:text-white shadow-xs"
+                  : "text-text-muted dark:text-slate-400"
                   }`}
               >
                 Đăng nhập
@@ -437,8 +440,8 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => handleSwitchTab("signup")}
                 className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${authMode === "signup"
-                    ? "bg-white dark:bg-[#111827] text-yale-blue dark:text-white shadow-xs"
-                    : "text-text-muted dark:text-slate-400"
+                  ? "bg-white dark:bg-[#111827] text-yale-blue dark:text-white shadow-xs"
+                  : "text-text-muted dark:text-slate-400"
                   }`}
               >
                 Đăng ký
@@ -451,8 +454,8 @@ export default function LoginPage() {
               ----------------------------------------------------------------- */}
           <div
             className={`w-full md:w-1/2 p-6 sm:p-8 md:p-10 flex flex-col justify-center transition-all duration-700 ease-in-out ${authMode === "signin"
-                ? "md:opacity-100 md:pointer-events-auto md:translate-x-0"
-                : "hidden md:flex md:opacity-0 md:pointer-events-none md:-translate-x-8"
+              ? "md:opacity-100 md:pointer-events-auto md:translate-x-0"
+              : "hidden md:flex md:opacity-0 md:pointer-events-none md:-translate-x-8"
               } md:absolute md:top-0 md:left-0 md:h-full z-[2]`}
           >
             <div className="w-full max-w-sm mx-auto text-center space-y-5">
@@ -600,8 +603,8 @@ export default function LoginPage() {
               ----------------------------------------------------------------- */}
           <div
             className={`w-full md:w-1/2 p-6 sm:p-8 md:p-10 flex flex-col justify-center transition-all duration-700 ease-in-out ${authMode === "signup"
-                ? "md:opacity-100 md:pointer-events-auto md:translate-x-0"
-                : "hidden md:flex md:opacity-0 md:pointer-events-none md:translate-x-8"
+              ? "md:opacity-100 md:pointer-events-auto md:translate-x-0"
+              : "hidden md:flex md:opacity-0 md:pointer-events-none md:translate-x-8"
               } md:absolute md:top-0 md:left-1/2 md:h-full z-[2]`}
           >
             <div className="w-full max-w-sm mx-auto text-center space-y-4">
@@ -874,85 +877,82 @@ export default function LoginPage() {
           </div>
 
           {/* -----------------------------------------------------------------
-              SLIDING OVERLAY PANEL ON DESKTOP (The colored card from Images 2 & 3)
+              SLIDING OVERLAY PANEL ON DESKTOP
               ----------------------------------------------------------------- */}
           <div
             className={`hidden md:block absolute top-0 left-0 w-1/2 h-full z-[10] transition-all duration-700 ease-in-out shadow-2xl overflow-hidden ${authMode === "signin"
-                ? "translate-x-full rounded-l-[36px]"
-                : "translate-x-0 rounded-r-[36px]"
+              ? "translate-x-full rounded-l-[36px]"
+              : "translate-x-0 rounded-r-[36px]"
               }`}
           >
-            {/* Rich Coastal Gradient Background */}
-            <div className="relative w-full h-full bg-gradient-to-br from-[#184E77] via-[#1E6091] to-[#168AAD] dark:from-[#0F2847] dark:via-[#16385C] dark:to-[#1A4B75] text-white p-10 flex flex-col items-center justify-center text-center overflow-hidden">
-              {/* Subtle ambient glow & SVG Route line */}
-              <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-lime-cream/15 blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-mint-green/20 blur-3xl pointer-events-none" />
-
-              <svg
-                className="absolute inset-0 w-full h-full opacity-10 pointer-events-none"
-                viewBox="0 0 400 600"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
+            {/* Polarity-Inverted Contrast Panel: Deep Ocean Navy in Light Mode ↔ Bright Ice-Sky in Dark Mode */}
+            <div className="relative w-full h-full bg-sky-950 dark:bg-white bg-gradient-to-br from-sky-950 via-sky-900 to-cyan-900 dark:from-white dark:via-sky-50 dark:to-cyan-100 text-white dark:text-slate-900 p-10 flex flex-col items-center justify-center text-center overflow-hidden ring-1 ring-inset ring-white/10 dark:ring-white/80">
+              {/* Light Mode: Subtle deep-ocean bioluminescent glows */}
+              <div
+                aria-hidden="true"
+                className="dark:hidden absolute inset-0 pointer-events-none overflow-hidden"
               >
-                <path
-                  d="M-50 150 Q 150 250 250 150 T 450 350"
-                  stroke="white"
-                  strokeWidth="2"
-                  strokeDasharray="6 6"
-                />
-                <circle cx="150" cy="200" r="5" fill="#D9ED92" />
-                <circle cx="250" cy="150" r="6" fill="#76C893" />
-              </svg>
+                <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-sky-400/15 blur-3xl" />
+                <div className="absolute -bottom-24 -right-20 w-80 h-80 rounded-full bg-cyan-400/15 blur-3xl" />
+                <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/30 to-transparent" />
+              </div>
 
-              {/* OVERLAY CONTENT 1: When in Sign In view -> Prompt to Sign Up (Image 2 style) */}
+              {/* Dark Mode: Soft luminous sky/cyan ambient glows over bright ice-white surface */}
+              <div
+                aria-hidden="true"
+                className="hidden dark:block absolute inset-0 pointer-events-none overflow-hidden"
+              >
+                <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-sky-200/70 blur-3xl" />
+                <div className="absolute -bottom-24 -right-20 w-80 h-80 rounded-full bg-cyan-200/70 blur-3xl" />
+                <div className="absolute top-1/3 right-0 w-64 h-64 rounded-full bg-teal-100/60 blur-3xl" />
+                <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
+              </div>
+
+              {/* OVERLAY CONTENT 1: When in Sign In view -> Prompt to Sign Up */}
               <div
                 className={`transition-all duration-500 flex flex-col items-center text-center z-10 ${authMode === "signin"
-                    ? "opacity-100 scale-100 pointer-events-auto"
-                    : "opacity-0 scale-95 pointer-events-none absolute"
+                  ? "opacity-100 scale-100 pointer-events-auto"
+                  : "opacity-0 scale-95 pointer-events-none absolute"
                   }`}
               >
-                <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-lime-cream mb-6 shadow-inner">
-                  <Compass className="w-7 h-7 stroke-[2.2]" />
-                </div>
-                <h2 className="text-3xl font-extrabold text-white tracking-tight mb-3">
+                <h2 className="text-3xl sm:text-[34px] font-black text-white dark:text-slate-900 tracking-tight mb-3">
                   Xin chào bạn!
                 </h2>
-                <p className="text-sm text-white/85 max-w-[280px] leading-relaxed mb-8">
+                <p className="text-sm text-sky-100/90 dark:text-slate-600 max-w-[290px] leading-relaxed mb-8 font-medium">
                   Đăng ký tài khoản để bắt đầu lên kế hoạch và chia sẻ chi phí cùng nhóm bạn.
                 </p>
                 <button
                   type="button"
                   id="switch-to-signup-btn"
                   onClick={() => handleSwitchTab("signup")}
-                  className="px-10 py-3 rounded-full border-2 border-white/90 text-white font-bold text-xs uppercase tracking-wider hover:!bg-white hover:!text-[#184E77] transition-all duration-200 shadow-md active:scale-95 cursor-pointer"
+                  className="px-9 py-3.5 rounded-2xl bg-white text-slate-900 hover:bg-sky-50 dark:bg-sky-600 dark:text-white dark:hover:bg-sky-500 font-black text-sm tracking-wide transition-all duration-300 shadow-[0_10px_28px_rgba(0,0,0,0.28)] dark:shadow-[0_10px_28px_rgba(2,132,199,0.32)] hover:shadow-[0_12px_34px_rgba(255,255,255,0.25)] dark:hover:shadow-[0_12px_34px_rgba(14,165,233,0.45)] hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2.5 group"
                 >
-                  Đăng ký
+                  <span>Đăng ký</span>
+                  <ArrowRight className="w-4 h-4 text-slate-900 dark:text-white group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
 
-              {/* OVERLAY CONTENT 2: When in Sign Up view -> Prompt to Sign In (Image 3 style) */}
+              {/* OVERLAY CONTENT 2: When in Sign Up view -> Prompt to Sign In */}
               <div
                 className={`transition-all duration-500 flex flex-col items-center text-center z-10 ${authMode === "signup"
-                    ? "opacity-100 scale-100 pointer-events-auto"
-                    : "opacity-0 scale-95 pointer-events-none absolute"
+                  ? "opacity-100 scale-100 pointer-events-auto"
+                  : "opacity-0 scale-95 pointer-events-none absolute"
                   }`}
               >
-                <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-lime-cream mb-6 shadow-inner">
-                  <Compass className="w-7 h-7 stroke-[2.2]" />
-                </div>
-                <h2 className="text-3xl font-extrabold text-white tracking-tight mb-3">
+                <h2 className="text-3xl sm:text-[34px] font-black text-white dark:text-slate-900 tracking-tight mb-3">
                   Chào mừng trở lại!
                 </h2>
-                <p className="text-sm text-white/85 max-w-[280px] leading-relaxed mb-8">
+                <p className="text-sm text-sky-100/90 dark:text-slate-600 max-w-[290px] leading-relaxed mb-8 font-medium">
                   Đăng nhập ngay để tiếp tục quản lý các chuyến đi và quyết toán cùng đồng đội.
                 </p>
                 <button
                   type="button"
                   id="switch-to-signin-btn"
                   onClick={() => handleSwitchTab("signin")}
-                  className="px-10 py-3 rounded-full border-2 border-white/90 text-white font-bold text-xs uppercase tracking-wider hover:!bg-white hover:!text-[#184E77] transition-all duration-200 shadow-md active:scale-95 cursor-pointer"
+                  className="px-9 py-3.5 rounded-2xl bg-white text-slate-900 hover:bg-sky-50 dark:bg-sky-600 dark:text-white dark:hover:bg-sky-500 font-black text-sm tracking-wide transition-all duration-300 shadow-[0_10px_28px_rgba(0,0,0,0.28)] dark:shadow-[0_10px_28px_rgba(2,132,199,0.32)] hover:shadow-[0_12px_34px_rgba(255,255,255,0.25)] dark:hover:shadow-[0_12px_34px_rgba(14,165,233,0.45)] hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2.5 group"
                 >
-                  Đăng nhập
+                  <span>Đăng nhập</span>
+                  <ArrowRight className="w-4 h-4 text-slate-900 dark:text-white group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
             </div>

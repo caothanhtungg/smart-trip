@@ -17,6 +17,9 @@ export interface CurrentUserProfileDto {
   bankAccountName?: string | null;
   bankAccountMasked?: string | null;
   hasBankAccount: boolean;
+  /** Safe login-method state only; no provider identifiers or credentials are exposed. */
+  hasPassword: boolean;
+  isGoogleLinked: boolean;
   createdAt: string;
 }
 

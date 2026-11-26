@@ -6,7 +6,6 @@ import { TripBudgetCard } from "@/components/trips/detail/trip-budget-card";
 import { TripStatsOverview } from "@/components/trips/detail/trip-stats-overview";
 import { TripLiveMapWidget } from "@/components/trips/detail/trip-live-map-widget";
 import { TripRecentExpenses } from "@/components/trips/detail/trip-recent-expenses";
-import { TripMembersCard } from "@/components/trips/detail/trip-members-card";
 import { useTripSession } from "@/components/trips/detail/trip-session-context";
 
 export default function TripOverviewPage() {
@@ -21,18 +20,10 @@ export default function TripOverviewPage() {
         <TripStatsOverview trip={sessionTrip} />
       </section>
 
-      {/* 2. Middle Bento Row: Bản đồ trực quan & Thành viên nhóm */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-        {/* Left: Bản đồ vị trí trực quan & Lộ trình nhóm */}
-        <div className="lg:col-span-8">
-          <TripLiveMapWidget trip={sessionTrip} itineraryItems={sessionItinerary} />
-        </div>
-
-        {/* Right: Thành viên nhóm (Avatar Stack) */}
-        <aside className="lg:col-span-4 flex flex-col gap-6">
-          <TripMembersCard trip={sessionTrip} />
-        </aside>
-      </div>
+      {/* 2. Middle Bento Row: Bản đồ trực quan & Hành trình chuyến đi (Full-width mở rộng) */}
+      <section aria-label="Bản đồ và hành trình chuyến đi" className="w-full">
+        <TripLiveMapWidget trip={sessionTrip} itineraryItems={sessionItinerary} />
+      </section>
 
       {/* 3. Bottom Bento Row: Hoạt động chi tiêu gần đây */}
       <div>

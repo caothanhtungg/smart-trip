@@ -46,7 +46,7 @@ export function TripDetailHeader({ trip }: TripDetailHeaderProps) {
     calculateDurationText(trip.startDate, trip.endDate) || "1 ngày";
 
   return (
-    <div className="w-full bg-white shadow-[0_4px_16px_rgba(24,78,119,0.06)] border-b border-border-hairline">
+    <div className="w-full bg-white dark:bg-[#0F172A] shadow-[0_4px_16px_rgba(24,78,119,0.06)] dark:shadow-none border-b border-border-hairline dark:border-[#1E2A42]">
       {/* Decorative gradient cover banner */}
       <div className="w-full h-24 sm:h-28 relative overflow-hidden" style={gradientStyle}>
         {/* Subtle geometric circles */}
@@ -61,17 +61,17 @@ export function TripDetailHeader({ trip }: TripDetailHeaderProps) {
       </div>
 
       {/* Header Info Container */}
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
+      <div className="w-full min-w-0 max-w-[1200px] mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
         {/* Breadcrumb Navigation */}
-        <nav aria-label="Đường dẫn trang" className="flex items-center gap-2 text-text-muted text-sm mb-3">
+        <nav aria-label="Đường dẫn trang" className="flex items-center gap-2 text-text-muted text-sm mb-3 min-w-0">
           <Link
             href="/trips"
-            className="hover:text-cerulean font-medium transition-colors"
+            className="hover:text-cerulean font-medium transition-colors shrink-0"
           >
             Chuyến đi của tôi
           </Link>
-          <span className="text-border-hairline" aria-hidden="true">/</span>
-          <span className="text-yale-blue font-semibold truncate max-w-[280px] sm:max-w-none">
+          <span className="text-border-hairline shrink-0" aria-hidden="true">/</span>
+          <span className="text-yale-blue font-semibold truncate min-w-0">
             {trip.name}
           </span>
         </nav>
@@ -133,7 +133,7 @@ export function TripDetailHeader({ trip }: TripDetailHeaderProps) {
               <button
                 type="button"
                 onClick={() => setEditInfoModalOpen(true)}
-                className="h-10 sm:h-10 px-4 rounded-full bg-white hover:bg-hover-row text-yale-blue border border-border-hairline font-semibold text-xs sm:text-sm inline-flex items-center gap-2 shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-95"
+                className="h-10 sm:h-10 px-4 rounded-full bg-white dark:bg-[#1E293B] hover:bg-hover-row dark:hover:bg-[#2A3B52] text-yale-blue dark:text-slate-200 border border-border-hairline dark:border-[#2E3C54] font-semibold text-xs sm:text-sm inline-flex items-center gap-2 shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-95"
                 title={
                   trip.status === "COMPLETED"
                     ? "Lưu trữ chuyến đi"
@@ -155,9 +155,9 @@ export function TripDetailHeader({ trip }: TripDetailHeaderProps) {
               id="header-invite-btn"
               type="button"
               onClick={() => setInviteModalOpen(true)}
-              className="h-10 sm:h-10 px-4 sm:px-5 rounded-full bg-white hover:bg-hover-row text-cerulean border border-border-hairline font-semibold text-xs sm:text-sm inline-flex items-center gap-2 shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-95"
+              className="h-10 sm:h-10 px-4 sm:px-5 rounded-full bg-white dark:bg-[#1E293B] hover:bg-hover-row dark:hover:bg-[#2A3B52] text-cerulean dark:text-sky-400 border border-border-hairline dark:border-[#2E3C54] font-semibold text-xs sm:text-sm inline-flex items-center gap-2 shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-95"
             >
-              <QrCode className="w-4 h-4 text-cerulean stroke-[2.2]" />
+              <QrCode className="w-4 h-4 text-cerulean dark:text-sky-400 stroke-[2.2]" />
               <span>Mời bạn bè</span>
             </button>
           </div>

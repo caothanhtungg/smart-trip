@@ -7,16 +7,25 @@ import {
   Calendar,
   CheckCircle2,
 } from "lucide-react";
-import { TripCardView } from "@/types/trip";
+import { TripCardView, TripMember } from "@/types/trip";
 import { formatMoney, formatDate } from "@/lib/utils";
 import { getTripStatusLabel } from "@/lib/labels";
-import { AvatarGroup } from "@/components/ui/avatar";
+import { AvatarGroup, type AvatarGroupItem } from "@/components/ui/avatar";
 import { getDestinationPhoto } from "@/lib/geo/destination-photos";
 
 interface TripCardProps {
   trip: TripCardView;
   onSelectTrip?: (trip: TripCardView) => void;
   onMoreActions?: (trip: TripCardView, e: React.MouseEvent) => void;
+}
+
+export function buildTripCardAvatarItems(members: TripMember[]): AvatarGroupItem[] {
+  return members.map((member) => ({
+    id: member.id,
+    name: member.name,
+    src: member.avatarUrl ?? null,
+    isNoAccount: member.isNoAccount,
+  }));
 }
 
 export function TripCard({ trip, onSelectTrip }: TripCardProps) {
@@ -128,7 +137,7 @@ export function TripCard({ trip, onSelectTrip }: TripCardProps) {
         {/* Bên trái: Avatars thành viên & số lượng */}
         <div className="flex items-center gap-1.5 min-w-0">
           <AvatarGroup
-            items={trip.members}
+            items={buildTripCardAvatarItems(trip.members)}
             max={2}
             size="xs"
             ringColor="ring-white dark:ring-[#141C2E]"

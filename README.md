@@ -12,14 +12,14 @@
 
 [![Production Live](https://img.shields.io/badge/Production-Live%20Demo-22c55e?style=for-the-badge&logo=vercel&logoColor=white)](https://tungcloud.online)
 [![Release 1 Extended](https://img.shields.io/badge/Release-1%20Extended-22c55e?style=for-the-badge)](#-phạm-vi-release-1-extended)
-[![Next.js 16](https://img.shields.io/badge/Next.js-16.4.2-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16.4.6-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React 19](https://img.shields.io/badge/React-19.3.0-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![TypeScript 5](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Prisma 7](https://img.shields.io/badge/Prisma-7.10.1-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
 [![Supabase PostgreSQL](https://img.shields.io/badge/Database-Supabase%20PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 [![Cloudflare Full Strict](https://img.shields.io/badge/Security-Cloudflare%20Full%20(Strict)-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://www.cloudflare.com/)
-[![License MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
+![License MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)
 
 <br />
 
@@ -93,11 +93,12 @@ Dưới đây là một số giao diện thực tế của hệ thống được
 <table width="100%">
   <tr>
     <td width="50%" valign="top">
-      <h3>🗺️ 1. Lập Lịch Trình & Tối Ưu Lộ Trình (TSP 2-Opt)</h3>
+      <h3>🗺️ 1. Không Gian Lập Lịch Trình Hợp Nhất &amp; Tối Ưu Lộ Trình (TSP 2-Opt)</h3>
       <ul>
-        <li><b>Bản đồ số tương tác:</b> Tích hợp Leaflet &amp; OpenStreetMap, hiển thị trực quan toàn bộ điểm đến và vẽ tuyến polyline liên tục.</li>
-        <li><b>Thuật toán tối ưu đường đi (TSP 2-Opt):</b> Tự động tính toán hoán đổi các cặp điểm di chuyển, loại bỏ đường chéo cắt nhau, giảm thiểu tối đa quãng đường và thời gian di chuyển.</li>
-        <li><b>Đánh dấu đa danh mục:</b> Phân loại điểm dừng theo tham quan, ẩm thực, khách sạn, check-in.</li>
+        <li><b>Workspace lịch trình 2 cột tối giản:</b> Gộp chọn ngày, timeline hành trình, ngăn gợi ý &amp; mẫu theo đúng điểm đến đã chọn, kèm bản đồ tuyến đường ghim cố định (sticky) bên phải.</li>
+        <li><b>Bản đồ Tổng quan theo ngày hiện tại (Live Overview):</b> Tự động lọc lộ trình của riêng ngày hiện tại, bỏ qua các điểm đã đi qua, kết hợp tìm kiếm Roadside POI (cây xăng, sửa xe, nhà nghỉ, quán ăn).</li>
+        <li><b>Chọn điểm đến thông minh:</b> Hỗ trợ chọn trực tiếp trên bản đồ Leaflet hoặc tìm kiếm không dấu khi tạo mới và chỉnh sửa chuyến đi.</li>
+        <li><b>Thuật toán tối ưu đường đi (TSP 2-Opt):</b> Tự động sắp xếp lại thứ tự điểm dừng trong ngày, loại bỏ chặng ngược đường bằng khoảng cách Haversine.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -132,7 +133,7 @@ Dưới đây là một số giao diện thực tế của hệ thống được
       <h3>🔒 5. Bảo Mật Cấp Doanh Nghiệp (Enterprise Security)</h3>
       <ul>
         <li><b>Mã hóa STK ngân hàng bằng AES-256-GCM:</b> Dữ liệu tài khoản ngân hàng của người dùng được mã hóa đối xứng 256-bit tại tầng server trước khi lưu vào database.</li>
-        <li><b>Better Auth &amp; Google OAuth 2.0:</b> Đăng nhập nhanh qua Google hoặc Email/Password OTP (Resend). Mật khẩu được băm bảo mật bằng <code>scrypt</code> memory-hard KDF.</li>
+        <li><b>Better Auth, Google OAuth 2.0 &amp; Liên kết Mật khẩu:</b> Hỗ trợ đăng nhập Google, Email/Mật khẩu kèm xác thực OTP (Resend) và cho phép tài khoản Google thiết lập thêm mật khẩu dự phòng ngay trong Hồ sơ cá nhân.</li>
         <li><b>Hạ tầng Cloudflare WAF:</b> Tường lửa ngăn chặn DDoS, SSL/TLS chế độ Full (strict), trích xuất IP nguyên bản qua header <code>cf-connecting-ip</code> chống giả mạo IP.</li>
       </ul>
     </td>
@@ -285,19 +286,19 @@ sequenceDiagram
 
 | Tầng kiến trúc | Công nghệ | Phiên bản | Mục đích & Vai trò |
 | :--- | :--- | :--- | :--- |
-| **Framework** | **Next.js** | `16.4.2` | App Router, Server Components, Turbopack, SSR/SSG tối ưu tốc độ tải trang |
+| **Framework** | **Next.js** | `16.4.6` | App Router, Server Components, Turbopack, SSR/SSG tối ưu tốc độ tải trang |
 | **Giao diện (UI)** | **React** | `19.3.0` | Nền tảng component tương tác hiện đại |
-| **Styling** | **Tailwind CSS** | `v4` | Hệ thống styling utility-first, phong cách *Tactile Organic Minimalism* |
-| **Biểu tượng** | **Lucide React** | `^1.16.0` | Bộ icon vector sắc nét, đồng bộ cho mọi thao tác |
+| **Styling & Motion** | **Tailwind CSS & Motion** | `v4` / `^14.9.0` | Hệ thống styling utility-first &amp; chuyển động mượt (`@animate-ui/react`) |
+| **Biểu tượng** | **Lucide React** | `^1.58.0` | Bộ icon vector sắc nét, đồng bộ cho mọi thao tác |
 | **Bản đồ số** | **Leaflet & OSM** | `^1.9.4` | Hiển thị bản đồ hành trình, marker điểm đến và tuyến đường polyline |
 | **Cơ sở dữ liệu** | **PostgreSQL** | `Supabase` | Cơ sở dữ liệu quan hệ mạnh mẽ, ACID transaction bảo toàn tài chính |
 | **Connection Pool** | **PgBouncer** | Port `6543` | Tối ưu hóa kết nối Serverless, chống cạn kiệt pool kết nối |
 | **ORM** | **Prisma** | `7.10.1` | Type-safe client, quản lý schema và migrations tự động |
-| **Xác thực** | **Better Auth** | `^1.7.0` | Quản lý phiên, bảo mật Google OAuth 2.0 & Email OTP |
+| **Xác thực** | **Better Auth** | `^1.7.11` | Quản lý phiên, bảo mật Google OAuth 2.0, Email/Password &amp; OTP |
 | **Mã hóa (Crypto)**| **Node.js Crypto** | Built-in | AES-256-GCM bảo vệ STK, scrypt băm mật khẩu chuẩn OWASP |
-| **Dịch vụ Email** | **Resend** | `^6.9.4` | Gửi email chứa mã OTP đăng ký tài khoản với độ tin cậy cao |
-| **Thời tiết** | **Open-Meteo** | REST API | Truy vấn dữ liệu dự báo theo tọa độ GPS; phụ thuộc dịch vụ bên ngoài |
-| **Kiểm thử** | **Vitest** | `^5.0.0` | Bộ kiểm thử tốc độ cao, Property-based testing & Mock testing |
+| **Dịch vụ Email** | **Resend REST API** | Native `fetch` | Gửi email chứa mã OTP đăng ký &amp; liên kết mật khẩu (không phụ thuộc SDK ngoài) |
+| **Trợ lý AI & Thời tiết** | **Gemini API & Open-Meteo** | REST API | Gợi ý lịch trình (fallback engine cục bộ) &amp; dự báo thời tiết theo tọa độ GPS |
+| **Kiểm thử** | **Vitest** | `^5.0.5` | Bộ kiểm thử tốc độ cao (`137` suites / `1,481` tests), Property-based &amp; Mock testing |
 | **Hạ tầng & Edge** | **Vercel & Cloudflare** | Enterprise | Mạng phân phối Edge, WAF, DDoS Shield, Full (strict) SSL |
 
 ---
@@ -317,10 +318,12 @@ git diff --check
 
 ### Các lớp bảo vệ chất lượng chính:
 - **Property-based Testing (Fuzzing):** Thực hiện sinh hơn 2.000 trường hợp chia tiền ngẫu nhiên với số lượng người và số tiền bất kỳ nhằm chứng minh toán học bất biến: $\sum \text{Shares} = \text{Amount}$ và $\sum \text{Net} = 0$.
-- **Kiểm thử phân quyền RBAC:** Hơn 200 ca kiểm thử bảo đảm chỉ Trưởng nhóm (Host) mới có quyền chốt sổ hoặc xóa chuyến đi; thành viên chỉ được sửa khoản chi của chính mình.
-- **Kiểm tra kiểu dữ liệu & Linting:**
-  - `npx tsc --noEmit` đạt chuẩn **0 errors**.
-  - `npm run lint` đạt chuẩn tuyệt đối **0 errors, 0 warnings**.
+- **Kiểm thử phân quyền RBAC:** Kiểm thử đầy đủ các ca phân quyền bảo đảm chỉ Trưởng nhóm (Host) mới có quyền lưu trữ/chốt sổ/duyệt thanh toán; thành viên chỉ sửa/xóa khoản chi của chính mình.
+- **Kết quả xác minh gần nhất trên bản hoàn thiện:**
+  - `npx tsc --noEmit`: **0 errors**.
+  - `npm run lint -- --max-warnings 0`: **0 errors, 0 warnings**.
+  - `npm test`: **137 test files passed (1,481 tests)**.
+  - `npm run build`: **Exit 0** (biên dịch & tạo tĩnh `18/18` trang thành công).
 
 ---
 
@@ -372,8 +375,12 @@ NEXT_PUBLIC_SUPABASE_URL="https://[PROJECT_REF].supabase.co"
 SUPABASE_SERVICE_ROLE_KEY="your-supabase-service-role-key"
 SUPABASE_STORAGE_BUCKET="trip-receipts"
 
-# 6. Gửi Email OTP (Resend API)
+# 6. Gửi Email OTP (Resend REST API)
 RESEND_API_KEY="re_your_resend_api_key"
+RESEND_FROM_EMAIL="Smart Trip <no-reply@example.com>"
+
+# 7. Trợ lý AI du lịch (Tùy chọn - có sẵn fallback local engine)
+GEMINI_API_KEY="your-gemini-api-key"
 ```
 
 ### 4. Đồng bộ hóa Schema với Database
@@ -397,38 +404,44 @@ Mở trình duyệt và truy cập [http://localhost:3000](http://localhost:3000
 ## 📚 Tài liệu kỹ thuật & API Catalog
 
 <details>
-<summary><b>📖 Xem danh mục 31 API Route Handlers (Bấm để mở)</b></summary>
+<summary><b>📖 Xem danh mục 33 API Route Handlers (Bấm để mở)</b></summary>
 <br />
 
 | Phương thức | Đường dẫn API | Mục đích nghiệp vụ | Quyền truy cập |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/sign-in/email` | Đăng nhập bằng email & mật khẩu | Công khai |
-| `POST` | `/api/auth/sign-up/email` | Đăng ký tài khoản mới & gửi OTP | Công khai |
-| `POST` | `/api/auth/verify-otp` | Xác thực mã OTP hoàn tất đăng ký | Công khai |
-| `GET` | `/api/auth/session` | Lấy phiên đăng nhập hiện tại | Yêu cầu Auth |
-| `GET` | `/api/trips` | Lấy danh sách chuyến đi của người dùng | Yêu cầu Auth |
-| `POST` | `/api/trips` | Tạo chuyến đi mới | Yêu cầu Auth |
-| `GET` | `/api/trips/[id]` | Chi tiết chuyến đi, danh sách thành viên | Thành viên |
-| `PATCH` | `/api/trips/[id]` | Cập nhật thông tin chuyến đi | Trưởng nhóm (Host) |
-| `DELETE` | `/api/trips/[id]` | Xóa chuyến đi | Trưởng nhóm (Host) |
-| `POST` | `/api/trips/[id]/members` | Thêm thành viên vào chuyến đi | Trưởng nhóm (Host) |
-| `DELETE` | `/api/trips/[id]/members/[memberId]` | Xóa hoặc mời thành viên rời nhóm | Trưởng nhóm (Host) |
-| `GET` | `/api/trips/[id]/expenses` | Lấy toàn bộ danh sách khoản chi | Thành viên |
-| `POST` | `/api/trips/[id]/expenses` | Thêm khoản chi mới (Equal/Itemized) | Thành viên |
-| `PATCH` | `/api/trips/[id]/expenses/[expenseId]` | Chỉnh sửa khoản chi | Người tạo / Host |
-| `DELETE` | `/api/trips/[id]/expenses/[expenseId]` | Xóa khoản chi | Người tạo / Host |
-| `POST` | `/api/trips/[id]/settlement` | Chốt sổ công nợ & Tính ma trận nợ | Trưởng nhóm (Host) |
-| `POST` | `/api/trips/[id]/settlement/reopen` | Mở lại sổ công nợ để điều chỉnh | Trưởng nhóm (Host) |
-| `POST` | `/api/trips/[id]/settlement/[settlementId]/mark-paid` | Đánh dấu thành viên đã chuyển tiền | Thành viên liên quan |
-| `POST` | `/api/trips/[id]/settlement/[settlementId]/confirm` | Trưởng nhóm duyệt đã nhận thanh toán | Trưởng nhóm (Host) |
-| `POST` | `/api/trips/[id]/receipts/upload` | Upload ảnh chụp hóa đơn (Private) | Thành viên |
-| `GET` | `/api/trips/[id]/receipts/[fileId]` | Tải và xem ảnh hóa đơn qua Proxy | Thành viên |
-| `POST` | `/api/trips/[id]/itinerary/optimize` | Chạy thuật toán tối ưu TSP 2-Opt | Thành viên |
-| `GET` | `/api/weather` | Truy vấn dự báo Open-Meteo theo GPS | Yêu cầu Auth |
-| `GET` | `/api/guides` | Lấy danh mục 26 cẩm nang danh thắng | Công khai |
-| `GET` | `/api/guides/[slug]` | Lấy chi tiết lịch trình mẫu & dự toán | Công khai |
-| `GET` | `/api/user/profile` | Lấy thông tin cá nhân & STK ngân hàng | Yêu cầu Auth |
-| `PATCH` | `/api/user/profile` | Cập nhật hồ sơ & STK (Mã hóa AES-256) | Yêu cầu Auth |
+| `GET`, `POST` | `/api/auth/[...all]` | Handler Better Auth (OAuth Google, session, đăng nhập/đăng ký) | Công khai / Session |
+| `POST` | `/api/auth/send-otp` | Gửi mã OTP 6 số khi đăng ký Email | Công khai (Rate limit) |
+| `POST` | `/api/auth/verify-otp` | Xác thực mã OTP đăng ký Email | Công khai (Rate limit) |
+| `GET`, `PATCH` | `/api/me` | Lấy &amp; cập nhật hồ sơ cá nhân, avatar, STK (AES-256-GCM) | Yêu cầu Auth |
+| `GET` | `/api/me/qr` | Sinh mã VietQR cá nhân từ STK đã giải mã | Yêu cầu Auth |
+| `POST` | `/api/me/login-methods/send-otp` | Gửi OTP xác thực để liên kết mật khẩu mới | Yêu cầu Auth |
+| `POST` | `/api/me/login-methods/verify-otp` | Xác thực OTP khi liên kết mật khẩu | Yêu cầu Auth |
+| `POST` | `/api/me/login-methods/set-password` | Thiết lập mật khẩu cho tài khoản OAuth Google | Yêu cầu Auth |
+| `POST` | `/api/ai/assistant` | Trợ lý du lịch AI tổng quát (Gemini / Local Engine) | Yêu cầu Auth |
+| `GET` | `/api/invites/[code]` | Xem thông tin xem trước lời mời tham gia chuyến đi | Công khai |
+| `POST` | `/api/invites/[code]/join` | Tham gia chuyến đi qua mã mời | Yêu cầu Auth |
+| `GET`, `POST` | `/api/trips` | Lấy danh sách &amp; tạo chuyến đi mới | Yêu cầu Auth |
+| `GET`, `PATCH` | `/api/trips/[id]` | Xem chi tiết &amp; chỉnh sửa thông tin chuyến đi | Thành viên / Host |
+| `POST` | `/api/trips/[id]/archive` | Lưu trữ chuyến đi | Trưởng nhóm (Host) |
+| `POST` | `/api/trips/[id]/rotate-invite` | Tạo mới mã mời chuyến đi | Trưởng nhóm (Host) |
+| `POST` | `/api/trips/[id]/ai-assistant` | Trợ lý AI theo ngữ cảnh chuyến đi hiện tại | Thành viên |
+| `GET`, `POST` | `/api/trips/[id]/itinerary` | Lấy &amp; thêm điểm dừng lịch trình | Thành viên |
+| `PATCH`, `DELETE` | `/api/trips/[id]/itinerary/[itemId]` | Sửa, đánh dấu hoàn thành &amp; xóa điểm dừng | Thành viên |
+| `POST` | `/api/trips/[id]/itinerary/optimize` | Tối ưu thứ tự điểm trong ngày bằng TSP 2-Opt | Thành viên |
+| `GET`, `POST` | `/api/trips/[id]/members` | Lấy danh sách &amp; thêm thành viên / khách | Thành viên / Host |
+| `PATCH`, `DELETE` | `/api/trips/[id]/members/[memberId]` | Cập nhật vai trò hoặc xóa thành viên | Trưởng nhóm (Host) |
+| `GET`, `POST` | `/api/trips/[id]/claims` | Xem &amp; gửi yêu cầu nhận diện thành viên khách (UC33) | Thành viên |
+| `PATCH`, `POST` | `/api/trips/[id]/claims/[claimId]/decision` | Phê duyệt hoặc từ chối yêu cầu nhận diện (UC30) | Trưởng nhóm (Host) |
+| `GET`, `POST` | `/api/trips/[id]/expenses` | Lấy danh sách &amp; tạo khoản chi (Equal / Itemized) | Thành viên |
+| `PATCH`, `DELETE` | `/api/trips/[id]/expenses/[expenseId]` | Sửa hoặc xóa khoản chi | Người tạo / Host |
+| `POST` | `/api/trips/[id]/receipts` | Upload ảnh hóa đơn lên Supabase Private Storage | Thành viên |
+| `GET` | `/api/trips/[id]/receipts/[fileId]` | Tải &amp; xem ảnh hóa đơn qua Server Proxy | Thành viên |
+| `GET`, `POST` | `/api/trips/[id]/settlement` | Lấy dữ liệu đối soát &amp; chốt sổ công nợ | Thành viên / Host |
+| `POST` | `/api/trips/[id]/settlement/reopen` | Mở lại sổ công nợ để chỉnh sửa chi tiêu | Trưởng nhóm (Host) |
+| `GET`, `PATCH` | `/api/trips/[id]/transfers/[transferId]` | Xem &amp; cập nhật trạng thái lệnh chuyển khoản | Thành viên liên quan |
+| `POST` | `/api/trips/[id]/transfers/[transferId]/mark-paid` | Đánh dấu đã chuyển tiền thanh toán nợ | Người trả nợ |
+| `POST` | `/api/trips/[id]/transfers/[transferId]/confirm` | Xác nhận đã nhận được tiền thanh toán | Chủ nợ / Host |
+| `GET` | `/api/trips/[id]/transfers/[transferId]/payment-info` | Lấy thông tin STK giải mã &amp; VietQR của chủ nợ | Thành viên liên quan |
 
 </details>
 
@@ -439,37 +452,44 @@ Mở trình duyệt và truy cập [http://localhost:3000](http://localhost:3000
 ```text
 smart-trip/
 ├── .github/workflows/          # CI/CD tự động kiểm thử và kiểm tra chất lượng
-├── docs/                       # Tài liệu tiêu chuẩn kỹ thuật & Runbooks
+├── docs/                       # Tài liệu tiêu chuẩn kỹ thuật & báo cáo đối chiếu
 │   ├── assets/                 # Vector banner và ảnh giao diện minh họa README
-│   └── ENGINEERING_STANDARDS.md# Quy chuẩn kiến trúc & quy ước lập trình
+│   ├── DEFINITION_OF_DONE.md   # Tiêu chí hoàn thành release
+│   ├── ENGINEERING_STANDARDS.md# Quy chuẩn kiến trúc & quy ước lập trình
+│   └── REPORT_FACTS.md         # Tổng hợp bằng chứng & số liệu thực tế
 ├── prisma/
 │   └── schema.prisma           # Đặc tả mô hình dữ liệu quan hệ PostgreSQL
-├── public/                     # Tài nguyên tĩnh (icons, fonts, video hero)
+├── public/                     # Tài nguyên tĩnh (icons, ảnh danh thắng, video hero)
+├── scripts/                    # Công cụ kiểm thử & gate verification phía CLI
 ├── sodothietke/                # Sơ đồ thiết kế Use Case, ERD, Sequence diagrams
 ├── src/
 │   ├── app/                    # Next.js App Router
 │   │   ├── (app)/              # Nhóm trang chức năng yêu cầu đăng nhập
-│   │   │   ├── trips/          # Quản lý chuyến đi, lịch trình, chi tiêu, nợ
+│   │   │   ├── trips/          # Quản lý chuyến đi, lịch trình, chi tiêu, thành viên, nợ
 │   │   │   ├── guides/         # Khám phá 26 danh thắng & cẩm nang chi tiết
-│   │   │   └── profile/        # Quản lý hồ sơ cá nhân & STK ngân hàng
+│   │   │   └── profile/        # Quản lý hồ sơ, STK ngân hàng & phương thức đăng nhập
 │   │   ├── (public)/           # Nhóm trang công khai (Landing page, Login)
-│   │   └── api/                # Hơn 30 Route Handlers chuẩn RESTful
+│   │   ├── join/[code]/        # Xem trước & tham gia chuyến đi qua mã mời
+│   │   └── api/                # 33 Route Handlers chuẩn RESTful
 │   ├── components/             # Thư viện UI Components tái sử dụng
-│   │   ├── itinerary/          # Bản đồ Leaflet, Route Optimizer, Thời tiết
-│   │   ├── trips/              # Thẻ chuyến đi, Danh sách chi phí, VietQR Modal
-│   │   ├── guides/             # Modal lịch trình mẫu 3N2Đ & dự toán
+│   │   ├── ai/                 # Drawer trợ lý du lịch AI
+│   │   ├── guides/             # Thẻ & modal lịch trình mẫu 3N2Đ, dự toán
+│   │   ├── itinerary/          # Tối ưu lộ trình, thư viện điểm đến, cảnh báo thời tiết
 │   │   ├── landing/            # Bento grid, Hero video banner, Showcase
+│   │   ├── map/                # Bản đồ Leaflet tương tác & popup đa điểm
+│   │   ├── trips/              # Tạo/sửa chuyến đi, bản đồ tổng quan, chi phí, VietQR
 │   │   └── ui/                 # Atomic UI primitives (Dialog, Button, Toast...)
-│   ├── lib/                    # Thư viện xử lý nghiệp vụ & lõi thuật toán
+│   ├── lib/                    # Thư viện xử lý nghiệp vụ, thuật toán & bộ test Vitest (*.test.ts)
 │   │   ├── api/                # Trích xuất IP, Rate limiter, Error handler
 │   │   ├── auth/               # Better Auth instance, Session & OTP store
 │   │   ├── crypto/             # AES-256-GCM Encrypt/Decrypt, scrypt hasher
 │   │   ├── db/                 # Prisma Client singleton
-│   │   ├── geo/                # Haversine, TSP 2-Opt heuristic, Open-Meteo
+│   │   ├── geo/                # Haversine, TSP 2-Opt, Roadside POI, Open-Meteo
+│   │   ├── guides/             # Dữ liệu & bộ lọc 26 danh thắng Việt Nam
+│   │   ├── itinerary/          # Gợi ý theo điểm đến & bộ lọc tổng quan theo ngày
 │   │   ├── money/              # VietQR EMVCo generator, Equal/Itemized split
 │   │   └── storage/            # Supabase Private Storage & Magic bytes check
 │   └── proxy.ts                # Route Guard & Bảo vệ chuyển hướng an toàn
-├── tests/                      # Bộ kiểm thử 121 suites (1,357 tests) Vitest
 ├── .gitattributes              # Chuẩn hóa kết thúc dòng LF đa nền tảng
 ├── .gitignore                  # Danh mục loại trừ nhị phân & file nhạy cảm
 ├── next.config.ts              # Cấu hình Next.js & Content Security Policy (CSP)
@@ -493,7 +513,7 @@ smart-trip/
 
 ## 📜 Giấy phép (License)
 
-Dự án được phân phối dưới giấy phép **MIT License**. Mọi cá nhân, tổ chức đều có quyền tham khảo, sử dụng và phát triển mã nguồn cho mục đích học tập và nghiên cứu. Chi tiết xem tại [LICENSE](LICENSE).
+Dự án được chia sẻ theo giấy phép **MIT License** phục vụ mục đích học tập, nghiên cứu và tham khảo.
 
 ---
 

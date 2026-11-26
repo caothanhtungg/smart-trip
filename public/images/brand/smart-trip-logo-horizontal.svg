@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" width="360" height="96" role="img" aria-labelledby="title">
+  <title id="title">Smart Trip</title>
+  <g transform="translate(8 8) scale(.3125)" fill="none" stroke="#1E6091" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 64C109 23 149 23 192 64"/>
+    <path d="M64 64C26 103 26 153 64 192c38 39 88 39 128 0"/>
+  </g>
+  <g transform="translate(8 8) scale(.3125)">
+    <circle cx="64" cy="64" r="22" fill="#D9ED92"/><circle cx="192" cy="64" r="22" fill="#52B69A"/>
+  </g>
+  <path d="M43.6 51.8h15.3l-5.3-5.3m5.3 5.3-5.3 5.3" fill="none" stroke="#184E77" stroke-width="6.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="96" y="49" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="32" font-weight="800" letter-spacing="-1.2" fill="#184E77">Smart<tspan fill="#1E6091">Trip</tspan></text>
+  <text x="98" y="70" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="2.2" fill="#1A759F">ĐI CHUNG • CHIA GỌN</text>
+</svg>

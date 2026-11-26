@@ -32,7 +32,7 @@ export function AppTopBar({
 }: AppTopBarProps) {
   const { openMobileSidebar } = useAppShell();
   const isMac = React.useSyncExternalStore(
-    () => () => {},
+    () => () => { },
     () => navigator.userAgent.toUpperCase().includes("MAC"),
     () => false
   );
@@ -59,7 +59,7 @@ export function AppTopBar({
             type="button"
             onClick={openMobileSidebar}
             aria-label="Mở thanh điều hướng"
-            className="lg:hidden p-2 -ml-1 rounded-xl text-text-muted hover:text-yale-blue hover:bg-hover-row transition-colors cursor-pointer"
+            className="lg:hidden p-2 -ml-1 rounded-xl text-text-muted dark:text-slate-400 hover:text-yale-blue dark:hover:text-white hover:bg-hover-row dark:hover:bg-[#1E2A42] transition-colors cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -74,7 +74,7 @@ export function AppTopBar({
           {/* Quick Search Input */}
           {onSearchChange && (
             <div className="relative w-36 sm:w-56 md:w-64 lg:w-72 group">
-              <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 group-focus-within:text-[#E05833] transition-colors pointer-events-none" />
+              <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 group-focus-within:text-[#0284C7] dark:group-focus-within:text-[#38BDF8] transition-colors pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -82,7 +82,7 @@ export function AppTopBar({
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Tìm kiếm..."
                 aria-label="Tìm kiếm địa điểm hoặc chuyến đi"
-                className="w-full h-9 sm:h-10 pl-8.5 pr-11 text-xs sm:text-sm bg-[#F8F9FA] dark:bg-[#1C2541] hover:bg-[#F1F3F5] dark:hover:bg-[#243050] focus:bg-white dark:focus:bg-[#1C2541] rounded-xl border border-transparent focus:border-[#E05833]/40 focus:outline-none focus:ring-2 focus:ring-[#E05833]/20 transition-all text-text-body dark:text-slate-100 placeholder:text-text-muted dark:placeholder:text-slate-500"
+                className="w-full h-9 sm:h-10 pl-8.5 pr-11 text-xs sm:text-sm bg-[#F8F9FA] dark:bg-[#1C2541] hover:bg-[#F1F3F5] dark:hover:bg-[#243050] focus:bg-white dark:focus:bg-[#1C2541] rounded-xl border border-transparent focus:border-[#0284C7]/40 dark:focus:border-[#38BDF8]/40 focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20 dark:focus:ring-[#38BDF8]/20 transition-all text-text-body dark:text-slate-100 placeholder:text-text-muted dark:placeholder:text-slate-500"
               />
               {searchValue ? (
                 <button

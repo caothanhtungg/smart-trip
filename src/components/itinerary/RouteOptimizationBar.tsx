@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Sparkles, Loader2, Compass } from 'lucide-react';
+import { Sparkles, Loader2 } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 
 interface RouteOptimizationBarProps {
@@ -56,7 +56,7 @@ export function RouteOptimizationBar({
 
       await onOptimized();
       toast(
-        `Tối ưu lộ trình thành công! Đã tự động sắp xếp lại ${itemCount} địa điểm theo tuyến đường ngắn nhất.`,
+        `Đã tự động tối ưu tuyến đường cho ${itemCount} địa điểm theo khoảng cách ngắn nhất!`,
         'success'
       );
     } catch (err: unknown) {
@@ -68,51 +68,36 @@ export function RouteOptimizationBar({
     }
   };
 
+  // Thiết kế tinh giản: Chỉ có nút "Tối ưu ngay" kèm trạng thái ngắn gọn, không rườm rà
   return (
-    <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-border-hairline shadow-[0_4px_20px_rgba(24,78,119,0.04)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(24,78,119,0.07)]">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-2xl bg-lime-cream flex items-center justify-center text-yale-blue shrink-0 shadow-xs">
-          <Compass className="w-5 h-5 text-cerulean" />
-        </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-yale-blue">Tối ưu lộ trình đường đi</span>
-            <span className="px-2 py-0.5 rounded-full bg-surface-container text-cerulean text-[10px] font-bold">
-              TSP 2-Opt
-            </span>
-          </div>
-          <p className="text-xs text-text-muted mt-0.5">
-            {itemCount > 1
-              ? `Tự động sắp xếp ${itemCount} điểm trong ngày theo đường ngắn nhất`
-              : 'Thêm từ 2 địa điểm trở lên để hệ thống tính toán tuyến đường'}
-          </p>
-        </div>
+    <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-[#141C2E] border border-border-hairline dark:border-[#1E2A42] shadow-2xs">
+      <div className="flex items-center gap-2 text-xs text-text-muted dark:text-slate-300 min-w-0">
+        <Sparkles className="w-4 h-4 text-ocean-mist shrink-0" />
+        <span className="truncate">
+          {itemCount > 1
+            ? `Tối ưu lộ trình: sắp xếp ${itemCount} địa điểm theo đường ngắn nhất`
+            : 'Thêm từ 2 địa điểm trở lên để tối ưu thứ tự di chuyển'}
+        </span>
       </div>
 
-      <div className="flex items-center gap-3.5 self-end sm:self-auto">
-        <button
-          type="button"
-          disabled={itemCount <= 1 || isLocked || isOptimizing}
-          onClick={handleOptimizeNow}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold shadow-xs transition-all cursor-pointer ${
-            itemCount <= 1 || isLocked
-              ? 'bg-hover-row text-text-muted cursor-not-allowed opacity-60'
-              : 'bg-cerulean hover:bg-baltic-blue text-white shadow-[0_4px_16px_rgba(26,117,159,0.25)] hover:shadow-[0_6px_20px_rgba(26,117,159,0.35)] active:scale-95'
-          }`}
-        >
-          {isOptimizing ? (
-            <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>Đang tính...</span>
-            </>
-          ) : (
-            <>
-              <Sparkles className="w-3.5 h-3.5 text-lime-cream" />
-              <span>Tối ưu ngay</span>
-            </>
-          )}
-        </button>
-      </div>
+      <button
+        type="button"
+        disabled={itemCount <= 1 || isLocked || isOptimizing}
+        onClick={handleOptimizeNow}
+        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
+          itemCount <= 1 || isLocked
+            ? 'bg-hover-row text-text-muted/60 cursor-not-allowed opacity-60'
+            : 'bg-cerulean hover:bg-baltic-blue text-white shadow-2xs active:scale-95'
+        }`}
+        title={itemCount <= 1 ? 'Cần thêm từ 2 địa điểm trở lên' : 'Bấm để tối ưu tuyến đường ngay'}
+      >
+        {isOptimizing ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : (
+          <Sparkles className="w-3.5 h-3.5 text-lime-cream" />
+        )}
+        <span>{isOptimizing ? 'Đang tối ưu...' : 'Tối ưu ngay'}</span>
+      </button>
     </div>
   );
 }

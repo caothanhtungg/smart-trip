@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
   Clock,
-  Compass,
   MapPin,
   ShieldCheck,
   Users,
@@ -283,10 +283,13 @@ export function TripJoinView({ code, initialPreviewData }: TripJoinViewProps) {
       <div className="min-h-screen bg-bg-canvas flex flex-col justify-between py-10 px-4 sm:px-6">
         <header className="max-w-3xl mx-auto w-full flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-cerulean flex items-center justify-center text-white shadow-xs">
-              <Compass className="w-5 h-5" />
-            </div>
-            <span className="text-lg font-bold text-yale-blue tracking-tight">Smart Trip</span>
+            <Image
+              src="/images/brand/smart-trip-logo-horizontal.svg"
+              alt="Smart Trip"
+              width={360}
+              height={96}
+              className="h-10 w-auto max-w-[170px]"
+            />
           </Link>
           <div className="h-4 w-20 bg-surface-container-low rounded-md animate-pulse" />
         </header>
@@ -327,10 +330,13 @@ export function TripJoinView({ code, initialPreviewData }: TripJoinViewProps) {
         {/* Top bar */}
         <header className="max-w-4xl mx-auto w-full flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-9 h-9 rounded-xl bg-cerulean flex items-center justify-center text-white shadow-xs group-hover:bg-baltic-blue transition-colors">
-              <Compass className="w-5 h-5" />
-            </div>
-            <span className="text-lg font-bold text-yale-blue tracking-tight">Smart Trip</span>
+            <Image
+              src="/images/brand/smart-trip-logo-horizontal.svg"
+              alt="Smart Trip"
+              width={360}
+              height={96}
+              className="h-9 w-auto max-w-[155px] group-hover:scale-[1.02] transition-transform"
+            />
           </Link>
           <Link
             href="/"
@@ -442,17 +448,13 @@ export function TripJoinView({ code, initialPreviewData }: TripJoinViewProps) {
       {/* Top Brand Bar */}
       <header className="max-w-3xl mx-auto w-full flex items-center justify-between relative z-10">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-10 h-10 rounded-xl bg-cerulean flex items-center justify-center text-white shadow-xs group-hover:bg-baltic-blue transition-colors">
-            <Compass className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-lg font-bold text-yale-blue tracking-tight block leading-tight">
-              Smart Trip
-            </span>
-            <span className="text-[11px] text-text-muted hidden sm:block">
-              Đi cùng nhau, vui vẻ và minh bạch
-            </span>
-          </div>
+          <Image
+            src="/images/brand/smart-trip-logo-horizontal.svg"
+            alt="Smart Trip"
+            width={360}
+            height={96}
+            className="h-10 w-auto max-w-[170px] group-hover:scale-[1.02] transition-transform"
+          />
         </Link>
         <Link
           href="/"

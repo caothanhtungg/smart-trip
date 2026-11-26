@@ -4,8 +4,38 @@
  * hoặc điểm dừng chưa kịp lưu tọa độ qua Geocoder.
  */
 
+import {
+  matchDestinationKey,
+  resolveStrictDestinationKey,
+  getItinerarySpotsForDestination,
+  getExpenseSpotsForDestination,
+} from './destination-spots';
+import { calculateHaversineDistance } from './distance';
+
 // Tọa độ trung tâm các tỉnh/thành phố du lịch phổ biến tại Việt Nam
 export const KNOWN_DESTINATIONS: Record<string, [number, number]> = {
+  // Cao Bằng & Thác Bản Giốc
+  'cao bằng': [22.8545, 106.7235],
+  'cao bang': [22.8545, 106.7235],
+  'thác bản giốc': [22.8545, 106.7235],
+  'thac ban gioc': [22.8545, 106.7235],
+  'bản giốc': [22.8545, 106.7235],
+  'ban gioc': [22.8545, 106.7235],
+  'trùng khánh': [22.8364, 106.5235],
+  'trung khanh': [22.8364, 106.5235],
+  'pác bó': [22.9815, 106.0125],
+  'pac bo': [22.9815, 106.0125],
+  'động ngườm ngao': [22.8415, 106.7115],
+  'dong nguom ngao': [22.8415, 106.7115],
+
+  // Cát Bà & Vịnh Lan Hạ
+  'cát bà': [20.7385, 107.0545],
+  'cat ba': [20.7385, 107.0545],
+  'vịnh lan hạ': [20.7385, 107.0545],
+  'vinh lan ha': [20.7385, 107.0545],
+  'hải phòng': [20.8449, 106.6881],
+  'hai phong': [20.8449, 106.6881],
+
   'đà lạt': [11.9404, 108.4583],
   'da lat': [11.9404, 108.4583],
   'lâm đồng': [11.9404, 108.4583],
@@ -373,9 +403,235 @@ export const KNOWN_LANDMARKS: Record<string, [number, number]> = {
   'văn miếu': [21.0293, 105.836],
   'van mieu': [21.0293, 105.836],
   'phố cổ hà nội': [21.0345, 105.851],
-  'pho co': [21.0345, 105.851],
+  'pho co ha noi': [21.0345, 105.851],
   'hồ tây': [21.0558, 105.8202],
   'ho tay': [21.0558, 105.8202],
+
+  // Huế & Chùa Thiên Mụ (Sông Hương)
+  'bến thuyền tòa khâm': [16.4667, 107.5836],
+  'ben thuyen toa kham': [16.4667, 107.5836],
+  'bến tòa khâm': [16.4667, 107.5836],
+  'ben toa kham': [16.4667, 107.5836],
+  'tháp phước duyên': [16.4531, 107.5451],
+  'thap phuoc duyen': [16.4531, 107.5451],
+  'đồi hà khê': [16.4531, 107.5451],
+  'doi ha khe': [16.4531, 107.5451],
+  'điện đại hùng': [16.4538, 107.5446],
+  'dien dai hung': [16.4538, 107.5446],
+  'đậu hũ gừng': [16.4556, 107.5469],
+  'bánh ướt thịt nướng kim long': [16.4569, 107.5548],
+  'kim long': [16.4569, 107.5548],
+  'nhà vườn an hiên': [16.4547, 107.5515],
+  'nha vuon an hien': [16.4547, 107.5515],
+  'văn thánh huế': [16.4519, 107.5378],
+  'van thanh hue': [16.4519, 107.5378],
+  'huyền không sơn thượng': [16.4549, 107.4981],
+  'huyen khong son thuong': [16.4549, 107.4981],
+  'điện hòn chén': [16.4162, 107.5484],
+  'dien hon chen': [16.4162, 107.5484],
+  'chùa từ hiếu': [16.4331, 107.5681],
+  'chua tu hieu': [16.4331, 107.5681],
+  'làng hương thủy xuân': [16.4342, 107.5535],
+  'lang huong thuy xuan': [16.4342, 107.5535],
+  'hổ quyền': [16.4479, 107.5451],
+  'ho quyen': [16.4479, 107.5451],
+  'làng cổ thủy biều': [16.4446, 107.5408],
+  'thủy biều': [16.4446, 107.5408],
+  'thuy bieu': [16.4446, 107.5408],
+  'hoàng thành huế': [16.4698, 107.5784],
+  'hoang thanh hue': [16.4698, 107.5784],
+  'cửa ngọ môn': [16.4673, 107.5789],
+  'cua ngo mon': [16.4673, 107.5789],
+  'điện thái hòa': [16.4686, 107.5785],
+  'thế tổ miếu': [16.4678, 107.5772],
+  'cồn hến': [16.4735, 107.6032],
+  'con hen': [16.4735, 107.6032],
+  'cầu trường tiền': [16.4689, 107.5886],
+  'cau truong tien': [16.4689, 107.5886],
+  'lăng minh mạng': [16.3867, 107.5686],
+  'lang minh mang': [16.3867, 107.5686],
+  'lăng khải định': [16.3989, 107.5903],
+  'lang khai dinh': [16.3989, 107.5903],
+  'lăng tự đức': [16.4331, 107.5658],
+  'lang tu duc': [16.4331, 107.5658],
+  'đồi vọng cảnh': [16.4339, 107.5553],
+  'doi vong canh': [16.4339, 107.5553],
+  'rú chá': [16.5356, 107.6194],
+  'phá tam giang': [16.5356, 107.6194],
+  'cung an định': [16.4606, 107.5928],
+  'quốc học huế': [16.4631, 107.5844],
+  'chợ đông ba': [16.4706, 107.5906],
+  'chùa thiên mụ': [16.4531, 107.5451],
+  'chua thien mu': [16.4531, 107.5451],
+
+  // Hội An & Mỹ Sơn (Quảng Nam)
+  'phố cổ hội an': [15.8771, 108.3266],
+  'pho co hoi an': [15.8771, 108.3266],
+  'chùa cầu': [15.8771, 108.3261],
+  'chua cau': [15.8771, 108.3261],
+  'hội quán phúc kiến': [15.8776, 108.3292],
+  'hội quán phước kiến': [15.8776, 108.3292],
+  'chợ hội an': [15.8769, 108.3324],
+  'cho hoi an': [15.8769, 108.3324],
+  'sông hoài': [15.8762, 108.3274],
+  'chợ đêm nguyễn hoàng': [15.8758, 108.3249],
+  'làng gốm thanh hà': [15.8781, 108.3033],
+  'thanh hà': [15.8781, 108.3033],
+  'rừng dừa bảy mẫu': [15.8628, 108.3683],
+  'rừng dừa cẩm thanh': [15.8628, 108.3683],
+  'đảo ký ức hội an': [15.8742, 108.3358],
+  'làng rau trà quế': [15.9022, 108.3422],
+  'trà quế': [15.9022, 108.3422],
+  'bãi biển an bàng': [15.9138, 108.3397],
+  'an bàng': [15.9138, 108.3397],
+  'thánh địa mỹ sơn': [15.7642, 108.1245],
+  'mỹ sơn': [15.7642, 108.1245],
+  'trà kiệu': [15.8142, 108.2292],
+  'mã châu': [15.8394, 108.2597],
+  'lò gạch cũ duy vinh': [15.8475, 108.3064],
+  'bảo tàng điêu khắc chăm': [16.0606, 108.2236],
+
+  // Tràng An – Tam Cốc (Ninh Bình)
+  'cố đô hoa lư': [20.2835, 105.9085],
+  'co do hoa lu': [20.2835, 105.9085],
+  'phố cổ hoa lư': [20.2554, 105.9742],
+  'pho co hoa lu': [20.2554, 105.9742],
+  'tràng an': [20.2506, 105.9389],
+  'trang an': [20.2506, 105.9389],
+  'hành cung vũ lâm': [20.2372, 105.9255],
+  'tam cốc': [20.2147, 105.9367],
+  'tam coc': [20.2147, 105.9367],
+  'đền thái vi': [20.2175, 105.9244],
+  'chùa bích động': [20.2175, 105.9144],
+  'hang múa': [20.2328, 105.9372],
+  'hang mua': [20.2328, 105.9372],
+  'chùa bái đính': [20.2725, 105.8644],
+  'bai dinh': [20.2725, 105.8644],
+  'thung nham': [20.2072, 105.8992],
+
+  // Phong Nha – Kẻ Bàng (Quảng Bình)
+  'động phong nha': [17.5798, 106.2831],
+  'bến thuyền trung tâm': [17.5892, 106.2833],
+  'sông chày': [17.5625, 106.2564],
+  'hang tối': [17.5611, 106.2547],
+  'hang én': [17.4417, 106.2994],
+  'rào thương': [17.4581, 106.2952],
+  'động thiên đường': [17.5197, 106.2244],
+  'suối nước moọc': [17.5514, 106.2519],
+  'chày lập': [17.5742, 106.2389],
+
+  // Sa Pa – Lào Cai
+  'sun plaza sa pa': [22.3358, 103.8419],
+  'nhà thờ đá sa pa': [22.3353, 103.8422],
+  'moana sapa': [22.3278, 103.8475],
+  'bản cát cát': [22.3292, 103.8321],
+  'thác tiên sa': [22.3264, 103.8311],
+  'chợ đêm sa pa': [22.3372, 103.8442],
+  'hồ mắt ngọc': [22.3372, 103.8442],
+  'tàu hỏa mường hoa': [22.3348, 103.8415],
+  'fansipan legend': [22.3258, 103.8161],
+  'đỉnh fansipan': [22.3033, 103.775],
+  'thác bạc': [22.3622, 103.7775],
+  'đèo ô quy hồ': [22.3711, 103.7606],
+  'thung lũng mường hoa': [22.3097, 103.8764],
+  'bản lao chải': [22.3106, 103.8711],
+  'bản tả van': [22.3008, 103.8906],
+  'cầu mây sa pa': [22.2975, 103.8931],
+
+  // Cát Bà & Vịnh Lan Hạ
+  'bến phà cái viềng': [20.805, 106.956],
+  'cáp treo phù long': [20.808, 106.952],
+  'cát cò': [20.7208, 107.0544],
+  'bến cái bèo': [20.7222, 107.0642],
+  'làng chài cái bèo': [20.7222, 107.0642],
+  'hang sáng - hang tối': [20.7931, 107.1275],
+  'hang sáng – hang tối': [20.7931, 107.1275],
+  'ba trái đào': [20.7519, 107.0994],
+  'làng cổ việt hải': [20.7792, 107.0906],
+  'vườn quốc gia cát bà': [20.7969, 106.9942],
+  'đỉnh ngự lâm': [20.7985, 106.9961],
+  'động trung trang': [20.7686, 107.0014],
+  'hang quân y': [20.7611, 107.0114],
+
+  // Sầm Sơn & Bờ biển Hồ Xuân Hương Sầm Sơn
+  'đường ven biển hồ xuân hương': [19.7436, 105.9072],
+  'duong ven bien ho xuan huong': [19.7436, 105.9072],
+
+  // Eo Gió – Quy Nhơn bổ sung
+  'cầu thị nại': [13.8092, 109.2578],
+  'bến cano nhơn lý': [13.8797, 109.2908],
+  'cầu gỗ hang yến': [13.8548, 109.3022],
+  'rạn san hô bãi dứa': [13.8614, 109.3028],
+  'đồi thi nhân': [13.7497, 109.2308],
+  'chợ đầm quy nhơn': [13.7761, 109.2308],
+
+  // Nha Trang bổ sung
+  'bãi biển trần phú': [12.2388, 109.1967],
+  'chợ đầm nha trang': [12.2564, 109.1919],
+
+  // Cao Bằng bổ sung
+  'làng rèn phúc sen': [22.7425, 106.4044],
+  'khuổi ky': [22.8492, 106.7167],
+  'ngọc côn': [22.905, 106.605],
+  'phố đi bộ kim đồng': [22.6658, 106.2597],
+  'chợ xanh': [22.6662, 106.2584],
+
+  // Hạ Long bổ sung
+  'trần quốc nghiễn': [20.9469, 107.0981],
+  'cái dăm': [20.9589, 107.0186],
+  'chợ đêm hạ long': [20.9598, 107.0242],
+  'bãi cháy': [20.9542, 107.0425],
+  'hòn gai': [20.9508, 107.0819],
+  'chợ hạ long 1': [20.9519, 107.0789],
+  'vườn nhật zen garden': [20.9619, 107.0431],
+
+  // Phú Quốc bổ sung
+  'dương đông': [10.2178, 103.9592],
+  'chùa hộ quốc': [10.1292, 104.0419],
+  'bãi sao': [10.0547, 104.0369],
+  'dinh cậu': [10.2175, 103.9564],
+  'chợ đêm phú quốc': [10.2156, 103.9586],
+  'hòn móng tay': [9.9144, 104.0175],
+  'hòn mây rút': [9.9089, 104.0197],
+  'hòn gầm ghì': [9.9189, 104.0067],
+  'hòn thơm': [9.9542, 104.0125],
+  'thị trấn hoàng hôn': [10.0086, 104.0069],
+  'cầu hôn': [10.0067, 104.0056],
+  'kiss bridge': [10.0067, 104.0056],
+  'vinpearl safari': [10.3358, 103.8906],
+  'rạch vẹm': [10.3694, 103.9394],
+  'grand world': [10.3264, 103.8608],
+
+  // Côn Đảo, Mũi Né, Mai Châu, Ba Vì, Hàm Lợn, Hà Giang, Núi Bà Đen, Sầm Sơn, Bát Tràng bổ sung
+  'bảo tàng côn đảo': [8.6858, 106.6083],
+  'dinh chúa đảo': [8.6844, 106.6075],
+  'trại phú hải': [8.6851, 106.6056],
+  'miếu cậu': [8.7322, 106.6283],
+  'sân bay cỏ ống': [8.7325, 106.6289],
+  'chợ côn đảo': [8.6881, 106.6061],
+  'trường dục thanh': [10.9231, 108.1003],
+  'dinh vạn thủy tú': [10.9206, 108.1017],
+  'bikini beach': [10.8475, 108.0592],
+  'bãi đá ông địa': [10.9411, 108.2347],
+  'cổng vqg ba vì': [21.0844, 105.3831],
+  'nhà thờ cổ pháp': [21.0645, 105.3621],
+  'ao vua': [21.0992, 105.3806],
+  'làng văn hóa các dân tộc': [21.0414, 105.4517],
+  'trang trại sữa ba vì': [21.0961, 105.4244],
+  'cầu nhật tân': [21.0919, 105.8186],
+  'rừng thông ven hồ': [21.3095, 105.7911],
+  'bãi cắm trại dã ngoại': [21.3122, 105.7938],
+  'chùa gò kén': [11.2775, 106.1222],
+  'ma thiên lãnh': [11.3919, 106.1436],
+  'cột mốc km 0': [22.8233, 104.9839],
+  'quản bạ': [23.0631, 104.9781],
+  'mèo vạc': [23.1642, 105.4094],
+  'chợ phiên mai châu': [20.6601, 105.0839],
+  'bãi đỗ xe bến thuyền': [20.6512, 105.0751],
+  'cung đường đôi bầu trắng': [11.0592, 108.4201],
+  'làng nem chua thanh hóa': [19.8055, 105.7782],
+  'chợ sáng bát tràng': [20.9759, 105.9125],
+  'vườn ổi găng đông dư': [20.9858, 105.9061],
 
   // Bà Nà Hills
   'cầu vàng': [15.9951, 107.9961],
@@ -397,6 +653,72 @@ export const KNOWN_LANDMARKS: Record<string, [number, number]> = {
   'ban dao son tra': [16.1158, 108.2718],
   'bãi biển mỹ khê': [16.0613, 108.2464],
   'my khe': [16.0613, 108.2464],
+
+  // Cao Bằng & Thác Bản Giốc
+  'thác bản giốc': [22.8545, 106.7235],
+  'thac ban gioc': [22.8545, 106.7235],
+  'động ngườm ngao': [22.8415, 106.7115],
+  'dong nguom ngao': [22.8415, 106.7115],
+  'suối lê nin': [22.9815, 106.0125],
+  'suoi le nin': [22.9815, 106.0125],
+  'hang pác bó': [22.9815, 106.0125],
+  'hang pac bo': [22.9815, 106.0125],
+  'pác bó': [22.9815, 106.0125],
+  'pac bo': [22.9815, 106.0125],
+  'hồ thang hen': [22.7550, 106.3050],
+  'ho thang hen': [22.7550, 106.3050],
+  'núi mắt thần': [22.7660, 106.3120],
+  'nui mat than': [22.7660, 106.3120],
+  'núi thủng': [22.7660, 106.3120],
+  'nui thung': [22.7660, 106.3120],
+  'chùa phật tích trúc lâm bản giốc': [22.8580, 106.7210],
+  'chua phat tich truc lam ban gioc': [22.8580, 106.7210],
+  'đèo mã phục': [22.7310, 106.3520],
+  'deo ma phuc': [22.7310, 106.3520],
+
+  // Vịnh Hạ Long & Quảng Ninh
+  'bảo tàng quảng ninh': [20.9505, 107.0945],
+  'cung cá heo': [20.9482, 107.0988],
+  'bãi biển bãi cháy': [20.9542, 107.0425],
+  'cảng tàu khách quốc tế hạ long': [20.9572, 107.0515],
+  'sun world hạ long': [20.9598, 107.0456],
+  'đảo tuần châu': [20.9285, 106.9912],
+  'cầu bãi cháy': [20.9575, 107.0735],
+  'núi bài thơ': [20.9532, 107.0815],
+  'đảo ti tốp': [20.8585, 107.0812],
+  'hang sửng sốt': [20.8465, 107.0915],
+};
+
+export const PRIMARY_DESTINATION_COORDS: Record<string, [number, number]> = {
+  'ha-long': [20.9505, 107.0734],
+  'da-lat': [11.9404, 108.4583],
+  'da-nang': [16.0544, 108.2022],
+  'hoi-an': [15.8801, 108.338],
+  'my-son': [15.7642, 108.1245],
+  'ninh-binh': [20.2506, 105.9745],
+  'ha-giang': [23.2351, 105.4192],
+  'sa-pa': [22.3364, 103.8438],
+  'phu-quoc': [10.2899, 103.984],
+  'ha-noi': [21.0285, 105.8542],
+  'ho-chi-minh': [10.8231, 106.6297],
+  'nha-trang': [12.2388, 109.1967],
+  'quy-nhon': [13.782, 109.2197],
+  'hue': [16.4637, 107.5909],
+  'vung-tau': [10.346, 107.0843],
+  'phan-thiet': [10.9258, 108.0989],
+  'cat-ba': [20.7385, 107.0545],
+  'cao-bang': [22.8545, 106.7235],
+  'phong-nha': [17.55, 106.28],
+  'con-dao': [8.6836, 106.6094],
+  'mai-chau': [20.66, 105.08],
+  'nui-ba-den': [11.3739, 106.1742],
+  'tam-dao': [21.4563, 105.6438],
+  'ba-vi': [21.0736, 105.3672],
+  'ham-lon': [21.2981, 105.7836],
+  'sam-son': [19.7408, 105.9056],
+  'tam-chuc': [20.5786, 105.8012],
+  'bat-trang': [20.9765, 105.9168],
+  'can-tho': [10.0452, 105.7469],
 };
 
 function normalizeText(text: string): string {
@@ -404,27 +726,112 @@ function normalizeText(text: string): string {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
     .trim();
+}
+
+const SORTED_KNOWN_LANDMARK_ENTRIES: ReadonlyArray<{
+  rawKey: string;
+  normKey: string;
+  coords: [number, number];
+}> = Object.entries(KNOWN_LANDMARKS)
+  .map(([key, coords]) => ({
+    rawKey: key.toLowerCase(),
+    normKey: normalizeText(key),
+    coords,
+  }))
+  .sort((a, b) => b.normKey.length - a.normKey.length);
+
+const MAX_REGIONAL_LANDMARK_DISTANCE_METERS = 180_000;
+
+function isWithinRegionOrNoRegion(
+  coords: [number, number],
+  regionCenter: [number, number] | null
+): boolean {
+  if (!regionCenter) return true;
+  return (
+    calculateHaversineDistance(
+      coords[0],
+      coords[1],
+      regionCenter[0],
+      regionCenter[1]
+    ) <= MAX_REGIONAL_LANDMARK_DISTANCE_METERS
+  );
+}
+
+function matchLandmarkFromText(
+  text: string,
+  destination: string | null | undefined,
+  regionCenter: [number, number] | null,
+  allowSpotSubstringFallback: boolean
+): [number, number] | null {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+
+  const lower = trimmed.toLowerCase();
+  const norm = normalizeText(trimmed);
+
+  // 1. Check longest / most specific landmark first (e.g. "phố cổ hội an" before shorter fragments)
+  for (const entry of SORTED_KNOWN_LANDMARK_ENTRIES) {
+    if (lower.includes(entry.rawKey) || norm.includes(entry.normKey)) {
+      if (isWithinRegionOrNoRegion(entry.coords, regionCenter)) {
+        return entry.coords;
+      }
+    }
+  }
+
+  // 2. Match curated destination spots from destination-spots.ts (longest spot name first)
+  if (destination) {
+    const spots = [
+      ...getItinerarySpotsForDestination(destination),
+      ...getExpenseSpotsForDestination(destination),
+    ].sort((a, b) => b.name.length - a.name.length);
+
+    for (const spot of spots) {
+      if (spot.lat && spot.lng) {
+        const sLower = spot.name.toLowerCase();
+        const sNorm = normalizeText(spot.name);
+        if (
+          lower.includes(sLower) ||
+          norm.includes(sNorm) ||
+          (allowSpotSubstringFallback && norm.length >= 4 && sNorm.includes(norm))
+        ) {
+          return [spot.lat, spot.lng];
+        }
+      }
+    }
+  }
+
+  return null;
 }
 
 /**
  * Lấy tọa độ trung tâm theo tên điểm đến của chuyến đi
- * Mặc định trả về Đà Lạt nếu điểm đến có nhắc tới Đà Lạt/Lâm Đồng, hoặc fallback Đà Lạt / Việt Nam.
+ * Mặc định trả về Đà Lạt nếu không khớp điểm đến nào.
  */
 export function getDestinationCoordinates(
-  destinationName?: string | null
+  destinationName?: string | null,
+  tripName?: string | null
 ): [number, number] {
-  if (!destinationName || !destinationName.trim()) {
+  const combined = `${destinationName || ''} ${tripName || ''}`.trim();
+  if (!combined) {
     return [11.9404, 108.4583]; // Mặc định Đà Lạt
   }
 
-  const raw = destinationName.toLowerCase().trim();
-  const normalized = normalizeText(destinationName);
+  const raw = combined.toLowerCase();
+  const normalized = normalizeText(combined);
 
   for (const [key, coords] of Object.entries(KNOWN_DESTINATIONS)) {
     if (raw.includes(key) || normalized.includes(normalizeText(key))) {
       return coords;
     }
+  }
+
+  // Đối soát thông minh theo matchDestinationKey
+  const key = matchDestinationKey(destinationName, tripName);
+  if (PRIMARY_DESTINATION_COORDS[key]) {
+    return PRIMARY_DESTINATION_COORDS[key];
   }
 
   // Tọa độ trung tâm mặc định (Đà Lạt)
@@ -434,8 +841,9 @@ export function getDestinationCoordinates(
 /**
  * Giải quyết tọa độ cho một điểm dừng:
  * 1. Nếu đã có sẵn latitude/longitude hoặc lat/lng thì dùng ngay.
- * 2. Nếu chưa có, đối soát theo tên địa danh nổi tiếng (Hồ Xuân Hương, Thung Lũng Tình Yêu,...)
- * 3. Nếu vẫn không khớp, trả về null.
+ * 2. Đối soát strictly trên `placeName` trước (tránh `address` trùng tên khu vực gây gom sai về 1 điểm).
+ * 3. Nếu `placeName` chưa khớp, kiểm tra thêm `address` khi `address` khác `destination`.
+ * 4. Áp dụng kiểm tra khoảng cách vùng để tránh nhầm địa danh trùng tên khác tỉnh.
  */
 export function resolveItemCoordinates(
   item: {
@@ -455,18 +863,24 @@ export function resolveItemCoordinates(
     return [item.lat, item.lng];
   }
 
-  // Đối soát danh thắng nổi tiếng
-  const name = item.placeName || '';
-  const addr = item.address || '';
-  // Kept for API compatibility with callers that provide a trip destination.
-  void destination;
-  const fullText = `${name} ${addr}`.toLowerCase();
-  const normText = normalizeText(fullText);
+  const strictDestKey = destination ? resolveStrictDestinationKey(destination, null) : null;
+  const regionCenter =
+    strictDestKey && PRIMARY_DESTINATION_COORDS[strictDestKey]
+      ? PRIMARY_DESTINATION_COORDS[strictDestKey]
+      : null;
 
-  for (const [landmark, coords] of Object.entries(KNOWN_LANDMARKS)) {
-    if (fullText.includes(landmark) || normText.includes(normalizeText(landmark))) {
-      return coords;
-    }
+  const placeName = item.placeName || '';
+  const nameMatch = matchLandmarkFromText(placeName, destination, regionCenter, true);
+  if (nameMatch) {
+    return nameMatch;
+  }
+
+  const address = (item.address || '').trim();
+  if (
+    address &&
+    (!destination || normalizeText(address) !== normalizeText(destination))
+  ) {
+    return matchLandmarkFromText(address, destination, regionCenter, false);
   }
 
   return null;

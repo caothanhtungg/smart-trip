@@ -216,6 +216,74 @@ export function classifyTimeOfDay(startTime?: string | null): TimeOfDayTag {
   return "Tối";
 }
 
+export interface ItemTimeStatus {
+  isPast: boolean;
+  isInProgress: boolean;
+  isUpcoming: boolean;
+}
+
+/**
+ * Tính toán trạng thái thời gian thực tế của một điểm dừng:
+ * - Đã qua (isPast)
+ * - Đang diễn ra (isInProgress): giờ hiện tại nằm giữa startTime và endTime trong ngày hôm nay
+ * - Sắp tới (isUpcoming)
+ */
+export function calculateItemTimeStatus(
+  dayDate: string,
+  startTime?: string | null,
+  endTime?: string | null,
+  referenceDate: Date = new Date()
+): ItemTimeStatus {
+  try {
+    const todayStr = [
+      referenceDate.getFullYear(),
+      String(referenceDate.getMonth() + 1).padStart(2, "0"),
+      String(referenceDate.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    if (dayDate < todayStr) {
+      return { isPast: true, isInProgress: false, isUpcoming: false };
+    }
+    if (dayDate > todayStr) {
+      return { isPast: false, isInProgress: false, isUpcoming: true };
+    }
+
+    if (!startTime) {
+      return { isPast: false, isInProgress: false, isUpcoming: true };
+    }
+
+    const currentMinutes = referenceDate.getHours() * 60 + referenceDate.getMinutes();
+
+    const [startH, startM] = startTime.split(":").map(Number);
+    const startMinutes = (startH || 0) * 60 + (startM || 0);
+
+    let endMinutes = startMinutes + 60;
+    if (endTime) {
+      const [endH, endM] = endTime.split(":").map(Number);
+      endMinutes = (endH || 0) * 60 + (endM || 0);
+    }
+
+    if (currentMinutes > endMinutes) {
+      return { isPast: true, isInProgress: false, isUpcoming: false };
+    }
+    if (currentMinutes >= startMinutes && currentMinutes <= endMinutes) {
+      return { isPast: false, isInProgress: true, isUpcoming: false };
+    }
+
+    return { isPast: false, isInProgress: false, isUpcoming: true };
+  } catch {
+    return { isPast: false, isInProgress: false, isUpcoming: true };
+  }
+}
+
+export function formatLocalIsoDate(referenceDate: Date): string {
+  return [
+    referenceDate.getFullYear(),
+    String(referenceDate.getMonth() + 1).padStart(2, "0"),
+    String(referenceDate.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
 /**
  * Lớp màu thương hiệu Tailwind tương ứng với từng buổi trong ngày.
  */

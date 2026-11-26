@@ -76,8 +76,8 @@ export function DestinationGalleryModal({
             ? prev - 1
             : gallery.length - 1
           : prev < gallery.length - 1
-          ? prev + 1
-          : 0
+            ? prev + 1
+            : 0
       );
     },
     [gallery.length]
@@ -189,12 +189,12 @@ export function DestinationGalleryModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="gallery-modal-title"
-        className="relative w-full max-w-3xl max-h-[90vh] bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden z-10 animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-3xl max-h-[90vh] bg-white dark:bg-[#141C2E] border border-border-hairline dark:border-[#1E2A42] rounded-3xl shadow-2xl flex flex-col overflow-hidden z-10 animate-in zoom-in-95 duration-200"
       >
         {/* Header Bar */}
-        <div className="px-5 py-4 border-b border-[#E9ECEF] flex items-center justify-between bg-white/90 dark:bg-[#141C2E] border-b border-[#E9ECEF] dark:border-[#24314A] backdrop-blur-md">
+        <div className="px-5 py-4 border-b border-[#E9ECEF] dark:border-[#24314A] flex items-center justify-between bg-white/90 dark:bg-[#141C2E] backdrop-blur-md">
           <div className="flex items-center gap-2.5 min-w-0 pr-4">
-            <div className="w-8 h-8 rounded-lg bg-[#E05833]/10 flex items-center justify-center text-[#E05833] shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#E0F2FE] dark:bg-sky-950/60 flex items-center justify-center text-[#0284C7] dark:text-[#38BDF8] shrink-0">
               <Camera className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -322,17 +322,16 @@ export function DestinationGalleryModal({
 
           {/* Thumbnail Gallery Strip (if > 1) */}
           {gallery.length > 1 && (
-            <div className="p-3 bg-[#F8F9FA] border-b border-[#E9ECEF] flex items-center gap-2 overflow-x-auto">
+            <div className="p-3 bg-[#F8F9FA] dark:bg-[#0E1527] border-b border-[#E9ECEF] dark:border-[#1E2A42] flex items-center gap-2 overflow-x-auto">
               {gallery.map((photo, idx) => (
                 <button
                   key={photo.url}
                   type="button"
                   onClick={() => setActiveIndex(idx)}
-                  className={`relative w-16 h-12 rounded-lg overflow-hidden shrink-0 border-2 transition-all ${
-                    idx === activeIndex
-                      ? "border-[#E05833] scale-105 shadow-sm"
-                      : "border-transparent opacity-60 hover:opacity-100"
-                  }`}
+                  className={`relative w-16 h-12 rounded-lg overflow-hidden shrink-0 border-2 transition-all ${idx === activeIndex
+                    ? "border-[#0284C7] dark:border-[#38BDF8] scale-105 shadow-sm"
+                    : "border-transparent opacity-60 hover:opacity-100"
+                    }`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -350,10 +349,10 @@ export function DestinationGalleryModal({
             {/* Landmark Description */}
             {primaryPhoto.description && (
               <div className="space-y-1.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted dark:text-sky-300">
                   Giới thiệu danh lam thắng cảnh
                 </h4>
-                <p className="text-sm text-text-body leading-relaxed">
+                <p className="text-sm text-text-body dark:text-slate-200 leading-relaxed">
                   {primaryPhoto.description}
                 </p>
               </div>
@@ -361,24 +360,24 @@ export function DestinationGalleryModal({
 
             {/* Travel Tip */}
             {primaryPhoto.recommendedTip && (
-              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#D9ED92]/20 to-[#99D98C]/20 border border-[#B5E48C]/40 flex items-start gap-3">
-                <div className="w-7 h-7 rounded-lg bg-[#52B69A]/20 flex items-center justify-center text-[#184E77] shrink-0 mt-0.5">
-                  <Lightbulb className="w-4 h-4 text-[#184E77]" />
+              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#D9ED92]/20 to-[#99D98C]/20 dark:from-emerald-950/40 dark:to-teal-950/40 border border-[#B5E48C]/40 dark:border-emerald-500/30 flex items-start gap-3">
+                <div className="w-7 h-7 rounded-lg bg-[#52B69A]/20 dark:bg-emerald-900/50 flex items-center justify-center text-[#184E77] dark:text-emerald-300 shrink-0 mt-0.5">
+                  <Lightbulb className="w-4 h-4 text-[#184E77] dark:text-emerald-300" />
                 </div>
-                <div className="text-xs text-yale-blue">
-                  <span className="font-bold block mb-0.5">Mẹo tham quan từ chuyên gia:</span>
-                  <p className="leading-relaxed text-text-body">{primaryPhoto.recommendedTip}</p>
+                <div className="text-xs text-yale-blue dark:text-emerald-200">
+                  <span className="font-bold block mb-0.5 text-yale-blue dark:text-emerald-300">Mẹo tham quan từ chuyên gia:</span>
+                  <p className="leading-relaxed text-text-body dark:text-slate-200">{primaryPhoto.recommendedTip}</p>
                 </div>
               </div>
             )}
 
             {/* Tags & Coordinates */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E9ECEF] text-xs text-text-muted">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E9ECEF] dark:border-[#1E2A42] text-xs text-text-muted dark:text-slate-400">
               <div className="flex flex-wrap gap-1.5">
                 {currentPhoto.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-2 py-0.5 rounded-md bg-[#F1F3F5] text-text-body text-[11px] font-medium"
+                    className="px-2 py-0.5 rounded-md bg-[#F1F3F5] dark:bg-[#1E293B] text-text-body dark:text-slate-200 border border-transparent dark:border-[#2E3C54] text-[11px] font-medium"
                   >
                     #{tag}
                   </span>
@@ -386,21 +385,21 @@ export function DestinationGalleryModal({
               </div>
 
               {latitude != null && longitude != null && (
-                <div className="font-mono text-[11px] text-text-muted">
+                <div className="font-mono text-[11px] text-text-muted dark:text-slate-400">
                   GPS: {latitude.toFixed(4)}, {longitude.toFixed(4)}
                 </div>
               )}
             </div>
 
             {/* COMMUNITY REVIEWS & STAR RATINGS SECTION */}
-            <div className="pt-4 border-t border-[#E9ECEF] space-y-4">
+            <div className="pt-4 border-t border-[#E9ECEF] dark:border-[#1E2A42] space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-sm font-bold text-yale-blue uppercase tracking-wider flex items-center gap-1.5">
-                    <MessageSquare className="w-4 h-4 text-[#1A759F]" />
+                  <h4 className="text-sm font-bold text-yale-blue dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+                    <MessageSquare className="w-4 h-4 text-[#1A759F] dark:text-[#38BDF8]" />
                     Đánh giá & Trải nghiệm cộng đồng
                   </h4>
-                  <p className="text-xs text-text-muted mt-0.5">
+                  <p className="text-xs text-text-muted dark:text-slate-400 mt-0.5">
                     Chia sẻ thực tế từ các đoàn du lịch đã ghé thăm
                   </p>
                 </div>
@@ -408,7 +407,7 @@ export function DestinationGalleryModal({
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(!isFormOpen)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#184E77] text-white hover:bg-[#1A759F] transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#184E77] dark:bg-[#0284C7] text-white hover:bg-[#1A759F] dark:hover:bg-[#0369A1] transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{isFormOpen ? "Hủy viết" : "Viết đánh giá"}</span>
@@ -416,21 +415,20 @@ export function DestinationGalleryModal({
               </div>
 
               {/* Rating Summary Card */}
-              <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-[#E9ECEF] flex flex-col sm:flex-row items-center gap-6">
+              <div className="p-4 rounded-2xl bg-[#F8F9FA] dark:bg-[#0E1527] border border-[#E9ECEF] dark:border-[#1E2A42] flex flex-col sm:flex-row items-center gap-6">
                 {/* Left: Overall Score */}
-                <div className="text-center sm:border-r sm:border-slate-200 sm:pr-6 shrink-0">
-                  <div className="text-3xl font-extrabold text-yale-blue">
+                <div className="text-center sm:border-r sm:border-slate-200 dark:sm:border-[#1E2A42] sm:pr-6 shrink-0">
+                  <div className="text-3xl font-extrabold text-yale-blue dark:text-white">
                     {ratingSummary.averageRating}
                   </div>
                   <div className="flex items-center justify-center gap-0.5 mt-1">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <Star
                         key={star}
-                        className={`w-4 h-4 ${
-                          star <= Math.round(ratingSummary.averageRating)
-                            ? "fill-amber-400 text-amber-500"
-                            : "text-slate-300"
-                        }`}
+                        className={`w-4 h-4 ${star <= Math.round(ratingSummary.averageRating)
+                          ? "fill-amber-400 text-amber-500"
+                          : "text-slate-300"
+                          }`}
                       />
                     ))}
                   </div>
@@ -440,7 +438,7 @@ export function DestinationGalleryModal({
                 </div>
 
                 {/* Right: Breakdown bars */}
-                <div className="flex-1 w-full space-y-1.5 text-xs text-slate-600">
+                <div className="flex-1 w-full space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
                   {[5, 4, 3, 2, 1].map((starLevel) => {
                     const count = ratingSummary.breakdown[starLevel as 1 | 2 | 3 | 4 | 5] || 0;
                     const pct =
@@ -449,7 +447,7 @@ export function DestinationGalleryModal({
                         : 0;
                     return (
                       <div key={starLevel} className="flex items-center gap-2">
-                        <span className="w-8 flex items-center gap-1 font-mono text-[11px]">
+                        <span className="w-8 flex items-center gap-1 font-mono text-[11px] text-slate-700 dark:text-slate-300">
                           {starLevel} <Star className="w-3 h-3 text-amber-500 fill-amber-400" />
                         </span>
                         <div className="flex-1 bg-slate-200 dark:bg-[#1E2A42] h-2 rounded-full overflow-hidden">
@@ -458,7 +456,7 @@ export function DestinationGalleryModal({
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                        <span className="w-8 text-right font-mono text-[10px] text-text-muted">
+                        <span className="w-8 text-right font-mono text-[10px] text-text-muted dark:text-slate-400">
                           {count}
                         </span>
                       </div>
@@ -471,34 +469,33 @@ export function DestinationGalleryModal({
               {isFormOpen && (
                 <form
                   onSubmit={handleSubmitReview}
-                  className="p-4 rounded-2xl bg-white border border-[#99D98C] shadow-sm space-y-3 animate-in fade-in duration-200"
+                  className="p-4 rounded-2xl bg-white dark:bg-[#1E293B] border border-[#99D98C] dark:border-emerald-500/40 shadow-sm space-y-3 animate-in fade-in duration-200"
                 >
-                  <h5 className="text-xs font-bold uppercase tracking-wider text-yale-blue">
+                  <h5 className="text-xs font-bold uppercase tracking-wider text-yale-blue dark:text-white">
                     Gửi trải nghiệm của bạn về {placeName}
                   </h5>
 
                   {/* Star Picker */}
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-semibold text-slate-700">Đánh giá điểm:</span>
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">Đánh giá điểm:</span>
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <button
                           key={star}
                           type="button"
                           onClick={() => setNewRating(star)}
-                          className="p-1 hover:scale-110 transition-transform"
+                          className="p-1 hover:scale-110 transition-transform cursor-pointer"
                         >
                           <Star
-                            className={`w-6 h-6 ${
-                              star <= newRating
-                                ? "fill-amber-400 text-amber-500"
-                                : "text-slate-300"
-                            }`}
+                            className={`w-6 h-6 ${star <= newRating
+                              ? "fill-amber-400 text-amber-500"
+                              : "text-slate-300 dark:text-slate-600"
+                              }`}
                           />
                         </button>
                       ))}
                     </div>
-                    <span className="text-xs font-bold text-amber-600 font-mono">
+                    <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono">
                       {newRating} / 5 sao
                     </span>
                   </div>
@@ -509,14 +506,14 @@ export function DestinationGalleryModal({
                       placeholder="Họ và tên của bạn..."
                       value={authorName}
                       onChange={(e) => setAuthorName(e.target.value)}
-                      className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#184E77]"
+                      className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2E3C54] bg-white dark:bg-[#141C2E] text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:border-[#184E77] dark:focus:border-sky-400"
                     />
                     <input
                       type="text"
                       placeholder="Thời gian ghé thăm (VD: Tháng 03/2026)"
                       value={visitMonth}
                       onChange={(e) => setVisitMonth(e.target.value)}
-                      className="px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#184E77]"
+                      className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2E3C54] bg-white dark:bg-[#141C2E] text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:border-[#184E77] dark:focus:border-sky-400"
                     />
                   </div>
 
@@ -526,21 +523,21 @@ export function DestinationGalleryModal({
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     required
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#184E77] resize-none"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2E3C54] bg-white dark:bg-[#141C2E] text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:border-[#184E77] dark:focus:border-sky-400 resize-none"
                   />
 
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setIsFormOpen(false)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#141C2E] cursor-pointer"
                     >
                       Hủy
                     </button>
                     <button
                       type="submit"
                       disabled={!comment.trim()}
-                      className="px-4 py-1.5 rounded-lg text-xs font-bold bg-[#184E77] hover:bg-[#1A759F] text-white disabled:opacity-50 shadow-xs"
+                      className="px-4 py-1.5 rounded-lg text-xs font-bold bg-[#184E77] hover:bg-[#1A759F] dark:bg-[#0284C7] dark:hover:bg-[#0369A1] text-white disabled:opacity-50 shadow-xs cursor-pointer"
                     >
                       Đăng đánh giá
                     </button>
@@ -555,7 +552,7 @@ export function DestinationGalleryModal({
                   return (
                     <div
                       key={rev.id}
-                      className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors"
+                      className="p-3.5 rounded-xl border border-slate-200 dark:border-[#1E2A42] bg-white dark:bg-[#141C2E] hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
                     >
                       <div className="flex items-center justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2">
@@ -574,7 +571,7 @@ export function DestinationGalleryModal({
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] text-text-muted">
+                            <span className="text-[10px] text-text-muted dark:text-slate-400">
                               {rev.visitMonth}
                             </span>
                           </div>
@@ -585,11 +582,10 @@ export function DestinationGalleryModal({
                           {[1, 2, 3, 4, 5].map((star) => (
                             <Star
                               key={star}
-                              className={`w-3 h-3 ${
-                                star <= rev.rating
-                                  ? "fill-amber-400 text-amber-500"
-                                  : "text-slate-200"
-                              }`}
+                              className={`w-3 h-3 ${star <= rev.rating
+                                ? "fill-amber-400 text-amber-500"
+                                : "text-slate-200 dark:text-slate-700"
+                                }`}
                             />
                           ))}
                         </div>
@@ -599,15 +595,14 @@ export function DestinationGalleryModal({
                         {rev.comment}
                       </p>
 
-                      <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-end">
+                      <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-[#1E2A42] flex items-center justify-end">
                         <button
                           type="button"
                           onClick={() => handleHelpfulClick(rev.id)}
-                          className={`inline-flex items-center gap-1 text-[11px] font-semibold transition-colors px-2 py-0.5 rounded-md ${
-                            isHelpful
-                              ? "bg-emerald-50 text-[#52B69A]"
-                              : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
-                          }`}
+                          className={`inline-flex items-center gap-1 text-[11px] font-semibold transition-colors px-2 py-0.5 rounded-md cursor-pointer ${isHelpful
+                            ? "bg-emerald-50 dark:bg-emerald-950/60 text-[#52B69A] dark:text-emerald-300"
+                            : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-[#1E293B]"
+                            }`}
                         >
                           <ThumbsUp className="w-3 h-3" />
                           <span>Hữu ích ({rev.helpfulCount})</span>
@@ -622,11 +617,11 @@ export function DestinationGalleryModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-5 py-3 border-t border-[#E9ECEF] bg-[#F8F9FA] flex justify-end">
+        <div className="px-5 py-3 border-t border-[#E9ECEF] dark:border-[#1E2A42] bg-[#F8F9FA] dark:bg-[#141C2E] flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#141C2E] hover:bg-slate-100 dark:hover:bg-[#1E2A42] border border-slate-200 dark:border-[#2D3E60] transition-colors cursor-pointer shadow-xs"
+            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1E293B] hover:bg-slate-100 dark:hover:bg-[#2A3B52] border border-slate-200 dark:border-[#2D3E60] transition-colors cursor-pointer shadow-xs"
           >
             Đóng
           </button>

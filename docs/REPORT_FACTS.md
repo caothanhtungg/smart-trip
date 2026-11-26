@@ -394,7 +394,7 @@ ORDER BY relname;
 
 1. **Đăng nhập Google OAuth 2.0 trên Production:**
    - **Trạng thái:** **ĐÃ LÀM THẬT**.
-   - Bằng chứng: Tài khoản Google (`caoothanhtung@gmail.com`) đã đăng nhập thành công vào trang `tungcloud.online`, Better Auth tạo bản ghi `users` và `accounts` trong database thật.
+   - Bằng chứng: Tài khoản Google kiểm thử (`tai-khoan-google-test@example.com`) đã đăng nhập thành công vào trang `tungcloud.online`, Better Auth tạo bản ghi `users` và `accounts` trong database thật.
 2. **Gửi mã OTP xác thực qua Email thật (Resend):**
    - **Trạng thái:** **ĐÃ LÀM THẬT**.
    - Bằng chứng: Domain `tungcloud.online` đã được verify DNS trên Resend; biến `RESEND_API_KEY` và `RESEND_FROM_EMAIL` đã được nạp trên Vercel; gửi mã OTP 6 số về hộp thư người dùng thành công.

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Fuel, Wrench, Layers } from 'lucide-react';
+import { Fuel, Wrench, Layers, Hotel, UtensilsCrossed } from 'lucide-react';
 import { RoadsidePoi, RoadsidePoiType } from '@/lib/types/roadside';
 import RoadsidePoiCard from './RoadsidePoiCard';
 
@@ -23,8 +23,10 @@ export default function RoadsidePoiList({
     return pois.filter((p) => p.type === selectedFilter);
   }, [pois, selectedFilter]);
 
-  const gasCount = useMemo(() => pois.filter((p) => p.type === 'gas_station').length, [pois]);
+  const lodgingCount = useMemo(() => pois.filter((p) => p.type === 'lodging').length, [pois]);
   const repairCount = useMemo(() => pois.filter((p) => p.type === 'repair_shop').length, [pois]);
+  const gasCount = useMemo(() => pois.filter((p) => p.type === 'gas_station').length, [pois]);
+  const foodCount = useMemo(() => pois.filter((p) => p.type === 'food').length, [pois]);
 
   return (
     <div className="space-y-3">
@@ -33,7 +35,7 @@ export default function RoadsidePoiList({
         <button
           type="button"
           onClick={() => setSelectedFilter('all')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
             selectedFilter === 'all'
               ? 'bg-[#184E77] text-white shadow-sm'
               : 'bg-[#F4F9EC] text-[#184E77] hover:bg-[#D9ED92]'
@@ -43,10 +45,38 @@ export default function RoadsidePoiList({
           Tất cả ({pois.length})
         </button>
 
+        {lodgingCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setSelectedFilter('lodging')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
+              selectedFilter === 'lodging'
+                ? 'bg-purple-700 text-white shadow-sm'
+                : 'bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100'
+            }`}
+          >
+            <Hotel className="h-3.5 w-3.5" />
+            Nhà nghỉ / Khách sạn ({lodgingCount})
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setSelectedFilter('repair_shop')}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
+            selectedFilter === 'repair_shop'
+              ? 'bg-[#1A759F] text-white shadow-sm'
+              : 'bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100'
+          }`}
+        >
+          <Wrench className="h-3.5 w-3.5" />
+          Sửa xe / Cứu hộ ({repairCount})
+        </button>
+
         <button
           type="button"
           onClick={() => setSelectedFilter('gas_station')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
             selectedFilter === 'gas_station'
               ? 'bg-amber-600 text-white shadow-sm'
               : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
@@ -56,18 +86,20 @@ export default function RoadsidePoiList({
           Cây xăng ({gasCount})
         </button>
 
-        <button
-          type="button"
-          onClick={() => setSelectedFilter('repair_shop')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-            selectedFilter === 'repair_shop'
-              ? 'bg-[#1A759F] text-white shadow-sm'
-              : 'bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100'
-          }`}
-        >
-          <Wrench className="h-3.5 w-3.5" />
-          Sửa xe / Cứu hộ ({repairCount})
-        </button>
+        {foodCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setSelectedFilter('food')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
+              selectedFilter === 'food'
+                ? 'bg-orange-600 text-white shadow-sm'
+                : 'bg-orange-50 text-orange-800 border border-orange-200 hover:bg-orange-100'
+            }`}
+          >
+            <UtensilsCrossed className="h-3.5 w-3.5" />
+            Quán ăn / Cafe ({foodCount})
+          </button>
+        )}
       </div>
 
       {/* Loading state */}
@@ -78,7 +110,7 @@ export default function RoadsidePoiList({
         </div>
       ) : filteredPois.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#DDEBD0] bg-[#F4F9EC] p-6 text-center text-xs text-neutral-500">
-          Chưa tìm thấy cây xăng hoặc tiệm sửa xe nào trong bán kính gần đây. Bạn có thể bật GPS để tìm kiếm chính xác hơn.
+          Chưa tìm thấy địa điểm nào phù hợp trong khu vực này. Bạn có thể bật GPS để tìm kiếm chính xác hơn.
         </div>
       ) : (
         <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">

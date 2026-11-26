@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Compass } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { useUserProfile } from "@/lib/user/user-context";
 import { AppSidebar } from "@/components/layout/AppSidebar";
-import { AppFooter } from "@/components/layout/app-footer";
 import FloatingAIAssistant from "@/components/ai/FloatingAIAssistant";
 import { AppShellProvider, useAppShell } from "./app-shell-context";
 import { isTripDetailPathname } from "./app-shell-routes";
@@ -65,14 +65,13 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
                 href="/trips"
                 className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-mist rounded-xl p-1"
               >
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#E05833] to-[#E76F51] flex items-center justify-center text-white shadow-xs">
-                  <Compass className="w-4 h-4 stroke-[2.2]" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-sm font-bold text-yale-blue dark:text-white tracking-tight leading-tight">
-                    Smart Trip
-                  </span>
-                </div>
+                <Image
+                  src="/images/brand/smart-trip-logo-horizontal.svg"
+                  alt="Smart Trip"
+                  width={360}
+                  height={96}
+                  className="h-8 w-auto max-w-[140px]"
+                />
               </Link>
             </div>
 
@@ -97,8 +96,9 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
           </header>
         )}
 
-        <main className="flex-1 w-full flex flex-col">{children}</main>
-        <AppFooter />
+        <main className="flex-1 w-full min-w-0 max-w-full flex flex-col overflow-x-clip">
+          {children}
+        </main>
       </div>
 
       {/* Global AI Travel Assistant Floating Button (omitted inside trip detail where trip-scoped assistant renders) */}

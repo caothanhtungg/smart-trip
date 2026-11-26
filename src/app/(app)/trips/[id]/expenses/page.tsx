@@ -8,6 +8,7 @@ export default function TripExpensesPage() {
   const {
     sessionTrip,
     sessionExpenses,
+    sessionItinerary,
     handleAddExpense,
     handleSaveExpenseFromModal,
     handleUpdateExpense,
@@ -22,6 +23,7 @@ export default function TripExpensesPage() {
     <TripExpensesTab
       trip={sessionTrip}
       expenses={sessionExpenses}
+      itineraryItems={sessionItinerary}
       onAddExpense={handleAddExpense}
       onSaveExpenseFromModal={handleSaveExpenseFromModal}
       onUpdateExpense={handleUpdateExpense}

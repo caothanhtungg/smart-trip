@@ -398,8 +398,13 @@ export function toSanitizedMetadata(
 // PRODUCTION SAFETY GUARD & STAGING ALLOWLIST (FAIL-CLOSED)
 // ============================================================================
 
-export const KNOWN_PRODUCTION_PROJECT_REF = "fzdaasbckmnndqzqopex";
-export const APPROVED_STAGING_PROJECT_REF = "rwvptwjpfhtfkiwboexz";
+export function getKnownProductionProjectRef(): string {
+  return (process.env.KNOWN_PRODUCTION_PROJECT_REF ?? "").trim().toLowerCase();
+}
+
+export function getApprovedStagingProjectRef(): string {
+  return (process.env.APPROVED_STAGING_PROJECT_REF ?? "").trim().toLowerCase();
+}
 
 export interface ValidatedDatabaseTarget {
   projectRef: string;
@@ -413,21 +418,33 @@ export interface ValidatedDatabaseTarget {
  * 2. Pooler format: `postgres.<project-ref>` as username on `*.pooler.supabase.com`
  *
  * CRITICAL SAFETY RULES:
+ * - Fails closed if `APPROVED_STAGING_PROJECT_REF` is missing or empty.
  * - Fails closed if the URI cannot be parsed or does not match a recognized Supabase target.
- * - Fails closed if the project reference matches `fzdaasbckmnndqzqopex` case-insensitively.
- * - Fails closed if the project reference does NOT match `rwvptwjpfhtfkiwboexz` case-insensitively.
- * - Never allows a caller-provided environment variable to override the approved staging reference.
+ * - Fails closed if the project reference matches `KNOWN_PRODUCTION_PROJECT_REF` (when set) case-insensitively.
+ * - Fails closed if the project reference does NOT match `APPROVED_STAGING_PROJECT_REF` case-insensitively.
  * - NEVER logs or echoes raw URLs, credentials, hostnames, or secrets in thrown errors.
  */
 export function extractSupabaseProjectRef(
   rawUri: string,
   envVarName: "DATABASE_URL" | "DIRECT_URL"
 ): string {
-  const prodRef = KNOWN_PRODUCTION_PROJECT_REF.toLowerCase();
-  const approvedStagingRef = APPROVED_STAGING_PROJECT_REF.toLowerCase();
+  const prodRef = getKnownProductionProjectRef();
+  const approvedStagingRef = getApprovedStagingProjectRef();
+
+  if (!approvedStagingRef) {
+    throw new Error(
+      "[ProductionSafetyGuard] Execution aborted: APPROVED_STAGING_PROJECT_REF environment variable is required. Test/mutation scripts fail closed."
+    );
+  }
+
+  if (prodRef && approvedStagingRef === prodRef) {
+    throw new Error(
+      "[ProductionSafetyGuard] FATAL: APPROVED_STAGING_PROJECT_REF cannot match KNOWN_PRODUCTION_PROJECT_REF. Test/mutation scripts fail closed."
+    );
+  }
 
   // 1. Raw string case-insensitive substring check (preserved from Phase 3Z)
-  if (rawUri.toLowerCase().includes(prodRef)) {
+  if (prodRef && rawUri.toLowerCase().includes(prodRef)) {
     throw new Error(
       `[ProductionSafetyGuard] FATAL: Production project reference detected in ${envVarName}. Test/mutation scripts are strictly prohibited from connecting to production infrastructure.`
     );
@@ -440,7 +457,7 @@ export function extractSupabaseProjectRef(
   } catch {
     // Retain rawUri if decodeURIComponent fails
   }
-  if (decoded.toLowerCase().includes(prodRef)) {
+  if (prodRef && decoded.toLowerCase().includes(prodRef)) {
     throw new Error(
       `[ProductionSafetyGuard] FATAL: Production project reference detected in decoded ${envVarName}. Test/mutation scripts are strictly prohibited from connecting to production infrastructure.`
     );
@@ -463,10 +480,11 @@ export function extractSupabaseProjectRef(
 
   // Preserved component check for production reference (Phase 3Z)
   if (
-    parsedHost.includes(prodRef) ||
-    parsedUser.includes(prodRef) ||
-    parsedPath.includes(prodRef) ||
-    parsedSearch.includes(prodRef)
+    prodRef &&
+    (parsedHost.includes(prodRef) ||
+      parsedUser.includes(prodRef) ||
+      parsedPath.includes(prodRef) ||
+      parsedSearch.includes(prodRef))
   ) {
     throw new Error(
       `[ProductionSafetyGuard] FATAL: Production project reference detected in parsed ${envVarName} components. Test/mutation scripts are strictly prohibited from connecting to production infrastructure.`
@@ -510,7 +528,7 @@ export function extractSupabaseProjectRef(
   }
 
   // Fail closed if extracted project reference matches prohibited production reference
-  if (extractedRef === prodRef) {
+  if (prodRef && extractedRef === prodRef) {
     throw new Error(
       `[ProductionSafetyGuard] FATAL: Prohibited production project reference detected in ${envVarName}. Test/mutation scripts are strictly forbidden from executing against production infrastructure.`
     );
@@ -519,7 +537,7 @@ export function extractSupabaseProjectRef(
   // Strict Staging Allowlist Assertion: Reject any project reference other than the approved staging project
   if (extractedRef !== approvedStagingRef) {
     throw new Error(
-      `[ProductionSafetyGuard] Execution aborted: ${envVarName} targets an unauthorized Supabase project reference. Test/mutation scripts are strictly locked to approved staging project '${APPROVED_STAGING_PROJECT_REF}'.`
+      `[ProductionSafetyGuard] Execution aborted: ${envVarName} targets an unauthorized Supabase project reference. Test/mutation scripts are strictly locked to APPROVED_STAGING_PROJECT_REF.`
     );
   }
 
@@ -528,7 +546,7 @@ export function extractSupabaseProjectRef(
 
 /**
  * Asserts that the current database configuration positively identifies the approved
- * staging Supabase project target (`rwvptwjpfhtfkiwboexz`) across both `DATABASE_URL` and `DIRECT_URL`.
+ * staging Supabase project target (`APPROVED_STAGING_PROJECT_REF`) across both `DATABASE_URL` and `DIRECT_URL`.
  *
  * CRITICAL SAFETY RULES:
  * 1. Executes strictly before Prisma is initialized or any test manifest is created.
@@ -537,11 +555,10 @@ export function extractSupabaseProjectRef(
  * 4. Fails closed if either URL fails to identify a recognized Supabase target format:
  *    - Direct host: `db.<project-ref>.supabase.co`
  *    - Pooler username: `postgres.<project-ref>` on `*.pooler.supabase.com`
- * 5. Fails closed if the extracted project reference matches `fzdaasbckmnndqzqopex` case-insensitively.
- * 6. Fails closed if the extracted project reference does NOT match `rwvptwjpfhtfkiwboexz` case-insensitively.
+ * 5. Fails closed if the extracted project reference matches `KNOWN_PRODUCTION_PROJECT_REF` (when set) case-insensitively.
+ * 6. Fails closed if the extracted project reference does NOT match `APPROVED_STAGING_PROJECT_REF` case-insensitively.
  * 7. Fails closed if `DATABASE_URL` and `DIRECT_URL` target different Supabase project references.
- * 8. Never allows a caller-provided environment variable to override the approved staging reference.
- * 9. NEVER logs or echoes raw URLs, credentials, hostnames, or secrets.
+ * 8. NEVER logs or echoes raw URLs, credentials, hostnames, or secrets.
  *
  * NOTE ON LOCAL POSTGRESQL / ARBITRARY TARGETS:
  * The Smart Trip live test suite requires Supabase PostgreSQL with active RLS and enum
@@ -579,10 +596,10 @@ export function assertNonProductionDatabase(): ValidatedDatabaseTarget {
   }
 
   // Fail-closed Rule 4: Strict staging allowlist assertion (redundant defense-in-depth)
-  const approvedStagingRef = APPROVED_STAGING_PROJECT_REF.toLowerCase();
-  if (dbProjectRef !== approvedStagingRef) {
+  const approvedStagingRef = getApprovedStagingProjectRef();
+  if (!approvedStagingRef || dbProjectRef !== approvedStagingRef) {
     throw new Error(
-      `[ProductionSafetyGuard] Execution aborted: Target project reference does not match approved staging project '${APPROVED_STAGING_PROJECT_REF}'. Test/mutation scripts fail closed.`
+      "[ProductionSafetyGuard] Execution aborted: Target project reference does not match APPROVED_STAGING_PROJECT_REF. Test/mutation scripts fail closed."
     );
   }
 

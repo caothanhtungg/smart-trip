@@ -68,8 +68,8 @@ export default function TripLeafletMap({
       const initialCenter: [number, number] = center
         ? center
         : points.length > 0
-        ? [points[0].latitude, points[0].longitude]
-        : [11.9404, 108.4583];
+          ? [points[0].latitude, points[0].longitude]
+          : [11.9404, 108.4583];
 
       const map = L.map(mapContainerRef.current, {
         center: initialCenter,
@@ -126,9 +126,9 @@ export default function TripLeafletMap({
         mapInstanceRef.current = null;
       }
     };
-  // This effect intentionally initializes Leaflet once. Adding changing props here would
-  // remove and recreate the map; reactive marker updates are handled by the effect below.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // This effect intentionally initializes Leaflet once. Adding changing props here would
+    // remove and recreate the map; reactive marker updates are handled by the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Cập nhật Markers và Route Polyline
@@ -228,12 +228,38 @@ export default function TripLeafletMap({
       latLngs.push([point.latitude, point.longitude]);
     });
 
-    // 3. Vẽ các Roadside POIs (Cây xăng & Tiệm sửa xe)
+    // 3. Vẽ các Roadside POIs (Nhà nghỉ, Sửa xe, Cây xăng, Quán ăn, Cứu hộ)
     if (roadsidePois && roadsidePois.length > 0) {
       roadsidePois.forEach((poi) => {
-        const isGas = poi.type === 'gas_station';
-        const bgColor = isGas ? '#D97706' : '#1A759F';
-        const iconSymbol = isGas ? '⛽' : '🔧';
+        let bgColor = '#1A759F';
+        let iconSymbol = '📍';
+
+        switch (poi.type) {
+          case 'gas_station':
+            bgColor = '#D97706';
+            iconSymbol = '⛽';
+            break;
+          case 'repair_shop':
+            bgColor = '#1E6091';
+            iconSymbol = '🔧';
+            break;
+          case 'lodging':
+            bgColor = '#7C3AED';
+            iconSymbol = '🏨';
+            break;
+          case 'food':
+            bgColor = '#EA580C';
+            iconSymbol = '🍽️';
+            break;
+          case 'emergency':
+            bgColor = '#DC2626';
+            iconSymbol = '🏥';
+            break;
+          default:
+            bgColor = '#1A759F';
+            iconSymbol = '📍';
+            break;
+        }
 
         const poiIcon = L.divIcon({
           className: 'roadside-poi-marker',
@@ -241,13 +267,13 @@ export default function TripLeafletMap({
             <div style="
               background: ${bgColor};
               color: #FFFFFF;
-              width: 26px;
-              height: 26px;
+              width: 28px;
+              height: 28px;
               border-radius: 8px;
               display: flex;
               align-items: center;
               justify-content: center;
-              font-size: 13px;
+              font-size: 14px;
               border: 2px solid #FFFFFF;
               box-shadow: 0 3px 8px rgba(0,0,0,0.25);
               cursor: pointer;
@@ -255,8 +281,8 @@ export default function TripLeafletMap({
               ${iconSymbol}
             </div>
           `,
-          iconSize: [26, 26],
-          iconAnchor: [13, 13],
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
         });
 
         const poiPopup = buildRoadsidePoiPopupHtml(poi);

@@ -10,7 +10,6 @@ import {
   Ticket,
   ShieldAlert,
   ShieldCheck,
-  Info,
   Calendar,
   Clock,
   MapPin,
@@ -164,23 +163,9 @@ export function InviteCodeModal({ isOpen, onClose }: InviteCodeModalProps) {
                   <span className="leading-relaxed">{error}</span>
                 </div>
               )}
-
-              <p className="text-xs text-text-muted">
-                Mã mời gồm <strong>10–12 ký tự chữ/số</strong> (không tính tối đa một dấu gạch nối), độ dài tối đa 13 ký tự, ví dụ: <code className="font-mono bg-bg-canvas px-1 py-0.5 rounded border border-border-hairline">DL3N2D-TRIP99</code>.
-              </p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-bg-canvas border border-border-hairline text-xs text-text-muted space-y-1">
-              <div className="flex items-center gap-1.5 font-semibold text-yale-blue">
-                <Info className="w-4 h-4 text-cerulean shrink-0" />
-                <span>Quy định bảo mật & tra cứu:</span>
-              </div>
-              <p className="leading-relaxed">
-                Hệ thống xác minh mã mời thực tế từ máy chủ. Lịch trình chi tiết và danh sách chi tiêu sẽ chỉ được mở sau khi bạn chính thức tham gia chuyến đi.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-border-hairline">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-border-hairline dark:border-[#1E2A42]">
               <Button type="button" variant="outline" onClick={handleClose} disabled={isLoading}>
                 Hủy
               </Button>
@@ -245,7 +230,7 @@ export function InviteCodeModal({ isOpen, onClose }: InviteCodeModalProps) {
               </div>
 
               {/* Host & Members Summary */}
-              <div className="p-4 space-y-3 bg-surface-container-low/50">
+              <div className="p-4 space-y-3 bg-surface-container-low/50 dark:bg-[#1E293B]/70">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Avatar
@@ -255,22 +240,22 @@ export function InviteCodeModal({ isOpen, onClose }: InviteCodeModalProps) {
                       className="shadow-xs"
                     />
                     <div>
-                      <div className="text-[11px] text-text-muted">Trưởng nhóm</div>
-                      <div className="text-sm font-bold text-yale-blue leading-tight">
+                      <div className="text-[11px] text-text-muted dark:text-slate-400">Trưởng nhóm</div>
+                      <div className="text-sm font-bold text-yale-blue dark:text-white leading-tight">
                         {previewData.hostName}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 text-xs font-medium text-text-muted bg-surface-card px-2.5 py-1 rounded-lg border border-divider-border">
-                    <Users className="w-3.5 h-3.5 text-cerulean" />
+                  <div className="flex items-center gap-1 text-xs font-medium text-text-muted dark:text-slate-300 bg-surface-card dark:bg-[#141C2E] px-2.5 py-1 rounded-lg border border-divider-border dark:border-[#2E3C54]">
+                    <Users className="w-3.5 h-3.5 text-cerulean dark:text-sky-400" />
                     <span>{previewData.memberCount} thành viên</span>
                   </div>
                 </div>
 
                 {/* Status Notice if not ACTIVE */}
                 {!previewData.isJoinable && (
-                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                     <div>
                       <strong className="font-semibold block mb-0.5">
                         {previewData.status === "SETTLING"
@@ -285,8 +270,8 @@ export function InviteCodeModal({ isOpen, onClose }: InviteCodeModalProps) {
                 )}
 
                 {/* Rule R19 Privacy Note */}
-                <div className="p-3 rounded-xl bg-ocean-mist/20 border border-cerulean/20 text-xs text-yale-blue flex items-start gap-2 leading-relaxed">
-                  <ShieldCheck className="w-4 h-4 text-cerulean shrink-0 mt-0.5" />
+                <div className="p-3 rounded-xl bg-ocean-mist/20 dark:bg-sky-950/40 border border-cerulean/20 dark:border-sky-500/30 text-xs text-yale-blue dark:text-sky-200 flex items-start gap-2 leading-relaxed">
+                  <ShieldCheck className="w-4 h-4 text-cerulean dark:text-sky-400 shrink-0 mt-0.5" />
                   <span>
                     <strong>Bảo mật thông tin:</strong> Lịch trình chi tiết, danh sách chi tiêu và công nợ nhóm được bảo mật tuyệt đối cho đến khi bạn chính thức gia nhập chuyến đi.
                   </span>
@@ -299,7 +284,7 @@ export function InviteCodeModal({ isOpen, onClose }: InviteCodeModalProps) {
               <button
                 type="button"
                 onClick={handleViewInvitePage}
-                className="text-xs text-text-muted hover:text-cerulean font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="text-xs text-text-muted dark:text-slate-400 hover:text-cerulean dark:hover:text-sky-400 font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <span>Mở trang lời mời đầy đủ (/join/{previewData.inviteCode})</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -307,7 +292,7 @@ export function InviteCodeModal({ isOpen, onClose }: InviteCodeModalProps) {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-border-hairline">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-border-hairline dark:border-[#1E2A42]">
               <Button type="button" variant="outline" onClick={handleReset}>
                 Nhập mã khác
               </Button>
@@ -322,7 +307,7 @@ export function InviteCodeModal({ isOpen, onClose }: InviteCodeModalProps) {
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               ) : (
-                <Button variant="primary" disabled className="bg-gray-200 text-gray-500 cursor-not-allowed">
+                <Button variant="primary" disabled className="bg-gray-200 dark:bg-slate-800 text-gray-500 dark:text-slate-400 cursor-not-allowed">
                   Không thể tham gia
                 </Button>
               )}

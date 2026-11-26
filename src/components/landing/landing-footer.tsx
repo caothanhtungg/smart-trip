@@ -1,54 +1,59 @@
+"use client";
+
 import * as React from "react";
 import Link from "next/link";
-import { Compass, ShieldCheck } from "lucide-react";
+import { SmartTripAnimatedLogo } from "@/components/brand/smart-trip-animated-logo";
+import { LegalModal } from "@/components/layout/LegalModal";
 
 export function LandingFooter() {
+  const [legalModalType, setLegalModalType] = React.useState<"terms" | "privacy" | "contact" | null>(null);
+  const closeLegalModal = React.useCallback(() => setLegalModalType(null), []);
+
   return (
-    <footer className="w-full bg-[#113B5B] dark:bg-[#070C18] text-white border-t border-white/10 dark:border-[#1E2A42]">
+    <footer className="relative z-10 w-full bg-slate-900 dark:bg-[#070C18] text-white">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-14 pb-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10 dark:border-[#1E2A42]">
           {/* Brand Col */}
           <div className="md:col-span-5 space-y-3">
-            <Link href="/" className="inline-flex items-center gap-2.5 group">
-              <div className="h-9 w-9 rounded-xl bg-lime-cream dark:bg-emerald-950/60 dark:text-emerald-300 text-yale-blue flex items-center justify-center font-bold border border-transparent dark:border-emerald-500/20">
-                <Compass className="w-5 h-5 text-yale-blue dark:text-emerald-300" />
-              </div>
-              <span className="text-xl font-extrabold text-white tracking-tight">
-                Smart Trip
-              </span>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2.5 group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+              aria-label="Smart Trip - Trang chủ"
+            >
+              <SmartTripAnimatedLogo
+                variant="horizontal"
+                theme="reversed"
+                className="h-11 aspect-[360/96] max-w-[180px]"
+              />
             </Link>
-            <p className="text-sm text-white/70 dark:text-slate-400 max-w-sm leading-relaxed">
+            <p className="text-sm text-white/75 dark:text-slate-300 max-w-sm leading-relaxed">
               Nền tảng lập kế hoạch du lịch nhóm, theo dõi chi tiêu và chốt sổ đối soát công nợ tự động bằng mã VietQR Napas 24/7.
             </p>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 dark:bg-[#141C2E] border border-transparent dark:border-[#24314A] text-xs text-lime-cream dark:text-emerald-300">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Bảo mật chuẩn tài chính AES-256-GCM</span>
-            </div>
           </div>
 
           {/* Quick links */}
           <div className="md:col-span-3 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-lime-cream dark:text-emerald-300">
+            <div className="text-xs font-bold uppercase tracking-wider text-sky-400">
               Khám phá
             </div>
             <ul className="space-y-2 text-sm text-white/80 dark:text-slate-300">
               <li>
-                <a href="#tinh-nang" className="hover:text-white dark:hover:text-sky-300 transition-colors">
+                <a href="#tinh-nang" className="hover:text-white dark:hover:text-sky-300 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
                   Tính năng nổi bật
                 </a>
               </li>
               <li>
-                <a href="#kich-ban" className="hover:text-white dark:hover:text-sky-300 transition-colors">
+                <a href="#kich-ban" className="hover:text-white dark:hover:text-sky-300 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
                   Kịch bản chuyến đi
                 </a>
               </li>
               <li>
-                <a href="#cach-hoat-dong" className="hover:text-white dark:hover:text-sky-300 transition-colors">
+                <a href="#cach-hoat-dong" className="hover:text-white dark:hover:text-sky-300 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
                   Cách hoạt động
                 </a>
               </li>
               <li>
-                <Link href="/guides" className="hover:text-white dark:hover:text-sky-300 transition-colors">
+                <Link href="/guides" className="hover:text-white dark:hover:text-sky-300 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
                   Cẩm nang du lịch Việt Nam
                 </Link>
               </li>
@@ -57,29 +62,41 @@ export function LandingFooter() {
 
           {/* Legal & Policy */}
           <div className="md:col-span-4 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-lime-cream dark:text-emerald-300">
+            <div className="text-xs font-bold uppercase tracking-wider text-sky-400">
               Bảo mật & Điều khoản
             </div>
             <ul className="space-y-2 text-sm text-white/80 dark:text-slate-300">
               <li>
-                <a href="#faq" className="hover:text-white dark:hover:text-sky-300 transition-colors">
+                <a href="#faq" className="hover:text-white dark:hover:text-sky-300 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
                   Câu hỏi thường gặp (FAQ)
                 </a>
               </li>
               <li>
-                <span className="hover:text-white dark:hover:text-sky-300 transition-colors cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => setLegalModalType("privacy")}
+                  className="hover:text-white dark:hover:text-sky-300 transition-colors cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                >
                   Chính sách bảo mật dữ liệu
-                </span>
+                </button>
               </li>
               <li>
-                <span className="hover:text-white dark:hover:text-sky-300 transition-colors cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => setLegalModalType("terms")}
+                  className="hover:text-white dark:hover:text-sky-300 transition-colors cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                >
                   Điều khoản sử dụng dịch vụ
-                </span>
+                </button>
               </li>
               <li>
-                <a href="mailto:support@smarttrip.vn" className="hover:text-white dark:hover:text-sky-300 transition-colors">
-                  Hỗ trợ kỹ thuật: support@smarttrip.vn
-                </a>
+                <button
+                  type="button"
+                  onClick={() => setLegalModalType("contact")}
+                  className="hover:text-white dark:hover:text-sky-300 transition-colors cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                >
+                  Hỗ trợ &amp; Liên hệ
+                </button>
               </li>
             </ul>
           </div>
@@ -92,24 +109,44 @@ export function LandingFooter() {
             aria-label="Tung."
           >
             Tung
-            <span className="text-[#52B69A] dark:text-[#76C893] inline-block transition-transform duration-300 group-hover:scale-110 ml-0.5 sm:ml-1">
+            <span className="text-sky-400 inline-block transition-transform duration-300 group-hover:scale-110 ml-0.5 sm:ml-1">
               .
             </span>
           </div>
         </div>
 
         {/* Bottom Copyright Bar */}
-        <div className="pt-6 border-t border-white/10 dark:border-[#1E2A42] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/50 dark:text-slate-500">
+        <div className="pt-6 border-t border-white/10 dark:border-[#1E2A42] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/75 dark:text-slate-400">
           <p>© 2026 Smart Trip • Tung. Tất cả quyền được bảo lưu.</p>
-          <div className="flex items-center gap-4 text-white/50 dark:text-slate-500">
-            <span className="hover:text-white/80 transition-colors cursor-pointer">Bảo mật</span>
-            <span>•</span>
-            <span className="hover:text-white/80 transition-colors cursor-pointer">Điều khoản</span>
-            <span>•</span>
-            <span className="hover:text-white/80 transition-colors cursor-pointer">Cộng đồng</span>
+          <div className="flex items-center gap-4 text-white/75 dark:text-slate-400">
+            <button
+              type="button"
+              onClick={() => setLegalModalType("privacy")}
+              className="hover:text-white transition-colors cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            >
+              Bảo mật
+            </button>
+            <span aria-hidden="true">•</span>
+            <button
+              type="button"
+              onClick={() => setLegalModalType("terms")}
+              className="hover:text-white transition-colors cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            >
+              Điều khoản
+            </button>
+            <span aria-hidden="true">•</span>
+            <button
+              type="button"
+              onClick={() => setLegalModalType("contact")}
+              className="hover:text-white transition-colors cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            >
+              Liên hệ
+            </button>
           </div>
         </div>
       </div>
+
+      <LegalModal type={legalModalType} onClose={closeLegalModal} />
     </footer>
   );
 }

@@ -117,8 +117,8 @@ function TripAddGuestDialog({
         )}
 
         {/* Info callout */}
-        <div className="p-3.5 bg-surface-container-low rounded-xl border border-divider-border flex items-start gap-2.5 text-xs text-text-muted leading-relaxed">
-          <Info className="w-4 h-4 text-cerulean shrink-0 mt-0.5" />
+        <div className="p-3.5 bg-surface-container-low dark:bg-[#1E293B]/70 rounded-xl border border-divider-border dark:border-[#2E3C54] flex items-start gap-2.5 text-xs text-text-muted dark:text-slate-300 leading-relaxed">
+          <Info className="w-4 h-4 text-cerulean dark:text-sky-400 shrink-0 mt-0.5" />
           <span>
             Thành viên này sẽ xuất hiện ngay trong danh sách chia tiền và công nợ của chuyến đi. Khi
             họ đăng ký tài khoản, họ có thể yêu cầu liên kết để nhận lại toàn bộ dữ liệu lịch sử.

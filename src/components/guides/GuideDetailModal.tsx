@@ -24,6 +24,7 @@ import { TravelGuide, getGuideGallery } from "@/lib/guides/guide-data";
 import {
   buildTripCreationUrlFromGuide,
   calculatePackingProgress,
+  getGuideDisplayTitle,
 } from "@/lib/guides/guide-utils";
 import { Lightbox } from "@/components/ui/lightbox";
 import { motion } from "motion/react";
@@ -130,6 +131,7 @@ export function GuideDetailModal({
   }
 
   const tripCreationUrl = buildTripCreationUrlFromGuide(guide);
+  const displayTitle = getGuideDisplayTitle(guide.title);
   const packingList = guide.sections.packingList || [];
   const packingStats = calculatePackingProgress(packingList, checkedItems);
 
@@ -227,7 +229,7 @@ export function GuideDetailModal({
             {/* Destination & Meta Badges */}
             <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2 z-10">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/90 dark:bg-black/80 text-[#184E77] dark:text-white border border-transparent dark:border-white/20 shadow-sm backdrop-blur-xs">
-                <MapPin className="w-3.5 h-3.5 text-[#1A759F]" />
+                <MapPin className="w-3.5 h-3.5 text-[#1A759F] dark:text-[#38BDF8]" />
                 {guide.destination} • {guide.province}
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-black/50 text-white backdrop-blur-xs">
@@ -258,7 +260,7 @@ export function GuideDetailModal({
                 id="guide-modal-title"
                 className="text-lg sm:text-2xl font-bold leading-tight drop-shadow-md text-balance"
               >
-                {guide.title}
+                {displayTitle}
               </h2>
               <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-white/90">
                 <span className="inline-flex items-center gap-1">
@@ -292,11 +294,10 @@ export function GuideDetailModal({
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.96 }}
                   transition={spring.press}
-                  className={`relative py-3.5 px-3.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer select-none ${
-                    isActive
-                      ? "text-[#184E77] dark:text-[#38BDF8]"
-                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                  }`}
+                  className={`relative py-3.5 px-3.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer select-none ${isActive
+                    ? "text-[#184E77] dark:text-[#38BDF8]"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                    }`}
                 >
                   <Icon className={`w-4 h-4 ${tab.color}`} />
                   <span className="relative z-10">{tab.label}</span>
@@ -327,280 +328,278 @@ export function GuideDetailModal({
                 {guide.summary}
               </div>
 
-            {/* TAB 1: ITINERARY */}
-            {activeTab === "itinerary" && (
-              <div className="space-y-4">
-                <h4 className="text-sm font-bold text-[#184E77] uppercase tracking-wider">
-                  Gợi ý lộ trình chi tiết theo ngày
-                </h4>
-                <div className="space-y-3">
-                  {guide.sections.sampleDays.map((dayPlan) => (
-                    <div
-                      key={dayPlan.day}
-                      className="p-4 rounded-xl border border-slate-200/90 bg-white hover:border-[#99D98C] transition-colors"
-                    >
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#184E77] dark:bg-[#1A759F] text-white text-xs font-bold shrink-0">
-                          {dayPlan.day}
-                        </span>
-                        <h5 className="font-bold text-sm sm:text-base text-slate-800 dark:text-white">
-                          {dayPlan.title}
-                        </h5>
-                      </div>
-
-                      {/* Vertical Timeline Mini: Trục thời gian nối các chặng trong ngày */}
-                      <ol
-                        className="relative pl-6 sm:pl-7 my-3 space-y-2.5 list-none m-0"
-                        role="list"
-                        aria-label={`Các chặng trong ngày ${dayPlan.day}`}
+              {/* TAB 1: ITINERARY */}
+              {activeTab === "itinerary" && (
+                <div className="space-y-4">
+                  <h4 className="text-sm font-bold text-[#184E77] dark:text-sky-300 uppercase tracking-wider">
+                    Gợi ý lộ trình chi tiết theo ngày
+                  </h4>
+                  <div className="space-y-3">
+                    {guide.sections.sampleDays.map((dayPlan) => (
+                      <div
+                        key={dayPlan.day}
+                        className="p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#111827] hover:border-[#0284C7] dark:hover:border-[#38BDF8] transition-colors"
                       >
-                        {dayPlan.places.map((place, pIdx) => {
-                          const isLastPlace = pIdx === dayPlan.places.length - 1;
-                          const sessionLabel = getSessionLabel(pIdx, dayPlan.places.length);
-                          const photoIdx = findPhotoIndexForPlace(place, galleryPhotos);
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#184E77] dark:bg-[#1A759F] text-white text-xs font-bold shrink-0">
+                            {dayPlan.day}
+                          </span>
+                          <h5 className="font-bold text-sm sm:text-base text-slate-800 dark:text-white">
+                            {dayPlan.title}
+                          </h5>
+                        </div>
 
-                          return (
-                            <li
-                              key={place}
-                              className="relative group/stop list-none"
-                              role="listitem"
-                            >
-                              {/* Connector segment - mỗi chặng sở hữu đoạn line nối xuống chặng tiếp theo */}
-                              {!isLastPlace && (
+                        {/* Vertical Timeline Mini: Trục thời gian nối các chặng trong ngày */}
+                        <ol
+                          className="relative pl-6 sm:pl-7 my-3 space-y-2.5 list-none m-0"
+                          role="list"
+                          aria-label={`Các chặng trong ngày ${dayPlan.day}`}
+                        >
+                          {dayPlan.places.map((place, pIdx) => {
+                            const isLastPlace = pIdx === dayPlan.places.length - 1;
+                            const sessionLabel = getSessionLabel(pIdx, dayPlan.places.length);
+                            const photoIdx = findPhotoIndexForPlace(place, galleryPhotos);
+
+                            return (
+                              <li
+                                key={place}
+                                className="relative group/stop list-none"
+                                role="listitem"
+                              >
+                                {/* Connector segment - mỗi chặng sở hữu đoạn line nối xuống chặng tiếp theo */}
+                                {!isLastPlace && (
+                                  <div
+                                    className="absolute -left-6 sm:-left-7 top-5 bottom-[-10px] w-[2px] bg-[#DDEBD0] dark:bg-[#24314A] -translate-x-1/2 group-hover/stop:bg-[#52B69A] transition-colors"
+                                    aria-hidden="true"
+                                  />
+                                )}
+
+                                {/* Timeline Dot Indicator */}
                                 <div
-                                  className="absolute -left-6 sm:-left-7 top-5 bottom-[-10px] w-[2px] bg-[#DDEBD0] -translate-x-1/2 group-hover/stop:bg-[#52B69A] transition-colors"
-                                  aria-hidden="true"
-                                />
-                              )}
-
-                              {/* Timeline Dot Indicator */}
-                              <div
-                                className={`absolute -left-6 sm:-left-7 top-2 w-5 h-5 rounded-full flex items-center justify-center -translate-x-1/2 ring-4 ring-white shadow-2xs font-bold text-[10px] transition-transform group-hover/stop:scale-110 ${
-                                  pIdx === 0
+                                  className={`absolute -left-6 sm:-left-7 top-2 w-5 h-5 rounded-full flex items-center justify-center -translate-x-1/2 ring-4 ring-white dark:ring-[#111827] shadow-2xs font-bold text-[10px] transition-transform group-hover/stop:scale-110 ${pIdx === 0
                                     ? "bg-[#184E77] text-white"
                                     : isLastPlace
-                                    ? "bg-[#52B69A] text-white"
-                                    : "bg-[#D9ED92] text-[#184E77] border border-[#B5E48C]"
-                                }`}
-                                aria-label={`Chặng ${pIdx + 1}: ${place}`}
-                              >
-                                {pIdx + 1}
-                              </div>
-
-                              {/* Stop Content Box */}
-                              <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50/90 dark:bg-[#1A2337] hover:bg-[#F4F9EC] dark:hover:bg-[#202C45] border border-slate-100 dark:border-[#283858] transition-all">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <span className="text-[10px] font-semibold text-[#184E77] dark:text-[#38BDF8] bg-white dark:bg-[#0E1527] px-2 py-0.5 rounded-md border border-slate-200 dark:border-[#2D3E60] shrink-0">
-                                    {sessionLabel}
-                                  </span>
-                                  <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
-                                    {place}
-                                  </span>
+                                      ? "bg-[#52B69A] text-white"
+                                      : "bg-[#D9ED92] text-[#184E77] border border-[#B5E48C]"
+                                    }`}
+                                  aria-label={`Chặng ${pIdx + 1}: ${place}`}
+                                >
+                                  {pIdx + 1}
                                 </div>
 
-                                {/* Quick Lightbox Button if photo exists in guide gallery */}
-                                {photoIdx !== -1 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => openLightboxAt(photoIdx)}
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-[#1A759F] dark:text-[#38BDF8] bg-white dark:bg-[#0E1527] hover:bg-[#1A759F] hover:text-white dark:hover:bg-[#1A759F] border border-[#1A759F]/20 dark:border-[#38BDF8]/30 shadow-2xs transition-colors shrink-0 cursor-pointer"
-                                    title={`Xem ảnh ${place} trong Lightbox`}
-                                  >
-                                    <Camera className="w-3 h-3" />
-                                    <span className="hidden sm:inline">Xem ảnh</span>
-                                  </button>
-                                )}
-                              </div>
-                            </li>
-                          );
-                        })}
-                      </ol>
+                                {/* Stop Content Box */}
+                                <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50/90 dark:bg-[#1A2337] hover:bg-[#F4F9EC] dark:hover:bg-[#202C45] border border-slate-100 dark:border-[#283858] transition-all">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <span className="text-[10px] font-semibold text-[#184E77] dark:text-[#38BDF8] bg-white dark:bg-[#0E1527] px-2 py-0.5 rounded-md border border-slate-200 dark:border-[#2D3E60] shrink-0">
+                                      {sessionLabel}
+                                    </span>
+                                    <span className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                      {place}
+                                    </span>
+                                  </div>
 
-                      <p className="text-xs text-slate-500 dark:text-slate-400 italic mt-1.5 border-t border-slate-100 dark:border-[#24314A] pt-2">
-                        💡 {dayPlan.note}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+                                  {/* Quick Lightbox Button if photo exists in guide gallery */}
+                                  {photoIdx !== -1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => openLightboxAt(photoIdx)}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-[#1A759F] dark:text-[#38BDF8] bg-white dark:bg-[#0E1527] hover:bg-[#1A759F] hover:text-white dark:hover:bg-[#1A759F] border border-[#1A759F]/20 dark:border-[#38BDF8]/30 shadow-2xs transition-colors shrink-0 cursor-pointer"
+                                      title={`Xem ảnh ${place} trong Lightbox`}
+                                    >
+                                      <Camera className="w-3 h-3" />
+                                      <span className="hidden sm:inline">Xem ảnh</span>
+                                    </button>
+                                  )}
+                                </div>
+                              </li>
+                            );
+                          })}
+                        </ol>
 
-            {/* TAB 2: PHOTOS (LIGHTBOX GALLERY) */}
-            {activeTab === "photos" && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="text-sm font-bold text-[#184E77] uppercase tracking-wider">
-                      Bộ sưu tập thắng cảnh {guide.destination}
-                    </h4>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Nhấn vào bất kỳ ảnh nào để mở trình xem ảnh toàn màn hình Lightbox
-                    </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 italic mt-1.5 border-t border-slate-100 dark:border-[#24314A] pt-2 flex items-center gap-1.5">
+                          <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                          <span>{dayPlan.note}</span>
+                        </p>
+                      </div>
+                    ))}
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#F4F9EC] text-[#184E77] border border-[#DDEBD0]">
-                    {galleryPhotos.length} ảnh chụp sắc nét
-                  </span>
                 </div>
+              )}
 
-                {/* Photo Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                  {galleryPhotos.map((photo, idx) => (
-                    <div
-                      key={`${photo.url}-${idx}`}
-                      onClick={() => openLightboxAt(idx)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          openLightboxAt(idx);
-                        }
-                      }}
-                      className="group relative rounded-xl overflow-hidden border border-slate-200 hover:border-[#1A759F] shadow-xs hover:shadow-md transition-all cursor-pointer bg-slate-900"
-                    >
-                      <div className="relative w-full aspect-4/3 overflow-hidden">
-                        <Image
-                          src={photo.url}
-                          alt={photo.caption}
-                          fill
-                          unoptimized
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          className="object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
-
-                        {/* Expand Button Overlay on Hover */}
-                        <div className="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs">
-                          <Maximize2 className="w-3.5 h-3.5 text-[#D9ED92]" />
-                        </div>
-
-                        {/* Photo Number Tag */}
-                        <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/60 text-[11px] font-mono text-white/90 backdrop-blur-xs">
-                          #{idx + 1}
-                        </div>
-
-                        {/* Caption and Photographer at Bottom */}
-                        <div className="absolute bottom-2.5 left-2.5 right-2.5 text-white">
-                          <p className="text-xs font-semibold line-clamp-2 leading-tight">
-                            {photo.caption}
-                          </p>
-                          {photo.photographer && (
-                            <p className="text-[10px] text-slate-300 mt-1 truncate">
-                              📷 {photo.photographer}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* TAB 3: FOOD */}
-            {activeTab === "food" && (
-              <div className="space-y-4">
-                <h4 className="text-sm font-bold text-[#184E77] uppercase tracking-wider">
-                  Món ngon không thể bỏ lỡ
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {guide.sections.foodHighlights.map((food) => (
-                    <div
-                      key={food.name}
-                      className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#52B69A] transition-colors"
-                    >
-                      <h5 className="font-bold text-sm text-[#184E77] flex items-center gap-1.5">
-                        <Utensils className="w-3.5 h-3.5 text-[#52B69A]" />
-                        {food.name}
-                      </h5>
-                      <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                        {food.desc}
+              {/* TAB 2: PHOTOS (LIGHTBOX GALLERY) */}
+              {activeTab === "photos" && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="text-sm font-bold text-[#184E77] dark:text-sky-300 uppercase tracking-wider">
+                        Bộ sưu tập thắng cảnh {guide.destination}
+                      </h4>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Nhấn vào bất kỳ ảnh nào để mở trình xem ảnh toàn màn hình Lightbox
                       </p>
-                      <div className="mt-2 text-xs font-semibold text-[#1E6091] bg-slate-50 px-2 py-1 rounded inline-block">
-                        💰 {food.priceRange}
-                      </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
+                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#F4F9EC] dark:bg-[#1E293B] text-[#184E77] dark:text-sky-300 border border-[#DDEBD0] dark:border-[#2E3C54]">
+                      {galleryPhotos.length} ảnh chụp sắc nét
+                    </span>
+                  </div>
 
-            {/* TAB 4: PACKING */}
-            {activeTab === "packing" && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-bold text-[#184E77] uppercase tracking-wider">
-                    Danh sách hành trang chuẩn bị
-                  </h4>
-                  <span className="text-xs font-bold text-[#184E77]">
-                    {packingStats.percentage}% hoàn tất
-                  </span>
-                </div>
-
-                {/* Progress Bar */}
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div
-                    className="bg-[#52B69A] h-full transition-all duration-300 rounded-full"
-                    style={{ width: `${packingStats.percentage}%` }}
-                  />
-                </div>
-
-                {/* Checklist */}
-                <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
-                  {packingList.map((item) => {
-                    const isChecked = checkedItems.has(item);
-                    return (
+                  {/* Photo Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    {galleryPhotos.map((photo, idx) => (
                       <div
-                        key={item}
-                        onClick={() => toggleCheckItem(item)}
-                        className={`p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-slate-50 transition-colors ${
-                          isChecked ? "bg-emerald-50/40" : ""
-                        }`}
+                        key={`${photo.url}-${idx}`}
+                        onClick={() => openLightboxAt(idx)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            openLightboxAt(idx);
+                          }
+                        }}
+                        className="group relative rounded-xl overflow-hidden border border-slate-200 dark:border-[#24314A] hover:border-[#1A759F] dark:hover:border-[#38BDF8] shadow-xs hover:shadow-md transition-all cursor-pointer bg-slate-900"
                       >
-                        {isChecked ? (
-                          <CheckCircle2 className="w-5 h-5 text-[#52B69A] shrink-0" />
-                        ) : (
-                          <Circle className="w-5 h-5 text-slate-300 shrink-0" />
-                        )}
-                        <span
-                          className={`text-xs sm:text-sm ${
-                            isChecked
-                              ? "text-slate-400 line-through"
-                              : "text-slate-800 font-medium"
-                          }`}
-                        >
-                          {item}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+                        <div className="relative w-full aspect-4/3 overflow-hidden">
+                          <Image
+                            src={photo.url}
+                            alt={photo.caption}
+                            fill
+                            unoptimized
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            className="object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
 
-            {/* TAB 5: TIPS & BUDGET */}
-            {activeTab === "tips" && (
-              <div className="space-y-4">
-                <h4 className="text-sm font-bold text-[#184E77] uppercase tracking-wider">
-                  Mẹo du lịch & Kinh nghiệm tiết kiệm chi phí
-                </h4>
-                <div className="space-y-2.5">
-                  {guide.sections.budgetTips.map((tip, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3.5 rounded-xl border border-slate-200 bg-white flex items-start gap-3"
-                    >
-                      <div className="w-6 h-6 rounded-full bg-[#D9ED92] text-[#184E77] flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
-                        {idx + 1}
+                          {/* Expand Button Overlay on Hover */}
+                          <div className="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs">
+                            <Maximize2 className="w-3.5 h-3.5 text-[#D9ED92]" />
+                          </div>
+
+                          {/* Photo Number Tag */}
+                          <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/60 text-[11px] font-mono text-white/90 backdrop-blur-xs">
+                            #{idx + 1}
+                          </div>
+
+                          {/* Caption and Photographer at Bottom */}
+                          <div className="absolute bottom-2.5 left-2.5 right-2.5 text-white">
+                            <p className="text-xs font-semibold line-clamp-2 leading-tight">
+                              {photo.caption}
+                            </p>
+                            {photo.photographer && (
+                              <p className="text-[10px] text-slate-300 mt-1 truncate">
+                                📷 {photo.photographer}
+                              </p>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                        {tip}
-                      </p>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+
+              {/* TAB 3: FOOD */}
+              {activeTab === "food" && (
+                <div className="space-y-4">
+                  <h4 className="text-sm font-bold text-[#184E77] dark:text-sky-300 uppercase tracking-wider">
+                    Món ngon không thể bỏ lỡ
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {guide.sections.foodHighlights.map((food) => (
+                      <div
+                        key={food.name}
+                        className="p-3.5 rounded-xl border border-slate-200 dark:border-[#1E2A42] bg-white dark:bg-[#141C2E] hover:border-[#0284C7] dark:hover:border-[#38BDF8] transition-colors"
+                      >
+                        <h5 className="font-bold text-sm text-[#184E77] dark:text-slate-100 flex items-center gap-1.5">
+                          <Utensils className="w-3.5 h-3.5 text-[#52B69A]" />
+                          {food.name}
+                        </h5>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                          {food.desc}
+                        </p>
+                        <div className="mt-2 text-xs font-semibold text-cerulean dark:text-sky-300 bg-slate-100 dark:bg-sky-950/60 border border-slate-200/80 dark:border-sky-500/30 px-2.5 py-1 rounded-lg inline-block">
+                          💰 {food.priceRange}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 4: PACKING */}
+              {activeTab === "packing" && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-bold text-[#184E77] dark:text-sky-300 uppercase tracking-wider">
+                      Danh sách hành trang chuẩn bị
+                    </h4>
+                    <span className="text-xs font-bold text-[#184E77] dark:text-sky-300">
+                      {packingStats.percentage}% hoàn tất
+                    </span>
+                  </div>
+
+                  {/* Progress Bar */}
+                  <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                    <div
+                      className="bg-[#52B69A] h-full transition-all duration-300 rounded-full"
+                      style={{ width: `${packingStats.percentage}%` }}
+                    />
+                  </div>
+
+                  {/* Checklist */}
+                  <div className="divide-y divide-slate-100 dark:divide-[#1E2A42] border border-slate-200 dark:border-[#1E2A42] rounded-xl overflow-hidden bg-white dark:bg-[#141C2E]">
+                    {packingList.map((item) => {
+                      const isChecked = checkedItems.has(item);
+                      return (
+                        <div
+                          key={item}
+                          onClick={() => toggleCheckItem(item)}
+                          className={`p-3 sm:p-3.5 flex items-center gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#1E293B] transition-colors ${isChecked ? "bg-emerald-50/40 dark:bg-emerald-950/20" : ""
+                            }`}
+                        >
+                          {isChecked ? (
+                            <CheckCircle2 className="w-5 h-5 text-[#52B69A] shrink-0" />
+                          ) : (
+                            <Circle className="w-5 h-5 text-slate-300 dark:text-slate-600 shrink-0" />
+                          )}
+                          <span
+                            className={`text-xs sm:text-sm ${isChecked
+                              ? "text-slate-400 dark:text-slate-500 line-through"
+                              : "text-slate-800 dark:text-slate-200 font-medium"
+                              }`}
+                          >
+                            {item}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 5: TIPS & BUDGET */}
+              {activeTab === "tips" && (
+                <div className="space-y-4">
+                  <h4 className="text-sm font-bold text-[#184E77] dark:text-sky-300 uppercase tracking-wider">
+                    Mẹo du lịch & Kinh nghiệm tiết kiệm chi phí
+                  </h4>
+                  <div className="space-y-2.5">
+                    {guide.sections.budgetTips.map((tip, idx) => (
+                      <div
+                        key={idx}
+                        className="p-3.5 rounded-xl border border-slate-200 dark:border-[#1E2A42] bg-white dark:bg-[#141C2E] flex items-start gap-3"
+                      >
+                        <div className="w-6 h-6 rounded-full bg-[#D9ED92] dark:bg-[#1A759F] text-[#184E77] dark:text-white flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                          {idx + 1}
+                        </div>
+                        <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                          {tip}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </motion.div>
           </div>
 
@@ -631,7 +630,7 @@ export function GuideDetailModal({
         onClose={() => setIsLightboxOpen(false)}
         images={galleryPhotos}
         initialIndex={lightboxIndex}
-        title={`${guide.destination} — ${guide.title}`}
+        title={`${guide.destination} — ${displayTitle}`}
       />
     </>
   );

@@ -28,10 +28,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           id={inputId}
           ref={ref}
           className={cn(
-            "h-12 w-full rounded-[12px] border border-border-hairline bg-white px-4 text-base text-yale-blue placeholder:text-text-muted transition-all duration-150",
-            "focus:outline-none focus:border-cerulean focus:ring-3 focus:ring-ocean-mist/30",
+            "h-12 w-full rounded-[12px] border border-border-hairline dark:border-[#2E3C54] bg-white dark:bg-[#1E293B] px-4 text-base text-yale-blue dark:text-slate-100 placeholder:text-text-muted dark:placeholder:text-slate-500 transition-all duration-150",
+            "focus:outline-none focus:border-cerulean dark:focus:border-sky-400 focus:ring-3 focus:ring-ocean-mist/30",
             error && "border-functional-negative focus:border-functional-negative focus:ring-functional-negative/20",
-            "disabled:cursor-not-allowed disabled:bg-hover-row disabled:opacity-60",
+            "disabled:cursor-not-allowed disabled:bg-hover-row dark:disabled:bg-[#141C2E] disabled:opacity-60",
             className
           )}
           {...props}

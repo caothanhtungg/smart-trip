@@ -150,6 +150,10 @@ interface TripSessionContextValue {
   handleAddItineraryItem: (
     formData: CreateItineraryItemFormData
   ) => Promise<{ success: boolean; message?: string }>;
+  handleBatchAddItineraryItems: (
+    items: CreateItineraryItemFormData[],
+    customSuccessToast?: string
+  ) => Promise<{ success: boolean; addedCount: number; message?: string }>;
   handleUpdateItineraryItem: (
     id: string,
     formData: CreateItineraryItemFormData
@@ -1633,6 +1637,121 @@ export function TripSessionProvider({
     ]
   );
 
+  const handleBatchAddItineraryItems = React.useCallback(
+    async (
+      items: CreateItineraryItemFormData[],
+      customSuccessToast?: string
+    ): Promise<{ success: boolean; addedCount: number; message?: string }> => {
+      if (!items || items.length === 0) {
+        return { success: false, addedCount: 0, message: "Không có địa điểm nào để thêm." };
+      }
+
+      const allowed = canAddItineraryItem(
+        sessionStatus,
+        currentMember?.status || "ACTIVE"
+      );
+      if (!allowed) {
+        return {
+          success: false,
+          addedCount: 0,
+          message:
+            sessionStatus !== "ACTIVE"
+              ? "Không thể thêm địa điểm khi chuyến đi đã chốt sổ hoặc kết thúc."
+              : "Thành viên không còn hoạt động trong chuyến đi.",
+        };
+      }
+
+      for (const formData of items) {
+        const valResult = validateItineraryItemForm(
+          formData,
+          initialTrip.startDate,
+          initialTrip.endDate
+        );
+        if (!valResult.isValid) {
+          const firstErr = Object.values(valResult.errors)[0];
+          return {
+            success: false,
+            addedCount: 0,
+            message: firstErr || "Dữ liệu lịch trình gợi ý không hợp lệ.",
+          };
+        }
+      }
+
+      if (isRealTrip) {
+        const createdItems: ItineraryItem[] = [];
+        try {
+          for (const formData of items) {
+            const created = await createItineraryItem(initialTrip.id, formData);
+            createdItems.push(created);
+          }
+          setSessionItinerary((prev) => sortItineraryItems([...prev, ...createdItems]));
+          setSessionToast(
+            customSuccessToast ||
+              `Đã bổ sung ${createdItems.length} địa điểm vào lịch trình!`
+          );
+          return { success: true, addedCount: createdItems.length };
+        } catch (err) {
+          if (createdItems.length > 0) {
+            setSessionItinerary((prev) => sortItineraryItems([...prev, ...createdItems]));
+          }
+          const message =
+            err instanceof ItineraryApiError
+              ? err.message
+              : err instanceof Error
+              ? err.message
+              : "Không thể bổ sung trọn bộ lịch trình gợi ý.";
+          return { success: false, addedCount: createdItems.length, message };
+        }
+      }
+
+      const dayCounts = new Map<string, number>();
+      for (const existing of sessionItinerary) {
+        dayCounts.set(existing.dayDate, (dayCounts.get(existing.dayDate) ?? 0) + 1);
+      }
+
+      const nowIso = new Date().toISOString();
+      const newItems: ItineraryItem[] = items.map((formData, idx) => {
+        const nextOrder = (dayCounts.get(formData.dayDate) ?? 0) + 1;
+        dayCounts.set(formData.dayDate, nextOrder);
+        return {
+          id: `itinerary-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+          tripId: initialTrip.id,
+          dayDate: formData.dayDate,
+          sortOrder: nextOrder,
+          placeName: formData.placeName.trim(),
+          address: formData.address?.trim() || null,
+          latitude: formData.latitude ?? null,
+          longitude: formData.longitude ?? null,
+          isLocked: formData.isLocked ?? false,
+          startTime: formData.startTime,
+          endTime: formData.endTime?.trim() || null,
+          note: formData.note?.trim() || null,
+          createdByMemberId: currentMemberId,
+          expenseId: null,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+      });
+
+      setSessionItinerary((prev) => sortItineraryItems([...prev, ...newItems]));
+      setSessionToast(
+        customSuccessToast ||
+          `Đã bổ sung ${newItems.length} địa điểm vào lịch trình!`
+      );
+      return { success: true, addedCount: newItems.length };
+    },
+    [
+      sessionStatus,
+      currentMember?.status,
+      initialTrip.startDate,
+      initialTrip.endDate,
+      initialTrip.id,
+      isRealTrip,
+      sessionItinerary,
+      currentMemberId,
+    ]
+  );
+
   const handleUpdateItineraryItem = React.useCallback(
     async (
       id: string,
@@ -2286,6 +2405,7 @@ export function TripSessionProvider({
         handleUpdateTripInfo,
         handleArchiveTrip,
         handleAddItineraryItem,
+        handleBatchAddItineraryItems,
         handleUpdateItineraryItem,
         handleDeleteItineraryItem,
         handleOpenAddExpenseForItinerary,
@@ -2311,6 +2431,7 @@ export function TripSessionProvider({
         isOpen={isOverviewAddModalOpen}
         onClose={() => setIsOverviewAddModalOpen(false)}
         trip={sessionTrip}
+        itineraryItems={sessionItinerary}
         currentUserMemberId={currentMemberId}
         isHost={isHost}
         onSaveExpense={handleSaveExpenseFromModal}
@@ -2322,6 +2443,7 @@ export function TripSessionProvider({
           isOpen={!!itineraryAddExpenseTarget}
           onClose={() => setItineraryAddExpenseTarget(null)}
           trip={sessionTrip}
+          itineraryItems={sessionItinerary}
           currentUserMemberId={currentMemberId}
           isHost={isHost}
           initialLocationName={itineraryAddExpenseTarget.placeName}

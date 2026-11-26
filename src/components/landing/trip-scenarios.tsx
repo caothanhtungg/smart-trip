@@ -1,11 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { Users, Briefcase, HeartHandshake, CheckCircle2, Sparkles, Compass } from "lucide-react";
+import { Users, Briefcase, HeartHandshake, CheckCircle2, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { spring, transition, scale, ReducedMotionConfig } from "@animate-ui/react/utils/motion";
+import {
+  spring,
+  transition,
+  scale,
+  blur,
+  ReducedMotionConfig,
+  useShouldReduceMotion,
+  useTempoTransition,
+} from "@animate-ui/react/utils/motion";
 import { CountingNumber } from "@animate-ui/react/primitives/texts/counting-number";
-import { Tilt, TiltContent } from "@animate-ui/react/primitives/effects/tilt";
 
 type ScenarioKey = "friends" | "company" | "family";
 
@@ -25,7 +32,7 @@ const SCENARIOS = {
     statPrefix: "Tiết kiệm ",
     statSuffix: " phút",
     statDesc: "thời gian tính toán sau mỗi chuyến phượt",
-    previewImage: "🏔️ Đà Lạt, Tà Xùa, Hà Giang",
+    previewImage: "Đà Lạt, Tà Xùa, Hà Giang",
   },
   company: {
     id: "company",
@@ -42,7 +49,7 @@ const SCENARIOS = {
     statPrefix: "",
     statSuffix: "% minh bạch",
     statDesc: "đầy đủ chứng từ hóa đơn đối soát",
-    previewImage: "🏖️ Nha Trang, Phú Quốc, Phan Thiết",
+    previewImage: "Nha Trang, Phú Quốc, Phan Thiết",
   },
   family: {
     id: "family",
@@ -59,7 +66,7 @@ const SCENARIOS = {
     statPrefix: "Dễ dùng ",
     statSuffix: "%",
     statDesc: "không bắt buộc tất cả phải đăng ký tài khoản",
-    previewImage: "🌴 Đà Nẵng, Hội An, Quy Nhơn",
+    previewImage: "Đà Nẵng, Hội An, Quy Nhơn",
   },
 };
 
@@ -69,21 +76,22 @@ const TABS: { id: ScenarioKey; label: string; icon: React.ElementType }[] = [
   { id: "family", label: "Du lịch gia đình", icon: HeartHandshake },
 ];
 
-export function TripScenarios() {
+function TripScenariosInner() {
   const [activeTab, setActiveTab] = React.useState<ScenarioKey>("friends");
   const current = SCENARIOS[activeTab];
 
+  const reduceMotion = useShouldReduceMotion();
+  const pressTransition = useTempoTransition(spring.press);
+  const selectionTransition = useTempoTransition(spring.selection);
+  const panelInTransition = useTempoTransition(transition.panelIn);
+
   return (
-    <ReducedMotionConfig>
-      <section className="w-full py-20 lg:py-28 bg-white dark:bg-[#0A0F1D] border-b border-border-hairline dark:border-[#1E2A42] relative">
+      <section id="kich-ban" className="w-full py-20 lg:py-28 bg-white/70 dark:bg-[#0A0F1D]/65 border-b border-border-hairline dark:border-[#1E2A42] relative scroll-mt-20">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-lime-cream/50 dark:bg-sky-500/15 border border-border-hairline dark:border-[#24314A] mb-4">
-              <Compass className="w-4 h-4 text-yale-blue dark:text-sky-300" />
-              <span className="text-xs font-bold text-yale-blue dark:text-sky-300 uppercase tracking-wider">
-                Thiết kế cho mọi nhóm du lịch
-              </span>
-            </div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cerulean dark:text-sky-400 mb-3">
+              Thiết kế cho mọi nhóm du lịch
+            </p>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-yale-blue dark:text-white tracking-tight leading-[1.2]">
               Dù bạn đi đâu, với ai — Smart Trip đều giải quyết trọn vẹn
             </h2>
@@ -93,7 +101,7 @@ export function TripScenarios() {
           </div>
 
           {/* Tab Selection Row with Animate UI Sliding Indicator */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4 mb-10 overflow-x-auto no-scrollbar pb-2">
+          <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-3 mb-10 overflow-x-auto no-scrollbar pb-2">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -102,23 +110,23 @@ export function TripScenarios() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  whileTap={{ scale: scale.press }}
-                  transition={spring.press}
-                  className={`relative flex items-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-bold cursor-pointer shrink-0 transition-colors ${
-                    isActive
-                      ? "text-white"
-                      : "bg-bg-canvas dark:bg-[#141C2E] text-yale-blue dark:text-slate-300 hover:bg-hover-row dark:hover:bg-[#1E2A42] border border-border-hairline dark:border-[#24314A]"
-                  }`}
+                  aria-pressed={isActive}
+                  whileTap={reduceMotion ? undefined : { scale: scale.press }}
+                  transition={pressTransition}
+                  className={`relative flex items-center gap-2.5 px-5 py-2.5 rounded-full text-sm font-semibold cursor-pointer shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cerulean ${isActive
+                    ? "text-white dark:text-slate-950"
+                    : "bg-bg-canvas dark:bg-[#141C2E] text-yale-blue dark:text-slate-300 hover:bg-hover-row dark:hover:bg-[#1E2A42] border border-border-hairline dark:border-[#24314A]"
+                    }`}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="scenarios-tab-indicator"
-                      className="absolute inset-0 bg-cerulean dark:bg-sky-600 rounded-2xl shadow-[0_8px_20px_rgba(26,117,159,0.25)]"
-                      transition={spring.selection}
+                      className="absolute inset-0 bg-sky-700 dark:bg-sky-400 rounded-full shadow-sm"
+                      transition={selectionTransition}
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-2.5">
-                    <Icon className="w-4 h-4 shrink-0" />
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{tab.label}</span>
                   </span>
                 </motion.button>
@@ -126,21 +134,21 @@ export function TripScenarios() {
             })}
           </div>
 
-          {/* Selected Scenario Showcase Card with AnimatePresence Panel In/Out & 3D Tilt */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 12, filter: "blur(3px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -12, filter: "blur(3px)" }}
-              transition={transition.panelIn}
-              className="w-full"
-            >
-              <Tilt maxTilt={3} perspective={1200} className="w-full">
-                <TiltContent className="rounded-[32px] bg-bg-canvas dark:bg-[#141C2E] border border-border-hairline dark:border-[#24314A] p-5 sm:p-12 shadow-[0_16px_50px_rgba(24,78,119,0.06)] dark:shadow-none grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-w-0">
+          {/* Selected Scenario Showcase Card with Instant Blur Swap */}
+          <div className="relative">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={activeTab}
+                initial={reduceMotion ? { opacity: 0, filter: blur.panel } : { opacity: 0, y: 8, filter: blur.panel }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={reduceMotion ? { opacity: 0, filter: blur.panel } : { opacity: 0, y: -8, filter: blur.panel }}
+                transition={panelInTransition}
+                className="w-full"
+              >
+                <div className="rounded-[32px] bg-bg-canvas dark:bg-[#141C2E] border border-border-hairline dark:border-[#24314A] p-5 sm:p-12 shadow-[0_16px_50px_rgba(24,78,119,0.06)] dark:shadow-none grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-w-0">
                   <div className="lg:col-span-7 space-y-6">
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white dark:bg-[#1E293B] border border-border-hairline dark:border-[#2D3E60] text-xs font-bold text-cerulean dark:text-sky-400 shadow-sm">
-                      <Sparkles className="w-3.5 h-3.5" />
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white dark:bg-[#1E293B] border border-border-hairline dark:border-[#2D3E60] text-xs font-bold text-sky-700 dark:text-sky-400 shadow-sm">
+                      <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{current.badge}</span>
                     </div>
 
@@ -155,7 +163,7 @@ export function TripScenarios() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
                       {current.highlights.map((item, idx) => (
                         <div key={idx} className="flex items-start gap-2.5">
-                          <CheckCircle2 className="w-5 h-5 text-functional-positive dark:text-emerald-400 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-5 h-5 text-functional-positive dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
                           <span className="text-sm font-medium text-text-body dark:text-slate-200">{item}</span>
                         </div>
                       ))}
@@ -173,8 +181,8 @@ export function TripScenarios() {
                       </div>
                     </div>
 
-                    <div className="p-5 rounded-2xl bg-[#F8FAF6] dark:bg-[#141C2E] border border-border-hairline dark:border-[#24314A] space-y-1">
-                      <div className="text-3xl sm:text-4xl font-extrabold text-cerulean dark:text-sky-400 tracking-tight flex items-center gap-1">
+                    <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#141C2E] border border-border-hairline dark:border-[#24314A] space-y-1">
+                      <div className="text-3xl sm:text-4xl font-extrabold text-sky-700 dark:text-sky-400 tracking-tight flex items-center gap-1">
                         <span>{current.statPrefix}</span>
                         <CountingNumber number={current.statNum} inView inViewOnce />
                         <span>{current.statSuffix}</span>
@@ -185,18 +193,26 @@ export function TripScenarios() {
                     </div>
 
                     <div className="pt-2 flex items-center justify-between text-xs text-text-muted dark:text-slate-400 border-t border-border-hairline dark:border-[#24314A]">
-                      <span>Được tin chọn bởi cộng đồng xê dịch</span>
+                      <span>Đồng bộ lịch trình &amp; chi tiêu nhóm</span>
                       <span className="font-bold text-yale-blue dark:text-white flex items-center gap-1">
-                        ⭐ 4.9/5
+                        <CheckCircle2 className="w-3.5 h-3.5 text-functional-positive dark:text-emerald-400" aria-hidden="true" />
+                        <span>Sẵn sàng dùng ngay</span>
                       </span>
                     </div>
                   </div>
-                </TiltContent>
-              </Tilt>
-            </motion.div>
-          </AnimatePresence>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </section>
+  );
+}
+
+export function TripScenarios() {
+  return (
+    <ReducedMotionConfig>
+      <TripScenariosInner />
     </ReducedMotionConfig>
   );
 }

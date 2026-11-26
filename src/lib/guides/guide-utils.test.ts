@@ -4,10 +4,26 @@ import {
   calculatePackingProgress,
   filterGuidesByRegionAndQuery,
   getFeaturedGuideForRegion,
+  getGuideDisplayTitle,
 } from "./guide-utils";
 import { TRAVEL_GUIDES } from "./guide-data";
 
 describe("Guide Utils & Helpers", () => {
+  describe("getGuideDisplayTitle", () => {
+    it("removes the leading travel-guide label without changing the stored title", () => {
+      const title = "Cẩm nang du lịch Tràng An – Tam Cốc 3N2Đ";
+
+      expect(getGuideDisplayTitle(title)).toBe("Tràng An – Tam Cốc 3N2Đ");
+      expect(title).toBe("Cẩm nang du lịch Tràng An – Tam Cốc 3N2Đ");
+    });
+
+    it("preserves titles that do not have the travel-guide label", () => {
+      expect(getGuideDisplayTitle("Tràng An – Tam Cốc 3N2Đ")).toBe(
+        "Tràng An – Tam Cốc 3N2Đ"
+      );
+    });
+  });
+
   describe("buildTripCreationUrlFromGuide", () => {
     it("generates a valid URL with destination and title search parameters", () => {
       const guide = TRAVEL_GUIDES[0];

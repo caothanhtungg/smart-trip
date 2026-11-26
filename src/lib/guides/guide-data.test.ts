@@ -18,7 +18,7 @@ describe("Travel Guides Domain & Data Contracts", () => {
       expect(guide.title).toBeDefined();
       expect(guide.destination).toBeDefined();
       expect(guide.coverPhoto).toBeDefined();
-      expect(guide.coverPhoto.url).toContain("unsplash.com");
+      expect(guide.coverPhoto.url.startsWith("http") || guide.coverPhoto.url.startsWith("/images/")).toBe(true);
       expect(guide.bestSeason).toBeDefined();
       expect(guide.estimatedBudget).toBeDefined();
       expect(guide.sections.packingList.length).toBeGreaterThan(0);

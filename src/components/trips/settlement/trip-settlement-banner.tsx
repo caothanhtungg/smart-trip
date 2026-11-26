@@ -43,13 +43,12 @@ export function TripSettlementBanner({
         {/* Left Side: Icon & Titles */}
         <div className="flex items-start sm:items-center gap-3.5">
           <div
-            className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-2xs mt-0.5 sm:mt-0 ${
-              isCompleted
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                : isPreview
+            className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-2xs mt-0.5 sm:mt-0 ${isCompleted
+              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+              : isPreview
                 ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
                 : "bg-cerulean/10 text-cerulean dark:text-sky-400 border border-cerulean/20"
-            }`}
+              }`}
           >
             {isCompleted ? (
               <CheckCircle2 className="w-5 h-5" />
@@ -66,8 +65,8 @@ export function TripSettlementBanner({
                 {isCompleted
                   ? "Toàn bộ công nợ đã hoàn tất"
                   : isPreview
-                  ? "Bảng công nợ tạm tính (Chưa chốt sổ)"
-                  : `Đã rút gọn công nợ (${transfersCount} giao dịch)`}
+                    ? "Bảng công nợ tạm tính (Chưa chốt sổ)"
+                    : `Đã rút gọn công nợ (${transfersCount} giao dịch)`}
               </h2>
 
               {isPreview ? (
@@ -92,8 +91,8 @@ export function TripSettlementBanner({
               {isCompleted
                 ? "Tất cả các thành viên đã hoàn thành nghĩa vụ thanh toán và người nhận đã đối soát thành công."
                 : isPreview
-                ? "Số liệu phản ánh các khoản chi hiện có trong chuyến đi. Chỉ Trưởng nhóm mới có quyền chốt sổ để các thành viên bắt đầu thanh toán."
-                : "Hệ thống tự động bù trừ nợ đa chiều, giúp giảm thiểu tối đa các giao dịch chuyển tiền rời rạc giữa các thành viên."}
+                  ? "Số liệu phản ánh các khoản chi hiện có trong chuyến đi. Chỉ Trưởng nhóm mới có quyền chốt sổ để các thành viên bắt đầu thanh toán."
+                  : "Hệ thống tự động bù trừ nợ đa chiều, giúp giảm thiểu tối đa các giao dịch chuyển tiền rời rạc giữa các thành viên."}
             </p>
           </div>
         </div>
@@ -104,9 +103,9 @@ export function TripSettlementBanner({
           <button
             type="button"
             onClick={onViewGraphClick}
-            className="h-9 px-3.5 rounded-xl bg-surface-container hover:bg-hover-row text-yale-blue font-semibold text-xs flex items-center gap-1.5 transition-colors border border-border-hairline shadow-2xs cursor-pointer"
+            className="h-9 px-3.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold text-xs flex items-center gap-1.5 transition-colors border border-slate-200 dark:border-slate-700 shadow-2xs cursor-pointer"
           >
-            <GitMerge className="w-3.5 h-3.5 text-cerulean" />
+            <GitMerge className="w-3.5 h-3.5 text-[#0284C7] dark:text-[#38BDF8]" />
             <span>Xem sơ đồ bù trừ</span>
           </button>
 
@@ -129,11 +128,10 @@ export function TripSettlementBanner({
                 type="button"
                 disabled={!canReopen}
                 onClick={onReopenClick}
-                className={`h-9 px-4 rounded-xl font-semibold text-xs flex items-center gap-1.5 transition-colors border shadow-2xs ${
-                  canReopen
-                    ? "bg-surface-card hover:bg-hover-row text-cerulean border-cerulean/40 cursor-pointer"
-                    : "bg-surface-container/60 text-text-muted border-border-hairline cursor-not-allowed opacity-70"
-                }`}
+                className={`h-9 px-4 rounded-xl font-semibold text-xs flex items-center gap-1.5 transition-colors border shadow-2xs ${canReopen
+                  ? "bg-surface-card hover:bg-hover-row text-cerulean border-cerulean/40 cursor-pointer"
+                  : "bg-surface-container/60 text-text-muted border-border-hairline cursor-not-allowed opacity-70"
+                  }`}
               >
                 <Unlock className="w-3.5 h-3.5" />
                 <span>Mở lại sổ</span>

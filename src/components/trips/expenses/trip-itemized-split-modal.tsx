@@ -274,34 +274,34 @@ export function TripItemizedSplitView({
   };
 
   return (
-    <div className="w-full flex flex-col bg-bg-canvas text-yale-blue">
+    <div className="w-full flex flex-col bg-bg-canvas dark:bg-[#0A0F1D] text-yale-blue dark:text-slate-100">
       {/* Top Header Bar with Breadcrumb and Step Indicator */}
-      <div className="bg-white border-b border-border-hairline px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white dark:bg-[#141C2E] border-b border-border-hairline dark:border-[#1E2A42] px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <button
             type="button"
             onClick={onBackToStep1}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-cerulean hover:text-baltic-blue transition-colors mb-1 group cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-cerulean dark:text-sky-400 hover:text-baltic-blue dark:hover:text-sky-300 transition-colors mb-1 group cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
             <span>{LABELS.ITEM_SPLIT.CANCEL_BACK} (Bước 1)</span>
           </button>
           <div className="flex items-center gap-2">
-            <h2 id="itemized-split-title" className="text-lg sm:text-xl font-bold text-yale-blue tracking-tight">
+            <h2 id="itemized-split-title" className="text-lg sm:text-xl font-bold text-yale-blue dark:text-white tracking-tight">
               Thêm khoản chi &gt; {LABELS.ITEM_SPLIT.TITLE}
             </h2>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-cerulean/15 text-cerulean font-bold">
+            <span className="text-xs px-2 py-0.5 rounded-full bg-cerulean/15 dark:bg-sky-500/20 text-cerulean dark:text-sky-400 font-bold">
               Bước 2 / 2
             </span>
           </div>
-          <p className="text-xs text-text-muted mt-0.5">
+          <p className="text-xs text-text-muted dark:text-slate-400 mt-0.5">
             {LABELS.ITEM_SPLIT.SUBTITLE}
           </p>
         </div>
 
-        <div className="flex items-center gap-3 self-end sm:self-center bg-surface-container/60 px-3 py-1.5 rounded-xl border border-border-hairline">
-          <span className="text-xs text-text-muted font-medium">{LABELS.ITEM_SPLIT.TOTAL_BILL}:</span>
-          <span className="text-base sm:text-lg font-bold text-cerulean tabular-nums">
+        <div className="flex items-center gap-3 self-end sm:self-center bg-surface-container/60 dark:bg-[#1E293B] px-3 py-1.5 rounded-xl border border-border-hairline dark:border-[#1E2A42]">
+          <span className="text-xs text-text-muted dark:text-slate-400 font-medium">{LABELS.ITEM_SPLIT.TOTAL_BILL}:</span>
+          <span className="text-base sm:text-lg font-bold text-cerulean dark:text-sky-400 tabular-nums">
             {formatMoney(totalAmount)}
           </span>
         </div>
@@ -311,10 +311,10 @@ export function TripItemizedSplitView({
       <div className="p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* CỘT TRÁI (4 COLS): Xem trước ảnh hóa đơn & Đối soát */}
         <aside className="lg:col-span-4 w-full flex flex-col gap-4">
-          <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-border-hairline flex flex-col gap-4">
+          <div className="bg-white dark:bg-[#141C2E] rounded-2xl p-4 sm:p-5 shadow-xs border border-border-hairline dark:border-[#1E2A42] flex flex-col gap-4">
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-yale-blue flex items-center gap-1.5 truncate">
-                <UtensilsCrossed className="w-4 h-4 text-cerulean shrink-0" />
+              <h3 className="text-sm sm:text-base font-bold text-yale-blue dark:text-white flex items-center gap-1.5 truncate">
+                <UtensilsCrossed className="w-4 h-4 text-cerulean dark:text-sky-400 shrink-0" />
                 <span className="truncate">{expenseTitle || "Khoản chi mới"}</span>
               </h3>
               {locationName && (
@@ -392,11 +392,11 @@ export function TripItemizedSplitView({
             </div>
 
             {/* Hộp gợi ý công thức và hạn chế đã biết */}
-            <div className="rounded-xl bg-functional-warning-bg/70 border border-functional-warning/20 p-3 flex items-start gap-2 text-functional-warning text-xs leading-relaxed">
-              <Info className="w-4 h-4 shrink-0 mt-0.5 text-functional-warning" />
+            <div className="rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 p-3 flex items-start gap-2 text-amber-800 dark:text-amber-200 text-xs leading-relaxed">
+              <Info className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
               <div className="flex flex-col gap-1">
                 <span className="font-semibold">{LABELS.ITEM_SPLIT.FORMULA_HINT}</span>
-                <span className="text-[11px] text-text-muted opacity-90">
+                <span className="text-[11px] text-slate-600 dark:text-slate-400">
                   {LABELS.ITEM_SPLIT.SURCHARGE_LIMITATION_HINT}
                 </span>
               </div>
@@ -451,7 +451,7 @@ export function TripItemizedSplitView({
 
           {/* Thông báo lỗi tổng quát nếu có khi bấm Lưu */}
           {showValidationErrors && !validation.isValid && (
-            <div className="p-3.5 rounded-xl bg-functional-negative/10 border border-functional-negative/30 text-functional-negative text-xs flex items-start gap-2 shadow-xs">
+            <div className="p-3.5 rounded-xl bg-functional-negative/10 dark:bg-rose-950/40 border border-functional-negative/30 dark:border-rose-800/50 text-functional-negative dark:text-rose-200 text-xs flex items-start gap-2 shadow-xs">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <div className="flex flex-col gap-0.5">
                 {validation.errors.reconciliation && (
@@ -464,11 +464,11 @@ export function TripItemizedSplitView({
           )}
 
           {/* BẢNG MA TRẬN MÓN ĂN */}
-          <div className="bg-white rounded-2xl shadow-xs border border-border-hairline overflow-hidden">
+          <div className="bg-white dark:bg-[#141C2E] rounded-2xl shadow-xs border border-border-hairline dark:border-[#1E2A42] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[560px]">
                 <thead>
-                  <tr className="bg-surface-container text-yale-blue uppercase text-[11px] font-bold tracking-wider select-none border-b border-border-hairline">
+                  <tr className="bg-surface-container dark:bg-[#1E293B] text-yale-blue dark:text-slate-200 uppercase text-[11px] font-bold tracking-wider select-none border-b border-border-hairline dark:border-[#1E2A42]">
                     <th className="py-3 px-3 sm:px-4 w-[42%] min-w-[200px]" scope="col">
                       Món / Chi phí
                     </th>
@@ -477,13 +477,12 @@ export function TripItemizedSplitView({
                         <div className="flex flex-col items-center">
                           <div className="relative">
                             <div
-                              className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xs ${
-                                member.isCurrentUser
-                                  ? "bg-light-green text-yale-blue ring-2 ring-cerulean"
-                                  : member.isNoAccount
-                                  ? "bg-white text-yale-blue border border-dashed border-ocean-mist"
-                                  : "bg-lime-cream text-yale-blue"
-                              }`}
+                              className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xs ${member.isCurrentUser
+                                ? "bg-light-green dark:bg-emerald-950/60 text-yale-blue dark:text-emerald-300 ring-2 ring-cerulean dark:ring-sky-400"
+                                : member.isNoAccount
+                                  ? "bg-white dark:bg-[#1E293B] text-yale-blue dark:text-slate-200 border border-dashed border-ocean-mist"
+                                  : "bg-lime-cream dark:bg-[#1E293B] text-yale-blue dark:text-slate-200"
+                                }`}
                             >
                               {member.name.charAt(0).toUpperCase()}
                             </div>
@@ -494,7 +493,7 @@ export function TripItemizedSplitView({
                             )}
                           </div>
                           <span
-                            className="mt-1 text-xs font-semibold text-yale-blue truncate max-w-[65px]"
+                            className="mt-1 text-xs font-semibold text-yale-blue dark:text-slate-200 truncate max-w-[65px]"
                             title={member.name}
                           >
                             {member.name}
@@ -536,7 +535,7 @@ export function TripItemizedSplitView({
                                 value={item.name}
                                 onChange={(e) => handleUpdateItemName(index, e.target.value)}
                                 placeholder={`Tên món ${index + 1}`}
-                                className="w-full text-xs sm:text-sm font-semibold text-yale-blue bg-transparent border-b border-transparent hover:border-border-hairline focus:border-cerulean focus:bg-white px-1.5 py-1 rounded transition-colors focus:outline-none"
+                                className="w-full text-xs sm:text-sm font-semibold text-yale-blue dark:text-slate-100 bg-transparent border-b border-transparent hover:border-border-hairline dark:hover:border-[#2E3C54] focus:border-cerulean dark:focus:border-sky-400 focus:bg-white dark:focus:bg-[#1E293B] px-1.5 py-1 rounded transition-colors focus:outline-none"
                               />
                               <div className="flex items-center shrink-0">
                                 <input
@@ -545,7 +544,7 @@ export function TripItemizedSplitView({
                                   value={formatMoneyInputValue(item.amount)}
                                   onChange={(e) => handleUpdateItemAmount(index, e.target.value)}
                                   placeholder="0"
-                                  className="w-24 sm:w-28 text-right font-bold text-xs sm:text-sm text-cerulean bg-surface-container hover:bg-white focus:bg-white border border-border-hairline focus:border-cerulean rounded-lg px-2 py-1 tabular-nums transition-colors focus:outline-none"
+                                  className="w-24 sm:w-28 text-right font-bold text-xs sm:text-sm text-cerulean dark:text-sky-400 bg-surface-container dark:bg-[#1E293B] hover:bg-white dark:hover:bg-[#243048] focus:bg-white dark:focus:bg-[#243048] border border-border-hairline dark:border-[#2E3C54] focus:border-cerulean dark:focus:border-sky-400 rounded-lg px-2 py-1 tabular-nums transition-colors focus:outline-none"
                                 />
                                 <span className="text-xs text-text-muted ml-1 font-semibold">₫</span>
                               </div>
@@ -585,9 +584,8 @@ export function TripItemizedSplitView({
                                 />
                                 <div className="w-6 h-6 rounded-lg bg-surface-container border border-border-hairline peer-checked:bg-cerulean peer-checked:border-cerulean flex items-center justify-center text-white transition-all shadow-xs peer-focus:ring-2 peer-focus:ring-cerulean/30">
                                   <Check
-                                    className={`w-3.5 h-3.5 stroke-[3] transition-opacity ${
-                                      isChecked ? "opacity-100" : "opacity-0"
-                                    }`}
+                                    className={`w-3.5 h-3.5 stroke-[3] transition-opacity ${isChecked ? "opacity-100" : "opacity-0"
+                                      }`}
                                   />
                                 </div>
                               </label>
@@ -660,11 +658,10 @@ export function TripItemizedSplitView({
                         return (
                           <td key={member.id} className="py-2 px-1 text-center">
                             <div
-                              className={`w-6 h-6 mx-auto rounded-lg flex items-center justify-center text-xs font-bold transition-colors select-none ${
-                                isParticipant
-                                  ? "bg-cerulean/20 text-cerulean"
-                                  : "bg-surface-container text-text-muted/40"
-                              }`}
+                              className={`w-6 h-6 mx-auto rounded-lg flex items-center justify-center text-xs font-bold transition-colors select-none ${isParticipant
+                                ? "bg-cerulean/20 text-cerulean"
+                                : "bg-surface-container text-text-muted/40"
+                                }`}
                               title={
                                 isParticipant
                                   ? "Tham gia chịu phụ phí (chia đều người có món)"
@@ -702,19 +699,18 @@ export function TripItemizedSplitView({
           </div>
 
           {/* THẺ TẠM TÍNH MỖI NGƯỜI CẦN TRẢ (SUMMARY CARD) */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-border-hairline flex flex-col gap-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-border-hairline">
-              <h4 className="text-xs sm:text-sm font-bold text-yale-blue flex items-center gap-1.5">
-                <UtensilsCrossed className="w-4 h-4 text-cerulean" />
+          <div className="bg-white dark:bg-[#141C2E] rounded-2xl p-4 sm:p-5 shadow-xs border border-border-hairline dark:border-[#1E2A42] flex flex-col gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-border-hairline dark:border-[#1E2A42]">
+              <h4 className="text-xs sm:text-sm font-bold text-yale-blue dark:text-white flex items-center gap-1.5">
+                <UtensilsCrossed className="w-4 h-4 text-cerulean dark:text-sky-400" />
                 <span>{LABELS.ITEM_SPLIT.SUMMARY_TITLE}</span>
               </h4>
 
               <div
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-                  isMatched
-                    ? "bg-light-green/30 text-functional-positive"
-                    : "bg-functional-warning-bg text-functional-warning border border-functional-warning/30"
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${isMatched
+                  ? "bg-light-green/30 dark:bg-emerald-950/60 text-functional-positive dark:text-emerald-300 border border-emerald-500/20"
+                  : "bg-functional-warning-bg dark:bg-amber-950/60 text-functional-warning dark:text-amber-300 border border-functional-warning/30 dark:border-amber-500/30"
+                  }`}
               >
                 {isMatched ? (
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -724,9 +720,8 @@ export function TripItemizedSplitView({
                 <span>
                   {isMatched
                     ? `Tổng khớp hóa đơn (${formatMoney(totalAmount)})`
-                    : `Lệch: ${formatMoney(Math.abs(validation.difference))} (${
-                        validation.difference > 0 ? "Thừa" : "Thiếu"
-                      })`}
+                    : `Lệch: ${formatMoney(Math.abs(validation.difference))} (${validation.difference > 0 ? "Thừa" : "Thiếu"
+                    })`}
                 </span>
               </div>
             </div>
@@ -738,19 +733,18 @@ export function TripItemizedSplitView({
                 return (
                   <div
                     key={member.id}
-                    className="bg-surface-container rounded-xl p-3 flex flex-col items-center text-center hover:bg-hover-row transition-colors relative border border-border-hairline/60"
+                    className="bg-surface-container dark:bg-[#1E293B] rounded-xl p-3 flex flex-col items-center text-center hover:bg-hover-row dark:hover:bg-[#243048] transition-colors relative border border-border-hairline/60 dark:border-[#1E2A42]"
                   >
                     {member.isCurrentUser && (
-                      <div className="w-full h-1 bg-cerulean absolute top-0 left-0 rounded-t-xl" />
+                      <div className="w-full h-1 bg-cerulean dark:bg-sky-400 absolute top-0 left-0 rounded-t-xl" />
                     )}
                     <div
-                      className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs mb-1 shadow-xs ${
-                        member.isCurrentUser
-                          ? "bg-light-green text-yale-blue ring-1 ring-cerulean"
-                          : member.isNoAccount
-                          ? "bg-white text-yale-blue border border-dashed border-ocean-mist"
-                          : "bg-lime-cream text-yale-blue"
-                      }`}
+                      className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs mb-1 shadow-xs ${member.isCurrentUser
+                        ? "bg-light-green dark:bg-emerald-950/60 text-yale-blue dark:text-emerald-300 ring-1 ring-cerulean dark:ring-sky-400"
+                        : member.isNoAccount
+                          ? "bg-white dark:bg-[#141C2E] text-yale-blue dark:text-slate-200 border border-dashed border-ocean-mist"
+                          : "bg-lime-cream dark:bg-[#141C2E] text-yale-blue dark:text-slate-200"
+                        }`}
                     >
                       {member.name.charAt(0).toUpperCase()}
                     </div>

@@ -14,7 +14,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-[20px] bg-white border border-border-hairline shadow-[0_4px_16px_rgba(24,78,119,0.06)] overflow-hidden transition-shadow duration-200",
+        "rounded-[20px] bg-white dark:bg-[#141C2E] border border-border-hairline dark:border-[#1E2A42] shadow-[0_4px_16px_rgba(24,78,119,0.06)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.4)] overflow-hidden transition-shadow duration-200",
         className
       )}
       {...props}

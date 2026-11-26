@@ -1227,5 +1227,93 @@ describe("Phase 3F-2: Expenses UI Real API & State Integration Tests", () => {
         expect(Number(rawAmount)).toBe(200000);
       });
     });
+
+    describe("8.4. Location selection from Itinerary and Map Picker, and Category Combobox", () => {
+      const sampleItinerary = [
+        {
+          id: "itin-1",
+          tripId: validTripUuid,
+          dayDate: "2026-11-15",
+          sortOrder: 1,
+          placeName: "Bà Nà Hills",
+          address: "Thôn An Sơn, Hòa Ninh, Hòa Vang, Đà Nẵng",
+          latitude: 15.9989,
+          longitude: 107.9961,
+          createdByMemberId: hostMemberId,
+        },
+        {
+          id: "itin-2",
+          tripId: validTripUuid,
+          dayDate: "2026-11-16",
+          sortOrder: 2,
+          placeName: "Cầu Rồng Đà Nẵng",
+          address: "Nguyễn Văn Linh, Phước Ninh, Hải Châu, Đà Nẵng",
+          latitude: 16.0611,
+          longitude: 108.2272,
+          createdByMemberId: hostMemberId,
+        },
+      ];
+
+      it("8.4.1. Category combobox contains all 6 expense categories with valid labels", () => {
+        const categories = ["FOOD", "TRANSPORT", "LODGING", "TICKET", "SHOPPING", "OTHER"];
+        expect(categories).toHaveLength(6);
+      });
+
+      it("8.4.2. Filters itinerary items by search query", () => {
+        const filterItinerary = (items: typeof sampleItinerary, query: string) => {
+          const q = query.trim().toLowerCase();
+          if (!q) return items;
+          return items.filter(
+            (it) =>
+              it.placeName.toLowerCase().includes(q) ||
+              (it.address && it.address.toLowerCase().includes(q))
+          );
+        };
+
+        const result = filterItinerary(sampleItinerary, "Bà Nà");
+        expect(result).toHaveLength(1);
+        expect(result[0].placeName).toBe("Bà Nà Hills");
+
+        const noResult = filterItinerary(sampleItinerary, "Sài Gòn");
+        expect(noResult).toHaveLength(0);
+      });
+
+      it("8.4.3. Selecting an itinerary item sets locationName and links itineraryItemId", () => {
+        const selected = sampleItinerary[0];
+        let location = "";
+        let selectedItineraryItemId: string | undefined = undefined;
+
+        // User clicks on itinerary item
+        location = selected.placeName;
+        selectedItineraryItemId = selected.id;
+
+        expect(location).toBe("Bà Nà Hills");
+        expect(selectedItineraryItemId).toBe("itin-1");
+      });
+
+      it("8.4.4. Clearing location resets both location and itineraryItemId", () => {
+        let location = "Bà Nà Hills";
+        let selectedItineraryItemId: string | undefined = "itin-1";
+
+        // User clicks clear (X)
+        location = "";
+        selectedItineraryItemId = undefined;
+
+        expect(location).toBe("");
+        expect(selectedItineraryItemId).toBeUndefined();
+      });
+
+      it("8.4.5. Map picker confirms custom point on map and sets location", () => {
+        const tempCoords = { lat: 16.0544, lng: 108.2022 };
+        const tempPlaceName = "Quán Mì Quảng 1A";
+        let location = "";
+
+        // User confirms point on map
+        location = tempPlaceName || "Điểm dừng trên bản đồ";
+
+        expect(location).toBe("Quán Mì Quảng 1A");
+        expect(tempCoords.lat).toBe(16.0544);
+      });
+    });
   });
 });

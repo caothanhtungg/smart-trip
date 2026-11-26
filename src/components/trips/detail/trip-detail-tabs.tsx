@@ -37,11 +37,11 @@ export function TripDetailTabs({ tripId }: TripDetailTabsProps) {
   }, [pathname, tripId]);
 
   return (
-    <div className="w-full bg-white dark:bg-[#141C2E] border-b border-border-hairline dark:border-[#24314A]">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+    <div className="w-full min-w-0 bg-white dark:bg-[#141C2E] border-b border-border-hairline dark:border-[#24314A]">
+      <div className="w-full min-w-0 max-w-[1200px] mx-auto px-4 sm:px-6">
         <nav
           aria-label="Các phân hệ chuyến đi"
-          className="flex items-center gap-6 sm:gap-8 overflow-x-auto scrollbar-none"
+          className="flex items-center gap-5 sm:gap-8 overflow-x-auto scrollbar-none min-w-0"
         >
           {TABS.map((tab) => {
             const isActive = tab.segment === activeSegment;

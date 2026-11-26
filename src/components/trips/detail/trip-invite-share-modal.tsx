@@ -195,11 +195,11 @@ export function TripInviteShareModal({
     >
       <div className="space-y-4 py-2">
         {/* Main Invite Container: QR Code (UC34) + Invite Code Box */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-lime-cream/25 border border-light-green/70 flex flex-col items-center text-center gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-lime-cream/25 dark:bg-[#1E293B]/60 border border-light-green/70 dark:border-[#2E3C54] flex flex-col items-center text-center gap-4">
           {/* 1. Real QR Code Section (UC34) */}
           <div className="flex flex-col items-center gap-2 w-full">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-text-muted">
-              <QrCode className="w-4 h-4 text-cerulean" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-text-muted dark:text-slate-300">
+              <QrCode className="w-4 h-4 text-cerulean dark:text-sky-400" />
               <span>Quét mã QR để vào trang tham gia:</span>
             </div>
 
@@ -288,7 +288,7 @@ export function TripInviteShareModal({
           {/* 3. Text Invite Code Display Box */}
           <div
             id="trip-invite-code-box"
-            className="w-full py-2.5 px-4 rounded-xl bg-white border border-border-hairline shadow-inner select-all font-mono font-extrabold text-xl sm:text-2xl tracking-widest text-yale-blue"
+            className="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-[#1E293B] border border-border-hairline dark:border-[#2E3C54] shadow-inner select-all font-mono font-extrabold text-xl sm:text-2xl tracking-widest text-yale-blue dark:text-sky-300"
             title="Nhấp đúp hoặc bôi đen để sao chép"
           >
             {canonicalCode}
@@ -333,16 +333,16 @@ export function TripInviteShareModal({
 
         {/* Rotate Invite Code (UC28) - dành riêng cho Trưởng nhóm */}
         {isHost && onResetInviteCode && (
-          <div className="p-3.5 rounded-xl bg-hover-row/60 border border-divider-border/80 flex flex-col gap-2">
+          <div className="p-3.5 rounded-xl bg-hover-row/60 dark:bg-[#1E293B]/60 border border-divider-border/80 dark:border-[#2E3C54] flex flex-col gap-2">
             {!confirmRotateOpen ? (
               <div className="flex items-center justify-between gap-2">
-                <div className="text-xs text-text-muted">
-                  <span className="font-semibold text-yale-blue">Đổi mã mời mới:</span> Mã cũ và mã QR trước đó sẽ bị vô hiệu hóa ngay lập tức.
+                <div className="text-xs text-text-muted dark:text-slate-300">
+                  <span className="font-semibold text-yale-blue dark:text-white">Đổi mã mời mới:</span> Mã cũ và mã QR trước đó sẽ bị vô hiệu hóa ngay lập tức.
                 </div>
                 <button
                   type="button"
                   onClick={() => setConfirmRotateOpen(true)}
-                  className="h-8 px-3 rounded-lg bg-surface-card border border-divider-border text-cerulean hover:bg-lime-cream font-semibold text-xs transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  className="h-8 px-3 rounded-lg bg-surface-card dark:bg-[#141C2E] border border-divider-border dark:border-[#2E3C54] text-cerulean dark:text-sky-400 hover:bg-lime-cream dark:hover:bg-[#28354E] font-semibold text-xs transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Đổi mã</span>

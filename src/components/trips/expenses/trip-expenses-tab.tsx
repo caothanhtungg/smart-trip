@@ -7,6 +7,7 @@ import {
   ExpenseFilterCategory,
   CreateExpenseFormData,
   ExpenseShare,
+  ItineraryItem,
 } from "@/types/trip";
 import { TripExpenseSummaryBar } from "./trip-expense-summary-bar";
 import { TripExpenseFilters } from "./trip-expense-filters";
@@ -55,6 +56,7 @@ interface TripExpensesTabProps {
   isLoading?: boolean;
   error?: string | null;
   onRetry?: () => Promise<void> | void;
+  itineraryItems?: ItineraryItem[];
 }
 
 export function TripExpensesTab(props: TripExpensesTabProps) {
@@ -398,9 +400,9 @@ export function TripExpensesTab(props: TripExpensesTabProps) {
             />
           ))
         ) : (
-          <div className="bg-white rounded-[20px] p-12 text-center border border-border-hairline shadow-xs">
-            <div className="w-14 h-14 rounded-2xl bg-surface-container flex items-center justify-center mx-auto text-text-muted mb-4">
-              <Inbox className="w-7 h-7" />
+          <div className="bg-white dark:bg-[#141C2E] rounded-[20px] p-12 text-center border border-border-hairline dark:border-[#1E2A42] shadow-xs">
+            <div className="w-14 h-14 rounded-2xl bg-surface-container dark:bg-[#1E293B] flex items-center justify-center mx-auto text-text-muted dark:text-slate-400 mb-4">
+              <Inbox className="w-7 h-7 text-cerulean dark:text-sky-400" />
             </div>
             <h4 className="text-base font-bold text-yale-blue">
               Không tìm thấy khoản chi nào
@@ -452,6 +454,7 @@ export function TripExpensesTab(props: TripExpensesTabProps) {
         isOpen={isFormModalOpen}
         onClose={() => setIsFormModalOpen(false)}
         trip={trip}
+        itineraryItems={props.itineraryItems || sessionCtx?.sessionItinerary || trip.itineraryItems}
         currentUserMemberId={currentUserId}
         isHost={isHost}
         onSaveExpense={async (formData) => {
@@ -468,6 +471,7 @@ export function TripExpensesTab(props: TripExpensesTabProps) {
           isOpen={editingExpense !== null}
           onClose={() => setEditingExpense(null)}
           trip={trip}
+          itineraryItems={props.itineraryItems || sessionCtx?.sessionItinerary || trip.itineraryItems}
           currentUserMemberId={currentUserId}
           isHost={isHost}
           initialExpense={editingExpense}

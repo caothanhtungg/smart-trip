@@ -74,9 +74,9 @@ describe("Lightbox & Gallery Architecture", () => {
       // Must have at least 4 photos for a rich visual gallery experience
       expect(gallery.length).toBeGreaterThanOrEqual(4);
 
-      // All photos must have valid https URL and non-empty caption
+      // All photos must have valid https or local /images/ URL and non-empty caption
       for (const photo of gallery) {
-        expect(photo.url).toMatch(/^https:\/\//);
+        expect(photo.url).toMatch(/^https:\/\/|^\/images\//);
         expect(photo.caption.trim().length).toBeGreaterThan(0);
       }
 

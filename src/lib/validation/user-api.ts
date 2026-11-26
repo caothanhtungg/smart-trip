@@ -8,9 +8,9 @@ import { POPULAR_BANKS } from "@/lib/mock/banks";
 const BANK_BIN_REGEX = /^[0-9]{6,10}$/;
 
 /**
- * Regex kiểm tra số tài khoản ngân hàng: từ 6 đến 20 ký tự chữ và số, không khoảng trắng.
+ * Regex kiểm tra số tài khoản ngân hàng: từ 6 đến 20 chữ số, không khoảng trắng, chỉ gồm các chữ số 0-9.
  */
-const BANK_ACCOUNT_NO_REGEX = /^[0-9A-Za-z]{6,20}$/;
+const BANK_ACCOUNT_NO_REGEX = /^[0-9]{6,20}$/;
 
 const SAFE_DATA_IMAGE_REGEX =
   /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
@@ -84,7 +84,7 @@ export const UpdateCurrentUserProfileSchema = z
       .trim()
       .regex(
         BANK_ACCOUNT_NO_REGEX,
-        "Số tài khoản phải từ 6 đến 20 ký tự (chữ hoặc số, không có khoảng trắng)."
+        "Số tài khoản phải từ 6 đến 20 chữ số (chỉ bao gồm chữ số 0-9)."
       )
       .nullable()
       .optional(),

@@ -95,7 +95,7 @@ export function TripDetailLayoutView({
       <TripDetailTabs tripId={tripId} />
 
       {/* Main Workspace Container */}
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div className="w-full min-w-0 max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {sessionToast && (
           <div className="mb-6 p-4 rounded-2xl bg-tropical-teal/10 border border-tropical-teal/30 flex items-start gap-3 shadow-sm animate-fadeIn">
             <span className="text-xs sm:text-sm text-yale-blue font-medium">

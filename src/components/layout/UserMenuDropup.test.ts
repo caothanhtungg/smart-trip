@@ -13,27 +13,24 @@ export interface UserMenuItem {
 export const USER_MENU_ITEMS: readonly UserMenuItem[] = [
   {
     id: "profile",
-    label: "Hồ sơ của tôi",
+    label: "Hồ sơ & Cài đặt tài khoản",
     href: "/profile",
     iconName: "User",
   },
   {
-    id: "settings",
-    label: "Cài đặt tài khoản",
-    href: "/profile",
-    iconName: "Settings",
+    id: "contact",
+    label: "Liên hệ hỗ trợ",
+    iconName: "Headphones",
   },
   {
-    id: "guides",
-    label: "Cẩm nang du lịch",
-    href: "/guides",
-    iconName: "BookOpen",
-    isExternal: true,
+    id: "privacy",
+    label: "Chính sách bảo mật",
+    iconName: "ShieldCheck",
   },
   {
-    id: "help",
-    label: "Góp ý & Trợ giúp",
-    iconName: "MessageSquare",
+    id: "terms",
+    label: "Điều khoản",
+    iconName: "FileText",
   },
   {
     id: "logout",
@@ -50,18 +47,17 @@ describe("UserMenuDropup Navigation & Menu Specifications", () => {
 
     const ids = USER_MENU_ITEMS.map((item) => item.id);
     expect(ids).toContain("profile");
-    expect(ids).toContain("settings");
-    expect(ids).toContain("guides");
+    expect(ids).toContain("contact");
+    expect(ids).toContain("privacy");
+    expect(ids).toContain("terms");
     expect(ids).toContain("logout");
+
+    const profileItem = USER_MENU_ITEMS.find((item) => item.id === "profile");
+    expect(profileItem?.label).toBe("Hồ sơ & Cài đặt tài khoản");
 
     const logoutItem = USER_MENU_ITEMS.find((item) => item.id === "logout");
     expect(logoutItem?.isDestructive).toBe(true);
     expect(logoutItem?.href).toBe("/login");
-  });
-
-  it("marks external resources with isExternal flag for indicator arrow", () => {
-    const guidesItem = USER_MENU_ITEMS.find((item) => item.id === "guides");
-    expect(guidesItem?.isExternal).toBe(true);
   });
 
   it("provides 3 standard theme options (light, dark, system) matching Expo pattern", () => {

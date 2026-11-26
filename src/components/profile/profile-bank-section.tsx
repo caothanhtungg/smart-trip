@@ -4,7 +4,6 @@ import * as React from "react";
 import {
   Landmark,
   CheckCircle,
-  Info,
   Copy,
   Check,
   ShieldCheck,
@@ -14,7 +13,7 @@ import {
 import { useUserProfile } from "@/lib/user/user-context";
 import { useToast } from "@/components/ui/toast";
 import { POPULAR_BANKS, findBankByBin } from "@/lib/mock/banks";
-import { normalizeAccountHolderName } from "@/lib/user/validation";
+import { normalizeAccountHolderName, formatAccountHolderInput } from "@/lib/user/validation";
 import { BankValidationErrors } from "@/types/user";
 import { ProfileVietQrCard } from "./profile-vietqr-card";
 
@@ -54,9 +53,9 @@ export function ProfileBankSection() {
   };
 
   const handleHolderNameChange = (val: string) => {
-    // Automatically uppercase and unaccent name
-    const normalized = normalizeAccountHolderName(val);
-    setEditedHolder(normalized);
+    // Automatically uppercase and unaccent name, allow spaces while typing
+    const formatted = formatAccountHolderInput(val);
+    setEditedHolder(formatted);
     if (errors.accountHolder) setErrors((p) => ({ ...p, accountHolder: undefined }));
   };
 
@@ -72,8 +71,8 @@ export function ProfileBankSection() {
     const res = await updateBankInfo({
       bankBin: formData.bankBin,
       bankName,
-      accountNumber: formData.accountNumber,
-      accountHolder: formData.accountHolder,
+      accountNumber: formData.accountNumber.trim(),
+      accountHolder: formData.accountHolder.trim(),
     });
 
     setIsSubmitting(false);
@@ -176,24 +175,16 @@ export function ProfileBankSection() {
             </h2>
           </div>
         </div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-lime-cream/60 text-yale-blue rounded-full font-semibold text-xs self-start sm:self-auto">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-lime-cream/60 dark:bg-sky-950/60 text-yale-blue dark:text-sky-300 border border-transparent dark:border-sky-500/30 rounded-full font-semibold text-xs self-start sm:self-auto">
           <CheckCircle className="w-3.5 h-3.5 text-functional-positive" />
           <span>Mặc định nhận tiền chuyến đi</span>
         </div>
       </div>
 
-      {/* Security Privacy Notice */}
-      <div className="p-4 bg-hover-row/70 rounded-2xl border border-divider-border/60 flex items-start gap-3">
-        <Info className="w-5 h-5 text-cerulean shrink-0 mt-0.5" />
-        <p className="text-xs text-text-body leading-relaxed">
-          <strong>Bảo vệ riêng tư tài chính:</strong> Chỉ hiển thị cho người cần chuyển tiền cho bạn khi quyết toán chi phí chuyến đi. Smart Trip tự động tạo mã VietQR Napas 24/7 chính xác từng đồng để bạn nhận tiền mà không cần nhập số tài khoản thủ công. (Dữ liệu thử nghiệm minh họa).
-        </p>
-      </div>
 
-      {/* Form Content: 12-Column Responsive Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Form: Bank Fields (7 columns) */}
-        <form onSubmit={handleSubmit} className="lg:col-span-7 flex flex-col gap-4">
+      {/* Keep bank inputs and VietQR stacked here: this card is already in a page column. */}
+      <div className="flex min-w-0 flex-col gap-8">
+        <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-4">
           {/* Bank Selection Dropdown */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="bankBin" className="text-xs font-semibold text-yale-blue">
@@ -207,9 +198,8 @@ export function ProfileBankSection() {
                   setEditedBin(e.target.value);
                   if (errors.bankBin) setErrors((p) => ({ ...p, bankBin: undefined }));
                 }}
-                className={`w-full h-11 px-3.5 rounded-xl bg-surface-card text-yale-blue font-semibold text-sm border shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-ocean-mist appearance-none cursor-pointer ${
-                  errors.bankBin ? "border-functional-negative" : "border-divider-border"
-                }`}
+                className={`w-full h-11 px-3.5 rounded-xl bg-surface-card dark:bg-[#1E293B] text-yale-blue dark:text-slate-100 font-semibold text-sm border shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-ocean-mist appearance-none cursor-pointer ${errors.bankBin ? "border-functional-negative" : "border-divider-border dark:border-[#2E3C54]"
+                  }`}
               >
                 {POPULAR_BANKS.map((b) => (
                   <option key={b.bin} value={b.bin}>
@@ -235,15 +225,17 @@ export function ProfileBankSection() {
               <input
                 id="accountNumber"
                 type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 value={formData.accountNumber}
                 onChange={(e) => {
-                  setEditedAccountNo(e.target.value.replace(/\s+/g, ""));
+                  const digitsOnly = e.target.value.replace(/\D/g, "");
+                  setEditedAccountNo(digitsOnly);
                   if (errors.accountNumber) setErrors((p) => ({ ...p, accountNumber: undefined }));
                 }}
-                placeholder="Nhập số tài khoản ngân hàng"
-                className={`w-full h-11 pl-4 pr-24 rounded-xl bg-surface-card text-yale-blue font-semibold text-sm tracking-wide border shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-ocean-mist ${
-                  errors.accountNumber ? "border-functional-negative" : "border-divider-border"
-                }`}
+                placeholder="Nhập số tài khoản ngân hàng (chỉ nhập số)"
+                className={`w-full h-11 pl-4 pr-24 rounded-xl bg-surface-card dark:bg-[#1E293B] text-yale-blue dark:text-slate-100 font-semibold text-sm tracking-wide border shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-ocean-mist ${errors.accountNumber ? "border-functional-negative" : "border-divider-border dark:border-[#2E3C54]"
+                  }`}
               />
               {formData.accountNumber && (
                 <button
@@ -263,7 +255,7 @@ export function ProfileBankSection() {
               </span>
             ) : (
               <span className="text-[11px] text-text-muted">
-                Số tài khoản chính xác theo ứng dụng ngân hàng của bạn.
+                Số tài khoản chính xác theo ứng dụng ngân hàng (chỉ bao gồm chữ số 0-9).
               </span>
             )}
           </div>
@@ -283,9 +275,8 @@ export function ProfileBankSection() {
                 value={formData.accountHolder}
                 onChange={(e) => handleHolderNameChange(e.target.value)}
                 placeholder="VD: NGUYEN PHUONG LAN"
-                className={`w-full h-11 pl-10 pr-4 rounded-xl bg-hover-row/40 text-yale-blue font-bold text-sm uppercase tracking-wider border shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-ocean-mist ${
-                  errors.accountHolder ? "border-functional-negative" : "border-divider-border"
-                }`}
+                className={`w-full h-11 pl-10 pr-4 rounded-xl bg-hover-row/40 dark:bg-[#141C2E] text-yale-blue dark:text-slate-100 font-bold text-sm uppercase tracking-wider border shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-ocean-mist ${errors.accountHolder ? "border-functional-negative" : "border-divider-border dark:border-[#2E3C54]"
+                  }`}
               />
             </div>
             {errors.accountHolder ? (
@@ -324,8 +315,7 @@ export function ProfileBankSection() {
           </div>
         </form>
 
-        {/* Right: VietQR Card Preview (5 columns) */}
-        <div className="lg:col-span-5 flex flex-col items-center">
+        <div className="flex min-w-0 flex-col items-center border-t border-divider-border pt-6">
           <ProfileVietQrCard bankInfo={currentPreviewBankInfo} />
         </div>
       </div>

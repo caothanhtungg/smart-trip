@@ -35,7 +35,7 @@ const DESTINATIONS = [
 
 export function LandingMarquee() {
   return (
-    <section className="w-full py-12 bg-white/60 dark:bg-[#0A0F1D]/80 border-y border-border-hairline dark:border-[#1E2A42] overflow-hidden relative">
+    <section className="w-full py-12 bg-white/60 dark:bg-[#0A0F1D]/65 border-y border-border-hairline dark:border-[#1E2A42] overflow-hidden relative">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left min-w-0">
         <div className="flex items-center justify-center sm:justify-start gap-2 text-xs font-bold text-yale-blue dark:text-white uppercase tracking-wider max-w-full">
           <Sparkles className="w-4 h-4 text-cerulean dark:text-sky-400 shrink-0" />
@@ -49,7 +49,7 @@ export function LandingMarquee() {
 
       {/* Marquee Track 1: Banks */}
       <div className="relative w-full overflow-hidden flex items-center py-2 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-        <div className="flex shrink-0 items-center gap-4 animate-[marquee_35s_linear_infinite] hover:[animation-play-state:paused]">
+        <div className="flex shrink-0 items-center gap-4 animate-[marquee_35s_linear_infinite] motion-reduce:animate-none hover:[animation-play-state:paused]">
           {BANKS.concat(BANKS).map((bank, index) => (
             <div
               key={index}
@@ -67,37 +67,18 @@ export function LandingMarquee() {
 
       {/* Marquee Track 2: Destinations (Reverse Direction) */}
       <div className="relative w-full overflow-hidden flex items-center py-2 mt-2 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-        <div className="flex shrink-0 items-center gap-4 animate-[marquee-reverse_40s_linear_infinite] hover:[animation-play-state:paused]">
+        <div className="flex shrink-0 items-center gap-4 animate-[marquee-reverse_40s_linear_infinite] motion-reduce:animate-none hover:[animation-play-state:paused]">
           {DESTINATIONS.concat(DESTINATIONS).map((dest, index) => (
             <div
               key={index}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#141C2E] border border-border-hairline dark:border-[#24314A] text-xs font-medium text-text-body dark:text-slate-200 shadow-sm hover:border-emerald dark:hover:border-emerald-500/50 transition-colors shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#141C2E] border border-border-hairline dark:border-[#24314A] text-xs font-medium text-text-body dark:text-slate-200 shadow-sm hover:border-emerald-500/60 dark:hover:border-emerald-500/50 transition-colors shrink-0"
             >
-              <MapPin className="w-3.5 h-3.5 text-cerulean dark:text-sky-400" />
+              <MapPin className="w-3.5 h-3.5 text-cerulean dark:text-sky-400" aria-hidden="true" />
               <span className="font-semibold text-yale-blue dark:text-white">{dest}</span>
             </div>
           ))}
         </div>
       </div>
-
-      <style jsx global>{`
-        @keyframes marquee {
-          0% {
-            transform: translateX(0%);
-          }
-          100% {
-            transform: translateX(-50%);
-          }
-        }
-        @keyframes marquee-reverse {
-          0% {
-            transform: translateX(-50%);
-          }
-          100% {
-            transform: translateX(0%);
-          }
-        }
-      `}</style>
     </section>
   );
 }
