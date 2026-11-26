@@ -45,9 +45,10 @@ Các màn hình trong thiết kế Google Stitch chứa một số chi tiết n�
 
 ## 2. Tài liệu nguồn hiện có
 
-- `sodothietke/release1-usecase.drawio`: Use Case Diagram, gồm 34 use case trong 5 nhóm.
-- `sodothietke/release1-erd.dbml`: ERD Release 1 cho PostgreSQL, 11 bảng nghiệp vụ và 9 enum.
-- `sodothietke/release1-sequence.md`: 5 Sequence Diagram cùng quy tắc nghiệp vụ và test quan trọng.
+- `sodothietke/release1-usecase.drawio`: Use Case Diagram (5 trang sơ đồ gồm Tổng quan + 4 nhóm chi tiết), 40 use case trong 6 nhóm (đã cập nhật cho Release 1 Extended).
+- `sodothietke/release1-erd.dbml`: ERD Release 1 Extended cho PostgreSQL, 11 bảng nghiệp vụ và 9 enum (đồng bộ với `prisma/schema.prisma` và migrations `0001..0004`).
+- `sodothietke/release1-sequence.md`: 9 Sequence Diagram (SD1–SD9) khớp với các Route Handler thực tế, VietQR EMVCo offline, OTP, TSP 2-Opt, Supabase Proxy và AI Assistant.
+- `sodothietke/release1-architecture-and-flows.md`: Sơ đồ kiến trúc tổng thể, State Machine (`TripStatus`, `TransferStatus`, `ClaimStatus`) và Activity Diagrams các thuật toán lõi phục vụ báo cáo.
 
 Không sửa/xóa/ghi đè các tài liệu nguồn này khi chưa có sự đồng ý của người dùng.
 
