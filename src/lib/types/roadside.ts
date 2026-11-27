@@ -3,6 +3,8 @@
  * and real-time on-the-road navigation status.
  */
 
+import type { RoutingDataSource, TravelMode } from '@/lib/geo/routing-types';
+
 export type RoadsidePoiType = 'gas_station' | 'repair_shop' | 'lodging' | 'food' | 'emergency';
 
 export interface RoadsidePoi {
@@ -16,6 +18,8 @@ export interface RoadsidePoi {
   brand?: string; // e.g., 'Petrolimex', 'PVOIL', 'Honda Head', 'Cứu hộ 24/7'
   isOpen?: boolean;
   distanceKm?: number;
+  durationMinutes?: number;
+  routeSource?: RoutingDataSource;
 }
 
 export interface NavigationStatus {
@@ -28,6 +32,8 @@ export interface NavigationStatus {
   } | null;
   distanceToNextStopKm: number | null;
   estimatedMinutesToNextStop: number | null;
+  routeSource?: RoutingDataSource;
+  travelMode?: TravelMode;
   nearestGasStation: RoadsidePoi | null;
   nearestRepairShop: RoadsidePoi | null;
 }

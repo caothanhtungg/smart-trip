@@ -1,3 +1,5 @@
+import { TRAVEL_MODE_SPEED_KMH, type TravelMode } from './routing-types';
+
 /**
  * Utilities for formatting distance and travel time for on-the-road navigation.
  */
@@ -25,11 +27,23 @@ export function formatDistance(distanceKm: number): string {
 }
 
 /**
- * Estimates travel time in minutes based on distance and average road speed in Vietnam.
- * Default average speed: 40 km/h (typical for motorbike and regional car travel).
+ * Estimates travel time in minutes based on distance and travel mode (or custom speed in km/h).
+ * Defaults to driving speed (40 km/h) with 1.15x road winding factor.
  */
-export function estimateTravelTimeMinutes(distanceKm: number, speedKmH = 40): number {
+export function estimateTravelTimeMinutes(
+  distanceKm: number,
+  speedOrMode: number | TravelMode = 40
+): number {
   if (isNaN(distanceKm) || distanceKm <= 0) {
+    return 0;
+  }
+
+  const speedKmH =
+    typeof speedOrMode === 'number'
+      ? speedOrMode
+      : TRAVEL_MODE_SPEED_KMH[speedOrMode];
+
+  if (!Number.isFinite(speedKmH) || speedKmH <= 0) {
     return 0;
   }
 
