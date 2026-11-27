@@ -3,14 +3,35 @@
 import React from 'react';
 import { Fuel, Wrench, MapPin, Navigation, Phone, ExternalLink, Hotel, UtensilsCrossed, ShieldAlert } from 'lucide-react';
 import { RoadsidePoi } from '@/lib/types/roadside';
-import { formatDistance } from '@/lib/geo/roadside-format';
+import { formatDistance, formatTravelTime } from '@/lib/geo/roadside-format';
+import type { TravelMode } from '@/lib/geo/routing-types';
+
+const GOOGLE_MAPS_TRAVEL_MODES: Record<TravelMode, string> = {
+  driving: 'driving',
+  cycling: 'bicycling',
+  walking: 'walking',
+};
+
+export function buildGoogleMapsDirectionsUrl(
+  latitude: number,
+  longitude: number,
+  travelMode: TravelMode = 'driving'
+): string {
+  const gmapsMode = GOOGLE_MAPS_TRAVEL_MODES[travelMode] ?? 'driving';
+  return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}&travelmode=${gmapsMode}`;
+}
 
 interface RoadsidePoiCardProps {
   poi: RoadsidePoi;
   onFocusOnMap?: (poi: RoadsidePoi) => void;
+  travelMode?: TravelMode;
 }
 
-export default function RoadsidePoiCard({ poi, onFocusOnMap }: RoadsidePoiCardProps) {
+export default function RoadsidePoiCard({
+  poi,
+  onFocusOnMap,
+  travelMode = 'driving',
+}: RoadsidePoiCardProps) {
   let Icon = Wrench;
   let iconBg = 'bg-sky-100 text-[#1A759F]';
   let badgeStyle = 'bg-sky-50 text-sky-800 border-sky-200';
@@ -54,7 +75,11 @@ export default function RoadsidePoiCard({ poi, onFocusOnMap }: RoadsidePoiCardPr
     }
   };
 
-  const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${poi.latitude},${poi.longitude}`;
+  const googleMapsUrl = buildGoogleMapsDirectionsUrl(
+    poi.latitude,
+    poi.longitude,
+    travelMode
+  );
 
   return (
     <div className="rounded-xl border border-[#DDEBD0] bg-white p-3 shadow-sm transition hover:shadow-md">
@@ -87,9 +112,21 @@ export default function RoadsidePoiCard({ poi, onFocusOnMap }: RoadsidePoiCardPr
         </div>
 
         {poi.distanceKm !== undefined && (
-          <div className="flex items-center gap-1 shrink-0 rounded-full bg-[#F4F9EC] px-2 py-0.5 text-xs font-bold text-[#184E77] border border-[#B5E48C]">
+          <div
+            title={
+              poi.routeSource === 'osrm'
+                ? 'Khoảng cách & thời gian đường bộ thực tế (OSRM)'
+                : 'Khoảng cách ước tính (đường chim bay)'
+            }
+            className="flex items-center gap-1 shrink-0 rounded-full bg-[#F4F9EC] px-2 py-0.5 text-xs font-bold text-[#184E77] border border-[#B5E48C]"
+          >
             <Navigation className="h-3 w-3 text-[#52B69A]" />
             <span>{formatDistance(poi.distanceKm)}</span>
+            {poi.durationMinutes !== undefined && (
+              <span className="font-semibold text-[#1A759F]">
+                • {formatTravelTime(poi.durationMinutes)}
+              </span>
+            )}
           </div>
         )}
       </div>

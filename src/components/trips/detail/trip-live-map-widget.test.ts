@@ -1,8 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import * as React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
 import { calculateNavigationStatus, findNearbyRoadsidePois } from '@/lib/geo/roadside-service';
 import { formatDistance, formatTravelTime } from '@/lib/geo/roadside-format';
 import { selectLiveOverviewStops } from '@/lib/itinerary/live-overview';
-import { ItineraryItem } from '@/types/trip';
+import { ItineraryItem, TripDetailData } from '@/types/trip';
+import { TripLiveMapWidget } from './trip-live-map-widget';
+
+vi.mock('next/link', () => ({
+  default: ({ children, href, ...props }: { children: React.ReactNode; href: string }) =>
+    React.createElement('a', { href, ...props }, children),
+}));
+
+vi.mock('@/components/map/InteractiveMap', () => ({
+  default: ({ points }: { points: Array<{ title: string }> }) =>
+    React.createElement('div', { 'data-testid': 'mock-interactive-map' }, `Points:${points.length}`),
+}));
 
 describe('TripLiveMapWidget Data & HUD Synchronization Logic', () => {
   const dalatGps: [number, number] = [11.9404, 108.4583];
@@ -75,5 +88,40 @@ describe('TripLiveMapWidget Data & HUD Synchronization Logic', () => {
     const status = calculateNavigationStatus(dalatGps, filtered.remainingStops.map((s) => s.item));
     expect(status.nextStop?.id).toBe('it-2');
     expect(status.nextStop?.title).toBe('Đỉnh Langbiang');
+  });
+
+  it('renders TravelModeToggle cleanly in TripLiveMapWidget', () => {
+    const trip: TripDetailData = {
+      id: 'trip-1',
+      name: 'Khám phá Đà Lạt',
+      destination: 'Đà Lạt',
+      startDate: '2026-11-01',
+      endDate: '2026-11-03',
+      budgetAmount: 5000000,
+      status: 'ACTIVE',
+      inviteCode: 'DL2026',
+      updatedAt: '2026-10-27T00:00:00Z',
+      members: [],
+      currentMemberId: 'member-1',
+      currentRole: 'HOST',
+      plannedBudget: 5000000,
+      totalSpent: 0,
+      userSpent: 0,
+      expenseCount: 0,
+      paidActivitiesCount: 0,
+      recentExpenses: [],
+      expenses: [],
+      categoryAllocations: [],
+      itineraryItems: mockItineraryItems,
+    };
+
+    const html = renderToStaticMarkup(
+      React.createElement(TripLiveMapWidget, { trip, itineraryItems: mockItineraryItems })
+    );
+
+    expect(html).toContain('Chọn phương tiện di chuyển');
+    expect(html).toContain('Lái xe');
+    expect(html).toContain('Xe đạp');
+    expect(html).toContain('Đi bộ');
   });
 });

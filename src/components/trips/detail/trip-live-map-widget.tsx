@@ -20,11 +20,19 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import InteractiveMap, { MapPoint } from '@/components/map/InteractiveMap';
+import { TravelModeToggle } from '@/components/map/TravelModeToggle';
 import { TripDetailData, ItineraryItem } from '@/types/trip';
 import { calculateNavigationStatus, findNearbyRoadsidePois } from '@/lib/geo/roadside-service';
-import { formatDistance, formatTravelTime } from '@/lib/geo/roadside-format';
+import {
+  estimateTravelTimeMinutes,
+  formatDistance,
+  formatTravelTime,
+} from '@/lib/geo/roadside-format';
 import { getDestinationCoordinates, resolveItemCoordinates } from '@/lib/geo/destination-coords';
-import { RoadsidePoiType } from '@/lib/types/roadside';
+import { fetchRoadRoute, hydratePoisWithRoadDistances } from '@/lib/geo/routing-client';
+import type { RoadRouteResult } from '@/lib/geo/routing-types';
+import { useTravelMode } from '@/lib/geo/use-travel-mode';
+import { RoadsidePoi, RoadsidePoiType } from '@/lib/types/roadside';
 import { formatShortDayMonth, selectLiveOverviewStops } from '@/lib/itinerary/live-overview';
 import { ItemTimeStatus } from '@/lib/itinerary/date';
 import RoadsidePoiList from './RoadsidePoiList';
@@ -48,6 +56,16 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
   const [locationStatus, setLocationStatus] = useState<string | null>(null);
   const [showRoadsideList, setShowRoadsideList] = useState(false);
   const [poiCategoryFilter, setPoiCategoryFilter] = useState<'all' | RoadsidePoiType>('all');
+  const [travelMode, setTravelMode] = useTravelMode();
+  const [roadRouteState, setRoadRouteState] = useState<{
+    key: string;
+    result: RoadRouteResult;
+  } | null>(null);
+  const [loadingRouteKey, setLoadingRouteKey] = useState<string | null>(null);
+  const [hydratedPoisState, setHydratedPoisState] = useState<{
+    key: string;
+    pois: RoadsidePoi[];
+  } | null>(null);
   // Resolve local browser time on mount (and refresh every 60s) without SSR hydration drift
   const [referenceDate, setReferenceDate] = useState<Date | null>(null);
 
@@ -170,16 +188,123 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
     return calculateNavigationStatus(userLocation, coordinateStopsForNav);
   }, [userLocation, coordinateStopsForNav]);
 
-  const allRoadsidePois = useMemo(() => {
+  const poiReference = useMemo<[number, number] | null>(() => {
     const refLat = userLocation ? userLocation[0] : (mapPoints[0]?.latitude ?? defaultCenter[0]);
     const refLng = userLocation ? userLocation[1] : (mapPoints[0]?.longitude ?? defaultCenter[1]);
 
     if (refLat == null || refLng == null || isNaN(refLat) || isNaN(refLng)) {
-      return [];
+      return null;
     }
 
-    return findNearbyRoadsidePois(refLat, refLng, undefined, 60, 25);
+    return [refLat, refLng];
   }, [userLocation, mapPoints, defaultCenter]);
+
+  const baseRoadsidePois = useMemo(() => {
+    if (!poiReference) return [];
+    return findNearbyRoadsidePois(poiReference[0], poiReference[1], undefined, 60, 25);
+  }, [poiReference]);
+
+  const poiHydrationKey = useMemo(() => {
+    if (!poiReference || baseRoadsidePois.length === 0) return '';
+    return `${travelMode}:${poiReference[0].toFixed(4)},${poiReference[1].toFixed(4)}:${baseRoadsidePois
+      .map((p) => p.id)
+      .join(',')}`;
+  }, [travelMode, poiReference, baseRoadsidePois]);
+
+  useEffect(() => {
+    if (!poiReference || baseRoadsidePois.length === 0 || !poiHydrationKey) return;
+    const controller = new AbortController();
+
+    hydratePoisWithRoadDistances(poiReference, baseRoadsidePois, travelMode, {
+      signal: controller.signal,
+    })
+      .then(({ pois }) => {
+        if (!controller.signal.aborted) {
+          setHydratedPoisState({ key: poiHydrationKey, pois });
+        }
+      })
+      .catch(() => {
+        // Fallback được xử lý an toàn trong client adapter
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [poiReference, baseRoadsidePois, travelMode, poiHydrationKey]);
+
+  const allRoadsidePois = useMemo(() => {
+    if (poiHydrationKey && hydratedPoisState?.key === poiHydrationKey) {
+      return hydratedPoisState.pois;
+    }
+    return baseRoadsidePois;
+  }, [poiHydrationKey, hydratedPoisState, baseRoadsidePois]);
+
+  const routeWaypoints = useMemo<[number, number][]>(() => {
+    const pts: [number, number][] = [];
+    if (userLocation) {
+      pts.push(userLocation);
+    }
+    for (const pt of mapPoints) {
+      pts.push([pt.latitude, pt.longitude]);
+    }
+    return pts;
+  }, [userLocation, mapPoints]);
+
+  const routeKey = useMemo(
+    () =>
+      `${travelMode}:${routeWaypoints
+        .map(([lat, lng]) => `${lat.toFixed(5)},${lng.toFixed(5)}`)
+        .join(';')}`,
+    [travelMode, routeWaypoints]
+  );
+
+  useEffect(() => {
+    if (routeWaypoints.length < 2) return;
+    const controller = new AbortController();
+    let active = true;
+
+    Promise.resolve().then(() => {
+      if (active) setLoadingRouteKey(routeKey);
+    });
+
+    fetchRoadRoute(routeWaypoints, travelMode, { signal: controller.signal })
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setRoadRouteState({ key: routeKey, result });
+          setLoadingRouteKey((prev) => (prev === routeKey ? null : prev));
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setLoadingRouteKey((prev) => (prev === routeKey ? null : prev));
+        }
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [routeWaypoints, travelMode, routeKey]);
+
+  const activeRoadRoute =
+    routeWaypoints.length >= 2 && roadRouteState?.key === routeKey
+      ? roadRouteState.result
+      : null;
+  const isRouteLoading =
+    routeWaypoints.length >= 2 && loadingRouteKey === routeKey;
+
+  const hudDistanceKm =
+    userLocation && activeRoadRoute?.legs[0]
+      ? activeRoadRoute.legs[0].distanceKm
+      : navStatus.distanceToNextStopKm;
+  const hudDurationMinutes =
+    userLocation && activeRoadRoute?.legs[0]
+      ? activeRoadRoute.legs[0].durationMinutes
+      : navStatus.distanceToNextStopKm !== null
+      ? estimateTravelTimeMinutes(navStatus.distanceToNextStopKm, travelMode)
+      : null;
+  const hudRouteSource =
+    userLocation && activeRoadRoute ? activeRoadRoute.source : 'fallback';
 
   const displayedPois = useMemo(() => {
     if (poiCategoryFilter === 'all') return allRoadsidePois;
@@ -382,7 +507,13 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
             )}
           </div>
 
-          {/* GPS Button */}
+          {/* Travel Mode Switcher & GPS Button */}
+          <TravelModeToggle
+            mode={travelMode}
+            onChange={setTravelMode}
+            isLoading={isRouteLoading}
+          />
+
           {locationStatus && (
             <span className="text-[11px] text-text-muted dark:text-slate-400 hidden md:inline">
               {locationStatus}
@@ -419,34 +550,65 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
               </h4>
             </div>
 
-            {navStatus.distanceToNextStopKm !== null ? (
-              <div className="flex items-center gap-2.5">
+            {hudDistanceKm !== null ? (
+              <div className="flex items-center gap-2.5 flex-wrap">
                 <div className="flex items-center gap-1.5 rounded-xl bg-white dark:bg-slate-800/90 px-3.5 py-2 border border-border-hairline dark:border-slate-700 shadow-2xs">
                   <Navigation className="h-4 w-4 text-ocean-mist dark:text-sky-400" />
                   <div>
                     <span className="text-[10px] text-text-muted dark:text-slate-400 block leading-none font-medium">Khoảng cách</span>
                     <span className="text-sm font-bold text-yale-blue dark:text-white">
-                      {formatDistance(navStatus.distanceToNextStopKm)}
+                      {formatDistance(hudDistanceKm)}
                     </span>
                   </div>
                 </div>
 
-                {navStatus.estimatedMinutesToNextStop !== null && (
+                {hudDurationMinutes !== null && (
                   <div className="flex items-center gap-1.5 rounded-xl bg-white dark:bg-slate-800/90 px-3.5 py-2 border border-border-hairline dark:border-slate-700 shadow-2xs">
                     <Clock className="h-4 w-4 text-cerulean dark:text-sky-400" />
                     <div>
                       <span className="text-[10px] text-text-muted dark:text-slate-400 block leading-none font-medium">Thời gian ước tính</span>
                       <span className="text-sm font-bold text-yale-blue dark:text-white">
-                        {formatTravelTime(navStatus.estimatedMinutesToNextStop)}
+                        {formatTravelTime(hudDurationMinutes)}
                       </span>
                     </div>
                   </div>
                 )}
+
+                <span
+                  className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                    hudRouteSource === 'osrm'
+                      ? 'bg-[#F4F9EC] dark:bg-emerald-950/50 text-[#2E7D5B] dark:text-emerald-300 border-[#B5E48C] dark:border-emerald-700/40'
+                      : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-700/40'
+                  }`}
+                >
+                  {hudRouteSource === 'osrm' ? 'Đường bộ' : 'Ước tính chim bay'}
+                </span>
               </div>
             ) : (
-              <span className="text-xs text-text-muted dark:text-slate-300 italic">
-                Bật GPS để biết số km và thời gian di chuyển tới điểm dừng tiếp theo
-              </span>
+              <div className="flex flex-col sm:items-end gap-1">
+                {activeRoadRoute && mapPoints.length >= 2 && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-800/90 border border-border-hairline dark:border-slate-700 text-[11px] font-semibold text-yale-blue dark:text-slate-200">
+                    <Route className="w-3.5 h-3.5 text-cerulean dark:text-sky-400" />
+                    <span>
+                      Chặng còn lại ({mapPoints.length} điểm):{' '}
+                      {formatDistance(activeRoadRoute.totalDistanceKm)} •{' '}
+                      {formatTravelTime(activeRoadRoute.totalDurationMinutes)}
+                    </span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded-md text-[10px] ${
+                        activeRoadRoute.source === 'osrm'
+                          ? 'bg-[#F4F9EC] dark:bg-emerald-950/50 text-[#2E7D5B] dark:text-emerald-300'
+                          : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'
+                      }`}
+                    >
+                      {activeRoadRoute.source === 'osrm' ? 'Đường bộ' : 'Chim bay'}
+                    </span>
+                  </span>
+                )}
+                <span className="text-xs text-text-muted dark:text-slate-300 italic">
+                  Bật GPS để biết số km và thời gian di chuyển tới điểm dừng tiếp theo
+                </span>
+              </div>
             )}
           </div>
         </div>
@@ -462,6 +624,8 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
             userLocation={userLocation}
             roadsidePois={displayedPois}
             showRoute={true}
+            routeCoordinates={activeRoadRoute?.coordinates ?? null}
+            isFallbackRoute={activeRoadRoute?.source === 'fallback'}
             zoom={mapPoints.length > 0 ? 13 : 12}
             className={`w-full rounded-2xl ${hasRemainingStops ? 'h-[440px] sm:h-[500px] lg:h-[540px]' : 'h-[420px] sm:h-[480px] lg:h-[520px]'}`}
           />
@@ -653,7 +817,7 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
 
           {showRoadsideList && (
             <div className="mt-3">
-              <RoadsidePoiList pois={allRoadsidePois} />
+              <RoadsidePoiList pois={allRoadsidePois} travelMode={travelMode} />
             </div>
           )}
         </div>

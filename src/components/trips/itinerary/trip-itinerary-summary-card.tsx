@@ -5,7 +5,12 @@ import { ItineraryItem, TripExpense, TripDetailData } from "@/types/trip";
 import { TripDayInfo } from "@/lib/itinerary/date";
 import { formatVnd } from "@/lib/money/format";
 import InteractiveMap, { MapPoint } from "@/components/map/InteractiveMap";
+import { TravelModeToggle } from "@/components/map/TravelModeToggle";
 import { getDestinationCoordinates, resolveItemCoordinates } from "@/lib/geo/destination-coords";
+import { formatDistance, formatTravelTime } from "@/lib/geo/roadside-format";
+import { useTravelMode } from "@/lib/geo/use-travel-mode";
+import { fetchRoadRoute } from "@/lib/geo/routing-client";
+import type { RoadRouteResult } from "@/lib/geo/routing-types";
 
 interface TripItinerarySummaryCardProps {
   trip: TripDetailData;
@@ -22,6 +27,13 @@ export function TripItinerarySummaryCard({
   items,
   expenses,
 }: TripItinerarySummaryCardProps) {
+  const [travelMode, setTravelMode] = useTravelMode();
+  const [roadRouteState, setRoadRouteState] = React.useState<{
+    key: string;
+    result: RoadRouteResult;
+  } | null>(null);
+  const [loadingRouteKey, setLoadingRouteKey] = React.useState<string | null>(null);
+
   const currentDayInfo = tripDays.find((d) => d.dateString === selectedDate) || tripDays[0];
 
   const dayItems = React.useMemo(() => {
@@ -105,6 +117,54 @@ export function TripItinerarySummaryCard({
     return list;
   }, [dayItems, trip.destination, trip.name]);
 
+  const routeWaypoints = React.useMemo<[number, number][]>(
+    () => mapPoints.map((pt) => [pt.latitude, pt.longitude]),
+    [mapPoints]
+  );
+
+  const routeKey = React.useMemo(
+    () =>
+      `${travelMode}:${routeWaypoints
+        .map(([lat, lng]) => `${lat.toFixed(5)},${lng.toFixed(5)}`)
+        .join(";")}`,
+    [travelMode, routeWaypoints]
+  );
+
+  React.useEffect(() => {
+    if (routeWaypoints.length < 2) return;
+    const controller = new AbortController();
+    let active = true;
+
+    Promise.resolve().then(() => {
+      if (active) setLoadingRouteKey(routeKey);
+    });
+
+    fetchRoadRoute(routeWaypoints, travelMode, { signal: controller.signal })
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setRoadRouteState({ key: routeKey, result });
+          setLoadingRouteKey((prev) => (prev === routeKey ? null : prev));
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setLoadingRouteKey((prev) => (prev === routeKey ? null : prev));
+        }
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [routeWaypoints, travelMode, routeKey]);
+
+  const activeRoadRoute =
+    routeWaypoints.length >= 2 && roadRouteState?.key === routeKey
+      ? roadRouteState.result
+      : null;
+  const isRouteLoading =
+    routeWaypoints.length >= 2 && loadingRouteKey === routeKey;
+
   const defaultCenter = React.useMemo(() => {
     if (mapPoints.length > 0) {
       return [mapPoints[0].latitude, mapPoints[0].longitude] as [number, number];
@@ -120,6 +180,8 @@ export function TripItinerarySummaryCard({
           points={mapPoints}
           center={defaultCenter}
           showRoute={true}
+          routeCoordinates={activeRoadRoute?.coordinates ?? null}
+          isFallbackRoute={activeRoadRoute?.source === "fallback"}
           zoom={mapPoints.length > 0 ? 13 : 12}
           className="w-full h-full"
         />
@@ -136,6 +198,48 @@ export function TripItinerarySummaryCard({
               : `Bản đồ ${trip.destination || trip.name}`}
           </span>
         </div>
+      </div>
+
+      {/* Slim Mode Switcher & Real Road Route Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-t border-border-hairline dark:border-[#1E2A42] bg-white/95 dark:bg-[#141C2E]">
+        <div className="flex items-center gap-1.5 min-w-0">
+          {routeWaypoints.length >= 2 ? (
+            activeRoadRoute ? (
+              <>
+                <span className="text-[11px] font-bold text-yale-blue dark:text-white tabular-nums truncate">
+                  {formatDistance(activeRoadRoute.totalDistanceKm)} •{" "}
+                  {formatTravelTime(activeRoadRoute.totalDurationMinutes)}
+                </span>
+                <span
+                  className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold border ${
+                    activeRoadRoute.source === "osrm"
+                      ? "bg-[#F4F9EC] dark:bg-emerald-950/50 text-[#2E7D5B] dark:text-emerald-300 border-[#B5E48C] dark:border-emerald-700/40"
+                      : "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-700/40"
+                  }`}
+                >
+                  {activeRoadRoute.source === "osrm"
+                    ? "Đường bộ"
+                    : "Ước tính chim bay"}
+                </span>
+              </>
+            ) : (
+              <span className="text-[11px] text-text-muted dark:text-slate-400">
+                Đang tính tuyến đường...
+              </span>
+            )
+          ) : (
+            <span className="text-[11px] font-medium text-text-muted dark:text-slate-400">
+              Phương tiện di chuyển
+            </span>
+          )}
+        </div>
+
+        <TravelModeToggle
+          mode={travelMode}
+          onChange={setTravelMode}
+          isLoading={isRouteLoading}
+          compactLabels
+        />
       </div>
 
       {/* Unified 3-Metric Compact Footer */}

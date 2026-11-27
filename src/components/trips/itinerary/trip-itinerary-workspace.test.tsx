@@ -154,6 +154,10 @@ describe("Consolidated Kiểu B Itinerary Workspace", () => {
 
     expect(html).toContain("Tối ưu thứ tự");
     expect(html).toContain("2 điểm");
+    expect(html).toContain("Chọn phương tiện di chuyển");
+    expect(html).toContain("Lái xe");
+    expect(html).toContain("Xe đạp");
+    expect(html).toContain("Đi bộ");
     // Sticky bounded right map container so long left lists never stretch map vertically
     expect(html).toContain("lg:sticky lg:top-6");
     expect(html).toContain("lg:h-[400px]");

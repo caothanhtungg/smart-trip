@@ -1,6 +1,9 @@
+import * as React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { RoadsidePoi } from '@/lib/types/roadside';
 import { formatDistance } from '@/lib/geo/roadside-format';
+import RoadsidePoiCard, { buildGoogleMapsDirectionsUrl } from './RoadsidePoiCard';
 
 describe('RoadsidePoiCard Component Logic', () => {
   const mockGasPoi: RoadsidePoi = {
@@ -34,7 +37,9 @@ describe('RoadsidePoiCard Component Logic', () => {
 
   it('dispatches smart-trip:focus-map custom event on window', () => {
     const dispatchMock = vi.fn();
-    const globalContext = globalThis as unknown as { window?: { dispatchEvent: (evt: unknown) => boolean } };
+    const globalContext = globalThis as unknown as {
+      window?: { dispatchEvent: (evt: unknown) => boolean };
+    };
     globalContext.window = {
       dispatchEvent: dispatchMock,
     };
@@ -57,8 +62,37 @@ describe('RoadsidePoiCard Component Logic', () => {
     });
   });
 
-  it('generates accurate google maps directions link', () => {
-    const expectedUrl = `https://www.google.com/maps/dir/?api=1&destination=${mockRepairPoi.latitude},${mockRepairPoi.longitude}`;
-    expect(expectedUrl).toBe('https://www.google.com/maps/dir/?api=1&destination=11.9421,108.4612');
+  it('generates accurate google maps directions link with travelmode mapping', () => {
+    expect(buildGoogleMapsDirectionsUrl(mockRepairPoi.latitude, mockRepairPoi.longitude)).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=11.9421,108.4612&travelmode=driving'
+    );
+    expect(
+      buildGoogleMapsDirectionsUrl(mockRepairPoi.latitude, mockRepairPoi.longitude, 'cycling')
+    ).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=11.9421,108.4612&travelmode=bicycling'
+    );
+    expect(
+      buildGoogleMapsDirectionsUrl(mockRepairPoi.latitude, mockRepairPoi.longitude, 'walking')
+    ).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=11.9421,108.4612&travelmode=walking'
+    );
+  });
+
+  it('renders road distance, estimated duration, and travelmode link in RoadsidePoiCard', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(RoadsidePoiCard, {
+        poi: {
+          ...mockRepairPoi,
+          distanceKm: 3.2,
+          durationMinutes: 8,
+          routeSource: 'osrm',
+        },
+        travelMode: 'cycling',
+      })
+    );
+
+    expect(html).toContain('3.2 km');
+    expect(html).toContain('~8 phút');
+    expect(html).toContain('travelmode=bicycling');
   });
 });

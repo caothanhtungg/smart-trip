@@ -33,6 +33,8 @@ const STRICT_KEY_LABELS: Record<string, string> = {
 };
 import { useToast } from "@/components/ui/toast";
 import { extractOptimizeErrorMessage } from "@/components/itinerary/RouteOptimizationBar";
+import { useTravelMode } from "@/lib/geo/use-travel-mode";
+import { formatTravelTime } from "@/lib/geo/roadside-format";
 import { TripDaySwitcher } from "./trip-day-switcher";
 import { TripItineraryTimeline } from "./trip-itinerary-timeline";
 import { TripItinerarySummaryCard } from "./trip-itinerary-summary-card";
@@ -60,6 +62,7 @@ export function TripItineraryTab() {
     handleOpenAddExpenseForItinerary,
   } = useTripSession();
   const { toast } = useToast();
+  const [travelMode] = useTravelMode();
 
   // Generate list of days based on trip start and end date
   const tripDays = React.useMemo(() => {
@@ -257,7 +260,7 @@ export function TripItineraryTab() {
       const res = await fetch(`/api/trips/${sessionTrip.id}/itinerary/optimize`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dayDate: selectedDate }),
+        body: JSON.stringify({ dayDate: selectedDate, mode: travelMode }),
       });
 
       const json = await res.json();
@@ -265,11 +268,31 @@ export function TripItineraryTab() {
         throw new Error(extractOptimizeErrorMessage(json));
       }
 
+      const rawDist = res.headers.get("X-Route-Distance-Km");
+      const rawMinutes = res.headers.get("X-Route-Duration-Minutes");
+      const routeSource = res.headers.get("X-Route-Source");
+      const distKm = rawDist !== null ? Number(rawDist) : NaN;
+      const minutes = rawMinutes !== null ? Number(rawMinutes) : NaN;
+
       await refetchItinerary();
-      toast(
-        `Đã tối ưu thứ tự ${dayItems.length} điểm dừng theo tuyến đường ngắn nhất!`,
-        "success"
-      );
+
+      if (Number.isFinite(distKm) && distKm > 0) {
+        const durationPart =
+          Number.isFinite(minutes) && minutes > 0
+            ? ` • ${formatTravelTime(Math.round(minutes))}`
+            : "";
+        const sourcePart =
+          routeSource === "osrm" ? " · đường bộ" : " · ước tính";
+        toast(
+          `Đã tối ưu thứ tự ${dayItems.length} điểm dừng (${distKm.toFixed(1)} km${durationPart}${sourcePart})!`,
+          "success"
+        );
+      } else {
+        toast(
+          `Đã tối ưu thứ tự ${dayItems.length} điểm dừng theo tuyến đường ngắn nhất!`,
+          "success"
+        );
+      }
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "Lỗi khi tối ưu lộ trình, vui lòng thử lại sau";

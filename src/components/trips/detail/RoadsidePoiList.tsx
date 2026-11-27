@@ -3,18 +3,21 @@
 import React, { useState, useMemo } from 'react';
 import { Fuel, Wrench, Layers, Hotel, UtensilsCrossed } from 'lucide-react';
 import { RoadsidePoi, RoadsidePoiType } from '@/lib/types/roadside';
+import type { TravelMode } from '@/lib/geo/routing-types';
 import RoadsidePoiCard from './RoadsidePoiCard';
 
 interface RoadsidePoiListProps {
   pois: RoadsidePoi[];
   onFocusOnMap?: (poi: RoadsidePoi) => void;
   isLoading?: boolean;
+  travelMode?: TravelMode;
 }
 
 export default function RoadsidePoiList({
   pois,
   onFocusOnMap,
   isLoading = false,
+  travelMode = 'driving',
 }: RoadsidePoiListProps) {
   const [selectedFilter, setSelectedFilter] = useState<'all' | RoadsidePoiType>('all');
 
@@ -115,7 +118,12 @@ export default function RoadsidePoiList({
       ) : (
         <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
           {filteredPois.map((poi) => (
-            <RoadsidePoiCard key={poi.id} poi={poi} onFocusOnMap={onFocusOnMap} />
+            <RoadsidePoiCard
+              key={poi.id}
+              poi={poi}
+              onFocusOnMap={onFocusOnMap}
+              travelMode={travelMode}
+            />
           ))}
         </div>
       )}
