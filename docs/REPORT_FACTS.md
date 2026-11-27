@@ -16,9 +16,9 @@ Căn cứ đối chiếu: Tệp `PROJECT_CONTEXT.md` (phiên bản cập nhật 
 | 1 | **Đăng nhập Email / Mật khẩu & OTP** | Sử dụng Better Auth cho email/mật khẩu kết hợp 2 route handler tùy biến gửi/xác thực OTP 6 số lưu trong DB | `better-auth`, native `fetch` (gọi Resend REST API, không cài SDK) | `src/app/api/auth/send-otp/route.ts`<br>`src/app/api/auth/verify-otp/route.ts`<br>`src/lib/auth/otp-store.ts`<br>`src/lib/email/resend-service.ts`<br>`src/app/(public)/login/page.tsx` | Commit `49df007` (06/11/2026) |
 | 2 | **Cẩm nang 26 danh thắng Việt Nam** | Trang tra cứu 26 danh lam thắng cảnh 3 miền kèm lịch trình 3N2Đ, dự toán kinh phí, ẩm thực, bộ sưu tập ảnh Unsplash | Không có gói ngoài (dữ liệu tĩnh trong mã nguồn) | `src/app/(app)/guides/page.tsx`<br>`src/lib/guides/guide-data.ts`<br>`src/lib/guides/guide-utils.ts`<br>`src/components/guides/GuideCard.tsx`<br>`src/components/guides/GuideDetailModal.tsx` | Commit `49df007` (06/11/2026) |
 | 3 | **Dự báo thời tiết (Open-Meteo)** | Tích hợp gọi API Open-Meteo theo tọa độ GPS của điểm dừng trong lịch trình, hiển thị nhiệt độ và cảnh báo thời tiết bất lợi | Native `fetch` gọi `https://api.open-meteo.com/v1/forecast` | `src/lib/geo/weather.ts`<br>`src/components/itinerary/WeatherBadge.tsx`<br>`src/app/api/trips/[id]/itinerary/route.ts` | Commits `3a7002f`, `d3c730f`, `c090f67`, `3310fc7` (27/10/2026) |
-| 4 | **Tối ưu lộ trình (TSP 2-Opt)** | Tính khoảng cách mặt cầu Haversine và áp dụng thuật toán 2-Opt Heuristic sắp xếp thứ tự điểm đến trong ngày | Thuật toán tự phát triển | `src/lib/geo/distance.ts`<br>`src/app/api/trips/[id]/itinerary/optimize/route.ts`<br>`src/components/itinerary/RouteOptimizationBar.tsx` | Commits `3a7002f`, `c090f67` (27/10/2026) |
-| 5 | **Bản đồ tương tác Leaflet** | Hiển thị bản đồ OpenStreetMap, vẽ polyline nối điểm đến, popup danh thắng | `leaflet`, `@types/leaflet` | `src/components/map/TripLeafletMap.tsx`<br>`src/components/trips/discovery/DiscoveryMap.tsx` | Commits `69b2047`, `4f2c590` (27/10/2026) |
-| 6 | **Điểm cứu hộ & Cây xăng (Roadside POI)** | Tra cứu cây xăng, tiệm sửa xe trong bán kính gần điểm lịch trình | Thuật toán không gian nội bộ | `src/lib/geo/roadside-service.ts`<br>`src/lib/geo/roadside-format.ts`<br>`src/components/trips/detail/RoadsidePoiCard.tsx` | Commits `6743775`, `0784bf7`, `25eee94`, `6556af0`, `1786ba0` (27/10/2026) |
+| 4 | **Tối ưu lộ trình (TSP 2-Opt) & Định tuyến đường bộ** | Sử dụng ma trận khoảng cách đường bộ OSRM (FOSSGIS) cho 3 phương tiện (`driving`, `cycling`, `walking`) kết hợp thuật toán Nearest Neighbor + 2-Opt và fallback Haversine | Native `fetch`, thuật toán tự phát triển | `src/lib/geo/osrm-routing.ts`<br>`src/lib/geo/routing-fallback.ts`<br>`src/lib/geo/distance.ts`<br>`src/app/api/routing/route.ts`<br>`src/app/api/trips/[id]/itinerary/optimize/route.ts` | Commits `3a7002f`, `08d2c00`, `21d9110` (10–11/2026) |
+| 5 | **Bản đồ tương tác Leaflet & Đường dẫn thực tế** | Hiển thị bản đồ OpenStreetMap, vẽ polyline bám đường bộ từ `/api/routing`, bộ chuyển phương tiện gọn (`TravelModeToggle`) | `leaflet`, `@types/leaflet` | `src/components/map/TripLeafletMap.tsx`<br>`src/components/map/TravelModeToggle.tsx`<br>`src/components/trips/itinerary/trip-itinerary-summary-card.tsx` | Commits `69b2047`, `ca3a0ce`, `2673e81` (10–11/2026) |
+| 6 | **Điểm cứu hộ & Cây xăng (Roadside POI)** | Tra cứu cây xăng, tiệm sửa xe trong bán kính gần điểm lịch trình và nạp hàng loạt cự ly/ETA đường bộ qua `/table` OSRM | Thuật toán không gian nội bộ & OSRM `/table` | `src/lib/geo/roadside-service.ts`<br>`src/lib/geo/routing-client.ts`<br>`src/components/trips/detail/RoadsidePoiCard.tsx`<br>`src/components/trips/detail/trip-live-map-widget.tsx` | Commits `6743775`, `2673e81` (10–11/2026) |
 | 7 | **Trợ lý du lịch AI (AI Assistant)** | Gợi ý lịch trình, địa điểm với bộ intent engine cục bộ và fallback sang Gemini API | Native `fetch` | `src/lib/ai/local-travel-engine.ts`<br>`src/lib/ai/travel-assistant-service.ts`<br>`src/app/api/ai/assistant/route.ts`<br>`src/app/api/trips/[id]/ai-assistant/route.ts` | Commits `060d4e4`, `d191149`, `4317645`, `1e7ce62`, `82079ca` (27/10/2026) |
 | 8 | **Chế độ giao diện tối (Dark Mode)** | Quản lý theme sáng/tối qua Context và class CSS | Không có gói ngoài | `src/lib/theme/theme-context.tsx`<br>`src/app/globals.css` | Commit `49df007` (06/11/2026) |
 | 9 | **Bảo vệ qua Cloudflare & CSP** | Nhận diện IP người dùng qua header `cf-connecting-ip`, cấu hình CSP và HSTS 6 tháng | Next.js configuration | `next.config.ts`<br>`src/lib/api/rate-limit.ts` | Commit `49df007` (06/11/2026) |
@@ -28,9 +28,9 @@ Căn cứ đối chiếu: Tệp `PROJECT_CONTEXT.md` (phiên bản cập nhật 
 ### 2. Tình trạng phê duyệt Release 1 Extended
 Nguồn đối chiếu: `PROJECT_CONTEXT.md` mục **"Release 1 Extended — đã duyệt"**.
 
-- **Đã được duyệt:** Google OAuth, Email/Mật khẩu + OTP, Cẩm nang/Khám phá, Dark Mode, Roadside POI, Trợ lý AI, Open-Meteo và TSP 2-Opt.
+- **Đã được duyệt:** Google OAuth, Email/Mật khẩu + OTP, Cẩm nang/Khám phá, Dark Mode, Roadside POI, Trợ lý AI, Open-Meteo, TSP 2-Opt và định tuyến đường bộ OSRM đa phương tiện.
 - **Vẫn ngoài phạm vi:** SMS/2FA/số điện thoại, đa ngôn ngữ, đa tiền tệ, biểu đồ thống kê, Trip Wallet, OCR hóa đơn tự động và xuất Excel.
-- **Giới hạn tuyên bố:** AI, cẩm nang, Roadside POI và dự báo thời tiết chỉ là thông tin tham khảo; hạ tầng Cloudflare/WAF, dịch vụ email, Gemini quota, database/storage production là **KHÔNG XÁC MINH** nếu không có bằng chứng triển khai bên ngoài repository.
+- **Giới hạn tuyên bố:** AI, cẩm nang, Roadside POI, định tuyến OSRM và dự báo thời tiết chỉ là thông tin tham khảo; hạ tầng Cloudflare/WAF, dịch vụ email, Gemini quota, database/storage production là **KHÔNG XÁC MINH** nếu không có bằng chứng triển khai bên ngoài repository.
 
 ---
 
@@ -40,9 +40,9 @@ Các điểm từng mâu thuẫn đã được giải quyết bằng quyết đ�
 
 1. **Xác thực và OTP:** Better Auth hỗ trợ Google OAuth và Email/Mật khẩu; đăng ký email dùng OTP 6 chữ số lưu trong database. `otp-store` áp dụng SHA-256, `timingSafeEqual`, TTL, giới hạn lần thử, one-time use và rate limit PostgreSQL.
 2. **Khám phá/Cẩm nang, Dark Mode, Roadside POI và AI Assistant:** là phạm vi chính thức của Release 1 Extended. AI dùng Gemini khi có khóa server-side và fallback engine cục bộ khi không có khóa hoặc dịch vụ lỗi; không mô tả đầu ra là dữ liệu thời gian thực đã được bảo đảm.
-3. **Thời tiết và tối ưu lộ trình:** Open-Meteo và heuristic TSP 2-Opt hỗ trợ lập kế hoạch. Không tuyên bố dữ liệu giao thông/ETA thời gian thực, tối ưu đa phương tiện hoặc tính chính xác giao dịch của dữ liệu bên thứ ba.
-4. **Chỉ số kiểm thử:** không ghi coverage nếu không có báo cáo coverage. Kết quả release gate hiện hành là `126` test files và `1.400` tests, ghi tại mục B.4.
-5. **API catalog:** tài liệu phải phản ánh route thật; cẩm nang/thời tiết không có route riêng nếu thực tế dùng static data hoặc thư viện nội bộ. `/api/ai/assistant` yêu cầu xác thực và áp dụng rate limit theo user lẫn IP.
+3. **Thời tiết và định tuyến/tối ưu lộ trình:** Open-Meteo, OSRM (FOSSGIS) cho 3 phương tiện (`driving`, `cycling`, `walking`) kèm fallback Haversine và heuristic TSP 2-Opt hỗ trợ lập kế hoạch. Không tuyên bố dữ liệu tình trạng tắc đường trực tiếp (live traffic) hoặc tính chính xác giao dịch của dữ liệu bên thứ ba.
+4. **Chỉ số kiểm thử:** không ghi coverage nếu không có báo cáo coverage. Kết quả release gate hiện hành là `142` test files và `1,506` tests, ghi tại mục B.4.
+5. **API catalog:** tài liệu phải phản ánh route thật; cẩm nang/thời tiết không có route riêng nếu thực tế dùng static data hoặc thư viện nội bộ. `/api/ai/assistant` và `/api/routing` đều yêu cầu xác thực và áp dụng rate limit theo user lẫn IP.
 
 ---
 
@@ -70,9 +70,9 @@ Các số liệu dưới đây được chụp trực tiếp từ việc thực 
 - **Lệnh thực thi:** `npm test` (`vitest run`)
 - **Mã thoát (Exit Code):** `0`
 - **Kết quả đo đạc thực tế:**
-  - **Số tệp kiểm thử (Test Files):** `126 passed (126)`.
-  - **Tổng số ca kiểm thử (Tests):** `1,400 passed (1,400)`.
-  - **Thời gian thực thi:** `13.67s` trong lần release verification ngày 18/11/2026 (phụ thuộc tải CPU/môi trường).
+  - **Số tệp kiểm thử (Test Files):** `142 passed (142)`.
+  - **Tổng số ca kiểm thử (Tests):** `1,506 passed (1,506)`.
+  - **Thời gian thực thi:** `11.52s` trong lần xác minh ngày 27/11/2026 (phụ thuộc tải CPU/môi trường).
   - **Kiểm thử dựa trên thuộc tính (Property-based tests):**
     - `computeEqualShares`: kiểm thử 2.000 trường hợp ngẫu nhiên về chia đều và bảo toàn số dư chia theo `join_order`.
     - `computeItemizedShares`: kiểm thử 1.000 trường hợp hóa đơn chia theo món ngẫu nhiên.
@@ -81,7 +81,7 @@ Các số liệu dưới đây được chụp trực tiếp từ việc thực 
 #### e. Biên dịch bản đóng gói Production (Next.js Build)
 - **Lệnh thực thi:** `npm run build` (`prisma generate && next build`)
 - **Mã thoát (Exit Code):** `0`
-- **Thời gian biên dịch:** ~12.5 giây.
+- **Thời gian biên dịch:** ~13.1 giây (`Compiled successfully in 13.1s`).
 - **Danh sách Route được tạo ra trong bản build:**
   - **Trang tĩnh (Static - ○):**
     - `/` (Trang chủ)
@@ -100,7 +100,7 @@ Các số liệu dưới đây được chụp trực tiếp từ việc thực 
     - `/trips/[id]/settlement` (Chốt sổ & thanh toán nợ)
   - **Proxy Middleware (ƒ):**
     - `src/proxy.ts` (Bảo vệ phiên đăng nhập và định tuyến an toàn)
-  - **30 API Route Handlers (Dynamic - ƒ):** Chi tiết tại Mục C.
+  - **34 API Route Handlers (Dynamic - ƒ):** Chi tiết tại Mục C.
 
 ---
 
@@ -155,7 +155,7 @@ Nguồn trích xuất: Phân tích trực tiếp từ output thực thi Vitest t
 
 ## C. DANH MỤC API THỰC TẾ (API CATALOG)
 
-### 7. Quét toàn bộ 30 tệp `src/app/api/**/route.ts`
+### 7. Quét toàn bộ 34 tệp `src/app/api/**/route.ts`
 
 | STT | Phương thức | Đường dẫn API Route | Đối tượng được gọi | Cơ chế & Vị trí kiểm tra quyền | Schema Zod xác thực dữ liệu | Rate Limit (PostgreSQL) |
 | :---: | :--- | :--- | :--- | :--- | :--- | :---: |
@@ -166,29 +166,33 @@ Nguồn trích xuất: Phân tích trực tiếp từ output thực thi Vitest t
 | 5 | `GET` | `/api/invites/[code]` | Công khai | Không yêu cầu đăng nhập | `Base31` 12 ký tự | 30 lần / 60s (theo IP) |
 | 6 | `POST` | `/api/invites/[code]/join` | Đã đăng nhập | `requireAuth` | `Base31` 12 ký tự | Không |
 | 7 | `GET, PATCH` | `/api/me` | Đã đăng nhập | `requireAuth` | `UpdateCurrentUserProfileSchema` | Không |
-| 8 | `GET` | `/api/me/qr` | Đã đăng nhập | `requireAuth` | Không có body | Không |
-| 9 | `GET, POST` | `/api/trips` | Đã đăng nhập | `requireAuth` | `CreateTripSchema` | Không |
-| 10 | `GET, PATCH` | `/api/trips/[id]` | Trưởng nhóm / Thành viên | `requireTripMembership` (PATCH yêu cầu `HOST`) | `UpdateTripSchema` | Không |
-| 11 | `POST` | `/api/trips/[id]/ai-assistant` | Thành viên chuyến đi | `requireTripMembership` | `AIAssistantRequestSchema` | 15 lần / 60s (theo User) |
-| 12 | `POST` | `/api/trips/[id]/archive` | Trưởng nhóm | `requireTripMembership(HOST)` | Không có body | Không |
-| 13 | `GET, POST` | `/api/trips/[id]/claims` | GET: Trưởng nhóm; POST: Người có tài khoản | `requireTripMembership(HOST)` (GET) / `requireAuth` (POST) | `CreateClaimSchema` | Không |
-| 14 | `POST, PATCH`| `/api/trips/[id]/claims/[claimId]/decision` | Trưởng nhóm | `requireTripMembership(HOST)` | `DecideClaimSchema` | Không |
-| 15 | `GET, POST` | `/api/trips/[id]/expenses` | Thành viên chuyến đi | `requireTripMembership` | `CreateExpenseApiSchema` | Không |
-| 16 | `PATCH, DELETE` | `/api/trips/[id]/expenses/[expenseId]` | Người tạo / Trưởng nhóm | `requireTripMembership` + kiểm tra quyền sở hữu | `UpdateExpenseApiSchema` | Không |
-| 17 | `GET, POST` | `/api/trips/[id]/itinerary` | Thành viên chuyến đi | `requireTripMembership` | `CreateItineraryItemSchema` | Không |
-| 18 | `POST` | `/api/trips/[id]/itinerary/optimize` | Thành viên chuyến đi | `requireTripMembership` | `OptimizeItinerarySchema` | Không |
-| 19 | `PATCH, DELETE` | `/api/trips/[id]/itinerary/[itemId]` | Thành viên chuyến đi | `requireTripMembership` | `UpdateItineraryItemSchema` | Không |
-| 20 | `GET, POST` | `/api/trips/[id]/members` | GET: Thành viên; POST: Trưởng nhóm | `requireTripMembership` (POST yêu cầu `HOST`) | `CreateGuestMemberSchema` | Không |
-| 21 | `PATCH, DELETE` | `/api/trips/[id]/members/[memberId]` | Trưởng nhóm | `requireTripMembership(HOST)` | `UpdateGuestMemberSchema` | Không |
-| 22 | `POST` | `/api/trips/[id]/receipts` | Thành viên chuyến đi | `requireTripMembership` | Magic Bytes validation (file binary) | Không |
-| 23 | `GET` | `/api/trips/[id]/receipts/[fileId]` | Thành viên chuyến đi | `requireTripMembership` | Kiểm tra UUID `fileId` | Không |
-| 24 | `POST` | `/api/trips/[id]/rotate-invite` | Trưởng nhóm | `requireTripMembership(HOST)` | Không có body | Không |
-| 25 | `GET, POST` | `/api/trips/[id]/settlement` | GET: Thành viên; POST: Trưởng nhóm | `requireTripMembership` (POST yêu cầu `HOST`) | `SettlementQuerySchema` | Không |
-| 26 | `POST` | `/api/trips/[id]/settlement/reopen` | Trưởng nhóm | `requireTripMembership(HOST)` | Không có body | Không |
-| 27 | `GET, PATCH` | `/api/trips/[id]/transfers/[transferId]` | Thành viên chuyến đi | `requireTripMembership` | `UpdateTransferInputSchema` | Không |
-| 28 | `POST` | `/api/trips/[id]/transfers/[transferId]/confirm` | Trưởng nhóm / Người nhận | `requireTripMembership` | Không có body | Không |
-| 29 | `POST` | `/api/trips/[id]/transfers/[transferId]/mark-paid` | Người nợ trong giao dịch | `requireTripMembership` | `PaymentMethodSchema` | Không |
-| 30 | `GET` | `/api/trips/[id]/transfers/[transferId]/payment-info` | Thành viên chuyến đi | `requireTripMembership` | Không có body | Không |
+| 8 | `POST` | `/api/me/login-methods/send-otp` | Đã đăng nhập | `requireAuth` | Không có body | 3 lần / 10m (`userId + IP`) |
+| 9 | `POST` | `/api/me/login-methods/set-password` | Đã đăng nhập | `requireAuth` | Kiểm tra mật khẩu trong handler | Không |
+| 10 | `POST` | `/api/me/login-methods/verify-otp` | Đã đăng nhập | `requireAuth` | OTP 6 số trong handler | Không |
+| 11 | `GET` | `/api/me/qr` | Đã đăng nhập | `requireAuth` | Không có body | Không |
+| 12 | `POST` | `/api/routing` | Đã đăng nhập | `requireAuth` | `RoutingRequestSchema` | 30 lần / 60s (user), 60 lần / 60s (IP) |
+| 13 | `GET, POST` | `/api/trips` | Đã đăng nhập | `requireAuth` | `CreateTripSchema` | Không |
+| 14 | `GET, PATCH` | `/api/trips/[id]` | Trưởng nhóm / Thành viên | `requireTripMembership` (PATCH yêu cầu `HOST`) | `UpdateTripSchema` | Không |
+| 15 | `POST` | `/api/trips/[id]/ai-assistant` | Thành viên chuyến đi | `requireTripMembership` | `AIAssistantRequestSchema` | 15 lần / 60s (theo User) |
+| 16 | `POST` | `/api/trips/[id]/archive` | Trưởng nhóm | `requireTripMembership(HOST)` | Không có body | Không |
+| 17 | `GET, POST` | `/api/trips/[id]/claims` | GET: Trưởng nhóm; POST: Người có tài khoản | `requireTripMembership(HOST)` (GET) / `requireAuth` (POST) | `CreateClaimSchema` | Không |
+| 18 | `POST, PATCH`| `/api/trips/[id]/claims/[claimId]/decision` | Trưởng nhóm | `requireTripMembership(HOST)` | `DecideClaimSchema` | Không |
+| 19 | `GET, POST` | `/api/trips/[id]/expenses` | Thành viên chuyến đi | `requireTripMembership` | `CreateExpenseApiSchema` | Không |
+| 20 | `PATCH, DELETE` | `/api/trips/[id]/expenses/[expenseId]` | Người tạo / Trưởng nhóm | `requireTripMembership` + kiểm tra quyền sở hữu | `UpdateExpenseApiSchema` | Không |
+| 21 | `GET, POST` | `/api/trips/[id]/itinerary` | Thành viên chuyến đi | `requireTripMembership` | `CreateItineraryItemSchema` | Không |
+| 22 | `POST` | `/api/trips/[id]/itinerary/optimize` | Thành viên chuyến đi | `requireTripMembership` | `OptimizeItinerarySchema` | 15 lần / 60s (theo user) |
+| 23 | `PATCH, DELETE` | `/api/trips/[id]/itinerary/[itemId]` | Thành viên chuyến đi | `requireTripMembership` | `UpdateItineraryItemSchema` | Không |
+| 24 | `GET, POST` | `/api/trips/[id]/members` | GET: Thành viên; POST: Trưởng nhóm | `requireTripMembership` (POST yêu cầu `HOST`) | `CreateGuestMemberSchema` | Không |
+| 25 | `PATCH, DELETE` | `/api/trips/[id]/members/[memberId]` | Trưởng nhóm | `requireTripMembership(HOST)` | `UpdateGuestMemberSchema` | Không |
+| 26 | `POST` | `/api/trips/[id]/receipts` | Thành viên chuyến đi | `requireTripMembership` | Magic Bytes validation (file binary) | Không |
+| 27 | `GET` | `/api/trips/[id]/receipts/[fileId]` | Thành viên chuyến đi | `requireTripMembership` | Kiểm tra UUID `fileId` | Không |
+| 28 | `POST` | `/api/trips/[id]/rotate-invite` | Trưởng nhóm | `requireTripMembership(HOST)` | Không có body | Không |
+| 29 | `GET, POST` | `/api/trips/[id]/settlement` | GET: Thành viên; POST: Trưởng nhóm | `requireTripMembership` (POST yêu cầu `HOST`) | `SettlementQuerySchema` | Không |
+| 30 | `POST` | `/api/trips/[id]/settlement/reopen` | Trưởng nhóm | `requireTripMembership(HOST)` | Không có body | Không |
+| 31 | `GET, PATCH` | `/api/trips/[id]/transfers/[transferId]` | Thành viên chuyến đi | `requireTripMembership` | `UpdateTransferInputSchema` | Không |
+| 32 | `POST` | `/api/trips/[id]/transfers/[transferId]/confirm` | Trưởng nhóm / Người nhận | `requireTripMembership` | Không có body | Không |
+| 33 | `POST` | `/api/trips/[id]/transfers/[transferId]/mark-paid` | Người nợ trong giao dịch | `requireTripMembership` | `PaymentMethodSchema` | Không |
+| 34 | `GET` | `/api/trips/[id]/transfers/[transferId]/payment-info` | Thành viên chuyến đi | `requireTripMembership` | Không có body | Không |
 
 #### So sánh với bảng API trong `README.md`:
 - **Chỗ SAI/THỪA trong README.md:**
@@ -314,6 +318,8 @@ ORDER BY relname;
      - `GET /api/invites/[code]`: `invite:lookup:ip:${ip}` (30 lần / 60s).
      - `POST /api/ai/assistant`: `ai:assistant:ip:${ip}` (10 lần / 60s).
      - `POST /api/trips/[id]/ai-assistant`: `ai:trip:${tripId}:user:${userId}` (15 lần / 60s).
+     - `POST /api/routing`: `routing:user:${userId}` (30 lần / 60s); `routing:ip:${ip}` (60 lần / 60s).
+     - `POST /api/trips/[id]/itinerary/optimize`: `optimize:user:${userId}` (15 lần / 60s).
    - **Xác thực Client IP an toàn:** Trích xuất qua `getClientIp()`. Chỉ chấp nhận các header trong whitelist (`cf-connecting-ip`, `x-real-ip`, `x-forwarded-for`) nếu được chỉ định rõ trong biến môi trường `TRUSTED_CLIENT_IP_HEADER`. Nếu thiếu hoặc sai, tự động fallback về `127.0.0.1` chống IP Spoofing.
 2. **Cấu hình Cookie:**
    - File cấu hình: `src/lib/auth.ts` (dòng 63–75).
@@ -369,6 +375,9 @@ ORDER BY relname;
    - Điều kiện sử dụng: Miễn phí cho mục đích phi thương mại (dưới 10.000 lượt gọi/ngày, không yêu cầu API Key).
    - Giấy phép: Dữ liệu mở theo chuẩn **Creative Commons Attribution 4.0 International (CC BY 4.0)**.
    - **Hiện trạng ghi nguồn trên giao diện:** Trên giao diện hiển thị thời tiết của ứng dụng (`src/components/itinerary/WeatherBadge.tsx`), **HIỆN TẠI CHƯA CÓ** dòng hiển thị ghi công kèm liên kết trỏ về `https://open-meteo.com/` theo đúng điều khoản CC BY 4.0 (mới chỉ ghi nhận trong ghi chú mã nguồn).
+5. **Dịch vụ định tuyến đường bộ OSRM (FOSSGIS / OpenStreetMap):**
+   - Nguồn khai báo: `src/lib/geo/osrm-routing.ts` (gọi các instance công cộng của FOSSGIS: `https://routing.openstreetmap.de/routed-car`, `routed-bike`, `routed-foot` tương ứng với 3 chế độ `driving`, `cycling`, `walking`) thông qua proxy xác thực `POST /api/routing`.
+   - Cơ chế dự phòng: Tự động degrade sang ước tính Haversine (`src/lib/geo/routing-fallback.ts`) khi máy chủ OSRM lỗi hoặc vượt timeout (4.5 giây) và gắn nhãn nguồn (`Đường bộ` vs `Ước tính chim bay`) trực tiếp trên giao diện.
 
 ---
 
@@ -415,8 +424,8 @@ ORDER BY relname;
    - Áp dụng giải thuật **Greedy Bipartite Matching** (ghép con nợ lớn nhất với chủ nợ lớn nhất, deterministic tie-break theo ID).
    - *Hạn chế:* Đây là thuật toán heuristic giải bài toán Minimum Cash Flow Problem (bài toán quy về Subset Sum thuộc lớp NP-hard). Thuật toán đảm bảo tính đúng đắn bảo toàn tổng nợ ($\sum \text{Net} = 0$), nhưng **không cam kết luôn đạt số lượng giao dịch tối thiểu tuyệt đối** trong mọi trường hợp (ví dụ: các nhóm con độc lập có tổng bù trừ bằng 0).
 2. **Thuật toán tối ưu hóa hành trình (TSP 2-Opt):**
-   - Sử dụng giải thuật hoán đổi cạnh **2-Opt Heuristic**.
-   - *Hạn chế:* Thuật toán chỉ hội tụ ở nghiệm **tối ưu cục bộ (Local Optimum)**, không đảm bảo tìm được lộ trình ngắn nhất toàn cục (Global Optimum). Ngoài ra, khoảng cách giữa các điểm tính bằng đường chim bay (công thức Haversine trên mặt cầu Trái Đất), **chưa tính đến địa hình đường bộ thực tế**, đường đèo núi, đường một chiều hoặc tình trạng tắc đường thời gian thực.
+   - Sử dụng giải thuật Nearest Neighbor + hoán đổi cạnh **2-Opt Heuristic** trên ma trận khoảng cách đường bộ OSRM (`driving`, `cycling`, `walking`), kèm fallback Haversine khi OSRM lỗi hoặc timeout.
+   - *Hạn chế:* Thuật toán chỉ hội tụ ở nghiệm **tối ưu cục bộ (Local Optimum)**, không đảm bảo tìm được lộ trình ngắn nhất toàn cục (Global Optimum). Hệ thống sử dụng dữ liệu đường bộ tĩnh OpenStreetMap nên **chưa tính đến tình trạng ùn tắc giao thông, đóng đường tạm thời hoặc tai nạn thời gian thực**.
 3. **Phân bổ phụ phí hóa đơn (Surcharge):**
    - Phụ phí (thuế VAT, phí phục vụ) được chia đều cho tất cả những thành viên có ít nhất 1 món ăn trong hóa đơn đó (`join_order` nhận 1 đồng dư).
    - *Hạn chế:* Chưa hỗ trợ phân bổ phụ phí theo **tỷ lệ phần trăm giá trị món ăn** mà từng cá nhân đã sử dụng.

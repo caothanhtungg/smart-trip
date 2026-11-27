@@ -26,8 +26,8 @@
 
 ## Tính năng chính
 
-- **Lịch trình & Lộ trình hợp nhất:** Lập kế hoạch theo từng ngày trên bố cục hai cột cùng bản đồ Leaflet, gợi ý địa điểm theo điểm đến và tối ưu thứ tự tham quan bằng thuật toán TSP 2-Opt.
-- **Tổng quan chuyến đi theo ngày:** Tự động lọc chặng di chuyển chưa hoàn thành trong ngày hiện tại, hiển thị dự báo thời tiết Open-Meteo và các điểm dịch vụ lân cận (cây xăng, sửa xe, nhà nghỉ, quán ăn).
+- **Lịch trình & Lộ trình hợp nhất:** Lập kế hoạch theo từng ngày trên bố cục hai cột cùng bản đồ Leaflet, định tuyến đường bộ thực tế qua OSRM (Lái xe, Xe đạp, Đi bộ kèm cơ chế fallback Haversine) và tối ưu thứ tự tham quan bằng thuật toán TSP 2-Opt.
+- **Tổng quan chuyến đi theo ngày:** Tự động lọc chặng di chuyển chưa hoàn thành trong ngày hiện tại, hiển thị cự ly/ETA đường bộ, dự báo thời tiết Open-Meteo và các điểm dịch vụ lân cận (cây xăng, sửa xe, nhà nghỉ, quán ăn).
 - **Cẩm nang 26 điểm đến Việt Nam:** Tra cứu gợi ý 3 miền kèm lịch trình mẫu 3N2Đ, dự toán chi phí và khởi tạo nhanh chuyến đi từ mẫu có sẵn.
 - **Chi tiêu nhóm & Rút gọn công nợ:** Hỗ trợ chia đều, chia theo món, lưu trữ ảnh hóa đơn riêng tư qua Supabase Storage và rút gọn ma trận nợ để giảm tối đa số lần chuyển khoản.
 - **Thanh toán VietQR Offline:** Sinh mã VietQR chuẩn EMVCo Napas 247 ngay trên ứng dụng và hỗ trợ đối soát trạng thái thanh toán giữa thành viên với trưởng nhóm.
@@ -38,10 +38,10 @@
 ## Công nghệ sử dụng
 
 - **Framework:** Next.js 16 (App Router), React 19, TypeScript
-- **Giao diện & Bản đồ:** Tailwind CSS v4, Motion, Lucide React, Leaflet & OpenStreetMap
+- **Giao diện & Bản đồ:** Tailwind CSS v4, Motion, Lucide React, Leaflet & OpenStreetMap (Tiles + OSRM Routing)
 - **Cơ sở dữ liệu & Lưu trữ:** PostgreSQL (Supabase), Prisma 7, Supabase Private Storage
 - **Xác thực & Bảo mật:** Better Auth, Node.js Crypto (AES-256-GCM, `scrypt`), CSP & Rate Limiting
-- **Tích hợp & Kiểm thử:** Resend REST API, Open-Meteo, Gemini API (tùy chọn), Vitest, GitHub Actions
+- **Tích hợp & Kiểm thử:** Resend REST API, Open-Meteo, OSRM (FOSSGIS), Gemini API (tùy chọn), Vitest, GitHub Actions
 
 ---
 
