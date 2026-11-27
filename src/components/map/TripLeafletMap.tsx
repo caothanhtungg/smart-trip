@@ -34,6 +34,8 @@ export interface TripLeafletMapProps {
   center?: [number, number];
   zoom?: number;
   showRoute?: boolean;
+  routeCoordinates?: [number, number][] | null;
+  isFallbackRoute?: boolean;
   onSelectPoint?: (point: MapPoint) => void;
   userLocation?: [number, number] | null;
   roadsidePois?: RoadsidePoi[];
@@ -47,6 +49,8 @@ export default function TripLeafletMap({
   center,
   zoom = 13,
   showRoute = true,
+  routeCoordinates = null,
+  isFallbackRoute = false,
   onSelectPoint,
   userLocation,
   roadsidePois = [],
@@ -57,6 +61,7 @@ export default function TripLeafletMap({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const routeCasingRef = useRef<L.Polyline | null>(null);
   const routePolylineRef = useRef<L.Polyline | null>(null);
 
   // Khởi tạo Map
@@ -138,6 +143,10 @@ export default function TripLeafletMap({
     if (!map || !markersGroup) return;
 
     markersGroup.clearLayers();
+    if (routeCasingRef.current) {
+      routeCasingRef.current.remove();
+      routeCasingRef.current = null;
+    }
     if (routePolylineRef.current) {
       routePolylineRef.current.remove();
       routePolylineRef.current = null;
@@ -293,22 +302,44 @@ export default function TripLeafletMap({
       });
     }
 
-    // 4. Nối tuyến Polyline giữa các điểm
-    if (showRoute && latLngs.length >= 2) {
-      routePolylineRef.current = L.polyline(latLngs, {
-        color: '#1A759F',
-        weight: 3.5,
-        opacity: 0.85,
-        dashArray: '6, 8',
-      }).addTo(map);
+    // 4. Nối tuyến Polyline giữa các điểm (uốn bám mặt đường thật nếu có, fallback nét đứt)
+    const hasCurvedRoadRoute =
+      !isFallbackRoute && Array.isArray(routeCoordinates) && routeCoordinates.length >= 2;
+    const lineCoords = hasCurvedRoadRoute ? routeCoordinates : latLngs;
+
+    if (showRoute && lineCoords.length >= 2) {
+      if (hasCurvedRoadRoute) {
+        routeCasingRef.current = L.polyline(lineCoords, {
+          color: '#FFFFFF',
+          weight: 7,
+          opacity: 0.75,
+          lineJoin: 'round',
+          lineCap: 'round',
+        }).addTo(map);
+        routePolylineRef.current = L.polyline(lineCoords, {
+          color: '#1A759F',
+          weight: 4,
+          opacity: 0.95,
+          lineJoin: 'round',
+          lineCap: 'round',
+        }).addTo(map);
+      } else {
+        routePolylineRef.current = L.polyline(lineCoords, {
+          color: '#1A759F',
+          weight: 3.5,
+          opacity: 0.85,
+          dashArray: '6, 8',
+        }).addTo(map);
+      }
     }
 
     // 5. Tự động Fit Bounds để hiển thị trọn vẹn các điểm
     if (latLngs.length > 0) {
-      if (latLngs.length === 1) {
+      if (latLngs.length === 1 && !hasCurvedRoadRoute) {
         map.setView(latLngs[0], zoom);
       } else {
-        const bounds = L.latLngBounds(latLngs);
+        const boundsPoints = hasCurvedRoadRoute ? [...latLngs, ...lineCoords] : latLngs;
+        const bounds = L.latLngBounds(boundsPoints);
         map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
       }
     } else if (center) {
@@ -328,7 +359,7 @@ export default function TripLeafletMap({
     return () => {
       clearTimeout(resizeTimer);
     };
-  }, [points, center, userLocation, roadsidePois, showRoute, zoom, onSelectPoint]);
+  }, [points, center, userLocation, roadsidePois, showRoute, routeCoordinates, isFallbackRoute, zoom, onSelectPoint]);
 
   return <div ref={mapContainerRef} className={`relative isolate z-0 ${className}`} />;
 }
