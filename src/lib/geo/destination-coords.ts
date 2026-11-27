@@ -885,3 +885,62 @@ export function resolveItemCoordinates(
 
   return null;
 }
+
+/**
+ * Counts rounded coordinates across a stop list so legacy template items sharing an identical
+ * destination center can be re-resolved by individual landmark name.
+ */
+export function countSavedCoordinates<
+  T extends { latitude?: number | null; longitude?: number | null },
+>(items: readonly T[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const it of items) {
+    if (
+      typeof it.latitude === 'number' &&
+      Number.isFinite(it.latitude) &&
+      typeof it.longitude === 'number' &&
+      Number.isFinite(it.longitude)
+    ) {
+      const key = `${it.latitude.toFixed(4)},${it.longitude.toFixed(4)}`;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+  }
+  return counts;
+}
+
+/**
+ * Resolves coordinates for a single itinerary stop with self-healing when multiple stops share
+ * a collapsed destination fallback coordinate.
+ */
+export function resolveDayStopCoordinates(
+  item: {
+    latitude?: number | null;
+    longitude?: number | null;
+    lat?: number | null;
+    lng?: number | null;
+    placeName?: string;
+    address?: string | null;
+  },
+  savedCoordCounts: ReadonlyMap<string, number>,
+  destinationHint?: string | null
+): [number, number] | null {
+  let coords = resolveItemCoordinates(item, destinationHint);
+  if (
+    typeof item.latitude === 'number' &&
+    Number.isFinite(item.latitude) &&
+    typeof item.longitude === 'number' &&
+    Number.isFinite(item.longitude)
+  ) {
+    const key = `${item.latitude.toFixed(4)},${item.longitude.toFixed(4)}`;
+    if ((savedCoordCounts.get(key) || 0) > 1) {
+      const refined = resolveItemCoordinates(
+        { placeName: item.placeName },
+        destinationHint
+      );
+      if (refined) {
+        coords = refined;
+      }
+    }
+  }
+  return coords;
+}

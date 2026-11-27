@@ -124,19 +124,31 @@ export async function POST(
 
     const locatedItems = items.filter(
       (it): it is typeof it & { latitude: number; longitude: number } =>
-        it.latitude != null && it.longitude != null
+        typeof it.latitude === "number" &&
+        Number.isFinite(it.latitude) &&
+        it.latitude >= -90 &&
+        it.latitude <= 90 &&
+        typeof it.longitude === "number" &&
+        Number.isFinite(it.longitude) &&
+        it.longitude >= -180 &&
+        it.longitude <= 180
     );
 
+    const coordsById = new Map<string, number>();
+    locatedItems.forEach((it, idx) => coordsById.set(it.id, idx));
+
     let distanceLookup: PairwiseDistanceLookup<(typeof items)[number]> | undefined;
-    if (locatedItems.length >= 2 && locatedItems.length <= MAX_MATRIX_LOCATED_STOPS) {
+    let matrixResult: Awaited<ReturnType<typeof getRoadTable>> | null = null;
+
+    if (locatedItems.length >= 3 && locatedItems.length <= MAX_MATRIX_LOCATED_STOPS) {
       const coords = locatedItems.map(
         (it): [number, number] => [it.latitude, it.longitude]
       );
-      const table = await getRoadTable(coords, coords, input.mode);
-      if (table.distancesKm.length === locatedItems.length) {
+      matrixResult = await getRoadTable(coords, coords, input.mode);
+      if (matrixResult.distancesKm.length === locatedItems.length) {
         distanceLookup = buildDistanceLookupFromMatrix<(typeof items)[number]>(
           locatedItems,
-          table.distancesKm
+          matrixResult.distancesKm
         );
       }
     }
@@ -159,19 +171,68 @@ export async function POST(
       }
     });
 
-    const optimizedCoords = optimizedItems
-      .filter(
-        (it): it is typeof it & { latitude: number; longitude: number } =>
-          it.latitude != null && it.longitude != null
-      )
-      .map((it): [number, number] => [it.latitude, it.longitude]);
+    const optimizedLocated = optimizedItems.filter(
+      (it): it is typeof it & { latitude: number; longitude: number } =>
+        typeof it.latitude === "number" &&
+        Number.isFinite(it.latitude) &&
+        it.latitude >= -90 &&
+        it.latitude <= 90 &&
+        typeof it.longitude === "number" &&
+        Number.isFinite(it.longitude) &&
+        it.longitude >= -180 &&
+        it.longitude <= 180
+    );
 
     const routeHeaders: Record<string, string> = {};
-    if (optimizedCoords.length >= 2 && optimizedCoords.length <= MAX_MATRIX_LOCATED_STOPS) {
-      const routeSummary = await getRoadRoute(optimizedCoords, input.mode);
+    if (optimizedLocated.length === 2) {
+      const routeSummary = await getRoadRoute(
+        optimizedLocated.map((it): [number, number] => [it.latitude, it.longitude]),
+        input.mode
+      );
       routeHeaders["X-Route-Source"] = routeSummary.source;
       routeHeaders["X-Route-Distance-Km"] = String(routeSummary.totalDistanceKm);
       routeHeaders["X-Route-Duration-Minutes"] = String(routeSummary.totalDurationMinutes);
+    } else if (
+      optimizedLocated.length >= 3 &&
+      optimizedLocated.length <= MAX_MATRIX_LOCATED_STOPS &&
+      matrixResult &&
+      matrixResult.distancesKm.length === locatedItems.length
+    ) {
+      let totalKm = 0;
+      let totalMinutes = 0;
+      let completeMatrixLegs = true;
+
+      for (let i = 0; i < optimizedLocated.length - 1; i++) {
+        const fromIdx = coordsById.get(optimizedLocated[i].id);
+        const toIdx = coordsById.get(optimizedLocated[i + 1].id);
+        const legKm =
+          fromIdx !== undefined && toIdx !== undefined
+            ? matrixResult.distancesKm[fromIdx]?.[toIdx]
+            : null;
+        const legMinutes =
+          fromIdx !== undefined && toIdx !== undefined
+            ? matrixResult.durationsMinutes[fromIdx]?.[toIdx]
+            : null;
+
+        if (
+          typeof legKm === "number" &&
+          Number.isFinite(legKm) &&
+          typeof legMinutes === "number" &&
+          Number.isFinite(legMinutes)
+        ) {
+          totalKm += legKm;
+          totalMinutes += legMinutes;
+        } else {
+          completeMatrixLegs = false;
+          break;
+        }
+      }
+
+      if (completeMatrixLegs) {
+        routeHeaders["X-Route-Source"] = matrixResult.source;
+        routeHeaders["X-Route-Distance-Km"] = String(Math.round(totalKm * 10) / 10);
+        routeHeaders["X-Route-Duration-Minutes"] = String(Math.round(totalMinutes));
+      }
     }
 
     return apiSuccess(

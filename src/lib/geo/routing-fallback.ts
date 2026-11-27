@@ -11,6 +11,25 @@ export function roundKm(distanceKm: number): number {
   return Math.round(distanceKm * 10) / 10;
 }
 
+/**
+ * Keeps 1-meter precision (0.001 km) in distance matrices so short urban/walking hops
+ * are not tied by 100 m display rounding during TSP 2-Opt optimization.
+ */
+export function roundTableKm(distanceKm: number): number {
+  return Math.round(distanceKm * 1000) / 1000;
+}
+
+export function isValidGeoCoordinate(pt: readonly [number, number]): boolean {
+  return (
+    Number.isFinite(pt[0]) &&
+    Number.isFinite(pt[1]) &&
+    pt[0] >= -90 &&
+    pt[0] <= 90 &&
+    pt[1] >= -180 &&
+    pt[1] <= 180
+  );
+}
+
 export function isSameCoord(a: [number, number], b: [number, number]): boolean {
   return Math.abs(a[0] - b[0]) < 1e-5 && Math.abs(a[1] - b[1]) < 1e-5;
 }
@@ -23,7 +42,7 @@ export function dedupeConsecutiveWaypoints(
 ): [number, number][] {
   const deduped: [number, number][] = [];
   for (const pt of waypoints) {
-    if (!Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) continue;
+    if (!isValidGeoCoordinate(pt)) continue;
     const prev = deduped[deduped.length - 1];
     if (!prev || !isSameCoord(prev, pt)) {
       deduped.push([pt[0], pt[1]]);
@@ -99,14 +118,17 @@ export function buildHaversineTableFallback(
     const rowDist: (number | null)[] = [];
     const rowDur: (number | null)[] = [];
     for (const dest of destinations) {
-      if (isSameCoord(origin, dest)) {
+      if (!isValidGeoCoordinate(origin) || !isValidGeoCoordinate(dest)) {
+        rowDist.push(null);
+        rowDur.push(null);
+      } else if (isSameCoord(origin, dest)) {
         rowDist.push(0);
         rowDur.push(0);
       } else {
         const km =
           calculateHaversineDistance(origin[0], origin[1], dest[0], dest[1]) /
           1000;
-        rowDist.push(roundKm(km));
+        rowDist.push(roundTableKm(km));
         rowDur.push(estimateTravelTimeMinutes(km, mode));
       }
     }

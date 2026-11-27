@@ -23,15 +23,15 @@ import InteractiveMap, { MapPoint } from '@/components/map/InteractiveMap';
 import { TravelModeToggle } from '@/components/map/TravelModeToggle';
 import { TripDetailData, ItineraryItem } from '@/types/trip';
 import { calculateNavigationStatus, findNearbyRoadsidePois } from '@/lib/geo/roadside-service';
+import { formatDistance, formatTravelTime } from '@/lib/geo/roadside-format';
 import {
-  estimateTravelTimeMinutes,
-  formatDistance,
-  formatTravelTime,
-} from '@/lib/geo/roadside-format';
-import { getDestinationCoordinates, resolveItemCoordinates } from '@/lib/geo/destination-coords';
-import { fetchRoadRoute, hydratePoisWithRoadDistances } from '@/lib/geo/routing-client';
-import type { RoadRouteResult } from '@/lib/geo/routing-types';
+  countSavedCoordinates,
+  getDestinationCoordinates,
+  resolveDayStopCoordinates,
+} from '@/lib/geo/destination-coords';
+import { hydratePoisWithRoadDistances } from '@/lib/geo/routing-client';
 import { useTravelMode } from '@/lib/geo/use-travel-mode';
+import { selectHudNextStopMetrics, useRoadRoute } from '@/lib/geo/use-road-route';
 import { RoadsidePoi, RoadsidePoiType } from '@/lib/types/roadside';
 import { formatShortDayMonth, selectLiveOverviewStops } from '@/lib/itinerary/live-overview';
 import { ItemTimeStatus } from '@/lib/itinerary/date';
@@ -57,11 +57,6 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
   const [showRoadsideList, setShowRoadsideList] = useState(false);
   const [poiCategoryFilter, setPoiCategoryFilter] = useState<'all' | RoadsidePoiType>('all');
   const [travelMode, setTravelMode] = useTravelMode();
-  const [roadRouteState, setRoadRouteState] = useState<{
-    key: string;
-    result: RoadRouteResult;
-  } | null>(null);
-  const [loadingRouteKey, setLoadingRouteKey] = useState<string | null>(null);
   const [hydratedPoisState, setHydratedPoisState] = useState<{
     key: string;
     pois: RoadsidePoi[];
@@ -87,15 +82,7 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
   // Synchronize remaining active stops of TODAY 1-to-1 between map pins, HUD, and route sidebar
   const { synchronizedStops, mapPoints, coordinateStopsForNav } = useMemo(() => {
     const destHint = trip.destination || trip.name;
-
-    // Detect legacy identical fallback coords within the selected day to re-resolve per stop
-    const coordCounts = new Map<string, number>();
-    for (const entry of liveSelection.remainingStops) {
-      if (entry.item.latitude != null && entry.item.longitude != null) {
-        const key = `${entry.item.latitude.toFixed(4)},${entry.item.longitude.toFixed(4)}`;
-        coordCounts.set(key, (coordCounts.get(key) || 0) + 1);
-      }
-    }
+    const coordCounts = countSavedCoordinates(liveSelection.remainingStops.map((e) => e.item));
 
     const synced: SynchronizedStop[] = [];
     const points: MapPoint[] = [];
@@ -103,15 +90,7 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
 
     for (const entry of liveSelection.remainingStops) {
       const it = entry.item;
-      let coords = resolveItemCoordinates(it, destHint);
-
-      if (it.latitude != null && it.longitude != null) {
-        const key = `${it.latitude.toFixed(4)},${it.longitude.toFixed(4)}`;
-        if ((coordCounts.get(key) || 0) > 1) {
-          const refined = resolveItemCoordinates({ placeName: it.placeName }, destHint);
-          if (refined) coords = refined;
-        }
-      }
+      const coords = resolveDayStopCoordinates(it, coordCounts, destHint);
 
       if (coords) {
         const markerIndex = points.length;
@@ -188,31 +167,34 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
     return calculateNavigationStatus(userLocation, coordinateStopsForNav);
   }, [userLocation, coordinateStopsForNav]);
 
+  const rawRefLat = userLocation ? userLocation[0] : (mapPoints[0]?.latitude ?? defaultCenter[0]);
+  const rawRefLng = userLocation ? userLocation[1] : (mapPoints[0]?.longitude ?? defaultCenter[1]);
+  const poiReferenceKey =
+    rawRefLat != null && rawRefLng != null && Number.isFinite(rawRefLat) && Number.isFinite(rawRefLng)
+      ? `${rawRefLat.toFixed(6)},${rawRefLng.toFixed(6)}`
+      : '';
+
   const poiReference = useMemo<[number, number] | null>(() => {
-    const refLat = userLocation ? userLocation[0] : (mapPoints[0]?.latitude ?? defaultCenter[0]);
-    const refLng = userLocation ? userLocation[1] : (mapPoints[0]?.longitude ?? defaultCenter[1]);
-
-    if (refLat == null || refLng == null || isNaN(refLat) || isNaN(refLng)) {
-      return null;
-    }
-
-    return [refLat, refLng];
-  }, [userLocation, mapPoints, defaultCenter]);
+    if (!poiReferenceKey) return null;
+    const [lat, lng] = poiReferenceKey.split(',').map(Number);
+    return [lat, lng];
+  }, [poiReferenceKey]);
 
   const baseRoadsidePois = useMemo(() => {
     if (!poiReference) return [];
     return findNearbyRoadsidePois(poiReference[0], poiReference[1], undefined, 60, 25);
   }, [poiReference]);
 
+  const hasMountedClock = referenceDate !== null;
   const poiHydrationKey = useMemo(() => {
-    if (!poiReference || baseRoadsidePois.length === 0) return '';
-    return `${travelMode}:${poiReference[0].toFixed(4)},${poiReference[1].toFixed(4)}:${baseRoadsidePois
-      .map((p) => p.id)
-      .join(',')}`;
-  }, [travelMode, poiReference, baseRoadsidePois]);
+    if (!poiReferenceKey || baseRoadsidePois.length === 0) return '';
+    return `${travelMode}:${poiReferenceKey}:${baseRoadsidePois.map((p) => p.id).join(',')}`;
+  }, [travelMode, poiReferenceKey, baseRoadsidePois]);
 
   useEffect(() => {
-    if (!poiReference || baseRoadsidePois.length === 0 || !poiHydrationKey) return;
+    if (!hasMountedClock || !poiReference || baseRoadsidePois.length === 0 || !poiHydrationKey) {
+      return;
+    }
     const controller = new AbortController();
 
     hydratePoisWithRoadDistances(poiReference, baseRoadsidePois, travelMode, {
@@ -230,7 +212,7 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
     return () => {
       controller.abort();
     };
-  }, [poiReference, baseRoadsidePois, travelMode, poiHydrationKey]);
+  }, [hasMountedClock, poiReference, baseRoadsidePois, travelMode, poiHydrationKey]);
 
   const allRoadsidePois = useMemo(() => {
     if (poiHydrationKey && hydratedPoisState?.key === poiHydrationKey) {
@@ -250,61 +232,22 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
     return pts;
   }, [userLocation, mapPoints]);
 
-  const routeKey = useMemo(
-    () =>
-      `${travelMode}:${routeWaypoints
-        .map(([lat, lng]) => `${lat.toFixed(5)},${lng.toFixed(5)}`)
-        .join(';')}`,
-    [travelMode, routeWaypoints]
+  const { activeRoute: activeRoadRoute, displayRoute, isLoading: isRouteLoading } =
+    useRoadRoute(routeWaypoints, travelMode, { enabled: hasMountedClock });
+
+  const firstStopCoords: [number, number] | null =
+    mapPoints.length > 0 ? [mapPoints[0].latitude, mapPoints[0].longitude] : null;
+  const {
+    distanceKm: hudDistanceKm,
+    durationMinutes: hudDurationMinutes,
+    source: hudRouteSource,
+  } = selectHudNextStopMetrics(
+    userLocation,
+    firstStopCoords,
+    activeRoadRoute,
+    navStatus,
+    travelMode
   );
-
-  useEffect(() => {
-    if (routeWaypoints.length < 2) return;
-    const controller = new AbortController();
-    let active = true;
-
-    Promise.resolve().then(() => {
-      if (active) setLoadingRouteKey(routeKey);
-    });
-
-    fetchRoadRoute(routeWaypoints, travelMode, { signal: controller.signal })
-      .then((result) => {
-        if (!controller.signal.aborted) {
-          setRoadRouteState({ key: routeKey, result });
-          setLoadingRouteKey((prev) => (prev === routeKey ? null : prev));
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setLoadingRouteKey((prev) => (prev === routeKey ? null : prev));
-        }
-      });
-
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [routeWaypoints, travelMode, routeKey]);
-
-  const activeRoadRoute =
-    routeWaypoints.length >= 2 && roadRouteState?.key === routeKey
-      ? roadRouteState.result
-      : null;
-  const isRouteLoading =
-    routeWaypoints.length >= 2 && loadingRouteKey === routeKey;
-
-  const hudDistanceKm =
-    userLocation && activeRoadRoute?.legs[0]
-      ? activeRoadRoute.legs[0].distanceKm
-      : navStatus.distanceToNextStopKm;
-  const hudDurationMinutes =
-    userLocation && activeRoadRoute?.legs[0]
-      ? activeRoadRoute.legs[0].durationMinutes
-      : navStatus.distanceToNextStopKm !== null
-      ? estimateTravelTimeMinutes(navStatus.distanceToNextStopKm, travelMode)
-      : null;
-  const hudRouteSource =
-    userLocation && activeRoadRoute ? activeRoadRoute.source : 'fallback';
 
   const displayedPois = useMemo(() => {
     if (poiCategoryFilter === 'all') return allRoadsidePois;
@@ -623,9 +566,9 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
             center={defaultCenter}
             userLocation={userLocation}
             roadsidePois={displayedPois}
-            showRoute={true}
-            routeCoordinates={activeRoadRoute?.coordinates ?? null}
-            isFallbackRoute={activeRoadRoute?.source === 'fallback'}
+            showRoute={routeWaypoints.length < 2 || displayRoute !== null}
+            routeCoordinates={displayRoute?.coordinates ?? null}
+            isFallbackRoute={displayRoute?.source === 'fallback'}
             zoom={mapPoints.length > 0 ? 13 : 12}
             className={`w-full rounded-2xl ${hasRemainingStops ? 'h-[440px] sm:h-[500px] lg:h-[540px]' : 'h-[420px] sm:h-[480px] lg:h-[520px]'}`}
           />

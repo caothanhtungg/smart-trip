@@ -253,19 +253,49 @@ export function TripItineraryTab() {
     }
   };
 
+  const optimizeAbortRef = React.useRef<AbortController | null>(null);
+  const currentTripIdRef = React.useRef(sessionTrip.id);
+  React.useEffect(() => {
+    currentTripIdRef.current = sessionTrip.id;
+  }, [sessionTrip.id]);
+
+  React.useEffect(() => {
+    return () => {
+      optimizeAbortRef.current?.abort();
+    };
+  }, []);
+
   const handleOptimizeRoute = async () => {
     if (dayItems.length <= 1 || !isTripActive || isOptimizing) return;
+    const requestTripId = sessionTrip.id;
+    optimizeAbortRef.current?.abort();
+    const controller = new AbortController();
+    optimizeAbortRef.current = controller;
     setIsOptimizing(true);
     try {
-      const res = await fetch(`/api/trips/${sessionTrip.id}/itinerary/optimize`, {
+      const res = await fetch(`/api/trips/${requestTripId}/itinerary/optimize`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({ dayDate: selectedDate, mode: travelMode }),
       });
 
-      const json = await res.json();
+      const rawText = await res.text();
+      let json: unknown = null;
+      if (rawText) {
+        try {
+          json = JSON.parse(rawText);
+        } catch {
+          json = null;
+        }
+      }
+
       if (!res.ok) {
-        throw new Error(extractOptimizeErrorMessage(json));
+        throw new Error(
+          json
+            ? extractOptimizeErrorMessage(json)
+            : `Lỗi máy chủ (${res.status}) khi tối ưu lộ trình`
+        );
       }
 
       const rawDist = res.headers.get("X-Route-Distance-Km");
@@ -274,7 +304,13 @@ export function TripItineraryTab() {
       const distKm = rawDist !== null ? Number(rawDist) : NaN;
       const minutes = rawMinutes !== null ? Number(rawMinutes) : NaN;
 
+      if (controller.signal.aborted || currentTripIdRef.current !== requestTripId) {
+        return;
+      }
       await refetchItinerary();
+      if (controller.signal.aborted || currentTripIdRef.current !== requestTripId) {
+        return;
+      }
 
       if (Number.isFinite(distKm) && distKm > 0) {
         const durationPart =
@@ -294,11 +330,16 @@ export function TripItineraryTab() {
         );
       }
     } catch (err: unknown) {
+      if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) {
+        return;
+      }
       const msg =
         err instanceof Error ? err.message : "Lỗi khi tối ưu lộ trình, vui lòng thử lại sau";
       toast(msg, "error");
     } finally {
-      setIsOptimizing(false);
+      if (!controller.signal.aborted) {
+        setIsOptimizing(false);
+      }
     }
   };
 

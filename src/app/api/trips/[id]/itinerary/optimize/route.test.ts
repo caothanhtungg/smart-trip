@@ -226,21 +226,6 @@ describe('POST /api/trips/[id]/itinerary/optimize', () => {
         [50, 60, 0],
       ],
     });
-    vi.mocked(getRoadRoute).mockResolvedValueOnce({
-      source: 'osrm',
-      mode: 'walking',
-      coordinates: [
-        [16.46, 107.58],
-        [16.48, 107.60],
-        [16.465, 107.585],
-      ],
-      totalDistanceKm: 9.0,
-      totalDurationMinutes: 110,
-      legs: [
-        { distanceKm: 4.0, durationMinutes: 50 },
-        { distanceKm: 5.0, durationMinutes: 60 },
-      ],
-    });
 
     const req = new Request('http://localhost', {
       method: 'POST',
@@ -265,6 +250,7 @@ describe('POST /api/trips/[id]/itinerary/optimize', () => {
     expect(res.headers.get('X-Route-Source')).toBe('osrm');
     expect(res.headers.get('X-Route-Distance-Km')).toBe('9');
     expect(res.headers.get('X-Route-Duration-Minutes')).toBe('110');
+    expect(getRoadRoute).not.toHaveBeenCalled();
 
     const json = await res.json();
     expect(json.data.map((it: { id: string }) => it.id)).toEqual([
@@ -272,6 +258,47 @@ describe('POST /api/trips/[id]/itinerary/optimize', () => {
       'bridge_c',
       'bank_b',
     ]);
+  });
+
+  it('calls getRoadRoute once without calling getRoadTable when only 2 stops have valid coords', async () => {
+    vi.mocked(requireTripMembership).mockResolvedValue(createMockMembershipAuth(tripId));
+    const mockItems = [
+      { id: 's1', latitude: 11.94, longitude: 108.44, isLocked: false, sortOrder: 0 },
+      { id: 's2', latitude: 11.95, longitude: 108.46, isLocked: true, sortOrder: 1 },
+    ];
+    vi.mocked(prisma.itineraryItem.findMany).mockResolvedValue(
+      mockItems as unknown as Awaited<ReturnType<typeof prisma.itineraryItem.findMany>>
+    );
+    type TransactionCallback = Parameters<typeof prisma.$transaction>[0];
+    vi.mocked(prisma.$transaction).mockImplementation(async (cb: TransactionCallback) => {
+      if (typeof cb === 'function') {
+        return cb({ itineraryItem: { update: vi.fn() } } as unknown as Parameters<TransactionCallback>[0]);
+      }
+      return cb;
+    });
+    vi.mocked(getRoadRoute).mockResolvedValueOnce({
+      source: 'osrm',
+      mode: 'cycling',
+      coordinates: [
+        [11.95, 108.46],
+        [11.94, 108.44],
+      ],
+      totalDistanceKm: 3.1,
+      totalDurationMinutes: 12,
+      legs: [{ distanceKm: 3.1, durationMinutes: 12 }],
+    });
+
+    const req = new Request('http://localhost', {
+      method: 'POST',
+      body: JSON.stringify({ dayDate: '2026-10-27', mode: 'cycling' }),
+    });
+    const res = await POST(req, { params: Promise.resolve({ id: tripId }) });
+    expect(res.status).toBe(200);
+    expect(getRoadTable).not.toHaveBeenCalled();
+    expect(getRoadRoute).toHaveBeenCalledTimes(1);
+    expect(res.headers.get('X-Route-Source')).toBe('osrm');
+    expect(res.headers.get('X-Route-Distance-Km')).toBe('3.1');
+    expect(res.headers.get('X-Route-Duration-Minutes')).toBe('12');
   });
 
   it('trả về 429 khi vượt quá giới hạn tối ưu lộ trình', async () => {

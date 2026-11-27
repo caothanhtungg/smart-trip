@@ -62,7 +62,7 @@ export default function RoadsidePoiCard({
   const handleMapFocus = () => {
     if (onFocusOnMap) {
       onFocusOnMap(poi);
-    } else {
+    } else if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent('smart-trip:focus-map', {
           detail: {

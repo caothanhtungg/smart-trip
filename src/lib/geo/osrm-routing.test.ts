@@ -198,4 +198,66 @@ describe("OSRM Real Road Routing Service", () => {
     expect(estimateTravelTimeMinutes(10, "cycling")).toBe(46);
     expect(estimateTravelTimeMinutes(10, "walking")).toBe(153);
   });
+
+  it("sends N coordinates once on self-matrix /table calls and preserves 1-meter precision", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      // 3 coords sent once (2 semicolons in path, no ?sources=... duplication)
+      expect(url).toContain("108.440000,11.940000;108.450000,11.941000;108.460000,11.942000");
+      expect(url).not.toContain("sources=");
+      return new Response(
+        JSON.stringify({
+          code: "Ok",
+          distances: [
+            [0, 150, 240],
+            [150, 0, 180],
+            [240, 180, 0],
+          ],
+          durations: [
+            [0, 120, 190],
+            [120, 0, 145],
+            [190, 145, 0],
+          ],
+        }),
+        { status: 200 }
+      );
+    });
+
+    const coords: [number, number][] = [
+      [11.94, 108.44],
+      [11.941, 108.45],
+      [11.942, 108.46],
+    ];
+    const table = await getRoadTable(coords, coords, "walking", { fetchFn: fetchMock });
+
+    expect(table.source).toBe("osrm");
+    expect(table.distancesKm[0][1]).toBe(0.15);
+    expect(table.distancesKm[0][2]).toBe(0.24);
+  });
+
+  it("tags all-null OSRM /table responses as fallback instead of osrm", async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          code: "Ok",
+          distances: [[null, null]],
+          durations: [[null, null]],
+        }),
+        { status: 200 }
+      )
+    );
+
+    const table = await getRoadTable(
+      [[11.94, 108.44]],
+      [
+        [11.95, 108.45],
+        [11.96, 108.46],
+      ],
+      "driving",
+      { fetchFn: fetchMock }
+    );
+
+    expect(table.source).toBe("fallback");
+    expect(table.distancesKm[0][0]).toBeGreaterThan(1);
+  });
 });

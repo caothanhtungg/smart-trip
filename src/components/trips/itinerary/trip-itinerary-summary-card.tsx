@@ -6,11 +6,14 @@ import { TripDayInfo } from "@/lib/itinerary/date";
 import { formatVnd } from "@/lib/money/format";
 import InteractiveMap, { MapPoint } from "@/components/map/InteractiveMap";
 import { TravelModeToggle } from "@/components/map/TravelModeToggle";
-import { getDestinationCoordinates, resolveItemCoordinates } from "@/lib/geo/destination-coords";
+import {
+  countSavedCoordinates,
+  getDestinationCoordinates,
+  resolveDayStopCoordinates,
+} from "@/lib/geo/destination-coords";
 import { formatDistance, formatTravelTime } from "@/lib/geo/roadside-format";
 import { useTravelMode } from "@/lib/geo/use-travel-mode";
-import { fetchRoadRoute } from "@/lib/geo/routing-client";
-import type { RoadRouteResult } from "@/lib/geo/routing-types";
+import { useRoadRoute } from "@/lib/geo/use-road-route";
 
 interface TripItinerarySummaryCardProps {
   trip: TripDetailData;
@@ -28,13 +31,9 @@ export function TripItinerarySummaryCard({
   expenses,
 }: TripItinerarySummaryCardProps) {
   const [travelMode, setTravelMode] = useTravelMode();
-  const [roadRouteState, setRoadRouteState] = React.useState<{
-    key: string;
-    result: RoadRouteResult;
-  } | null>(null);
-  const [loadingRouteKey, setLoadingRouteKey] = React.useState<string | null>(null);
 
-  const currentDayInfo = tripDays.find((d) => d.dateString === selectedDate) || tripDays[0];
+  const currentDayInfo =
+    tripDays.find((d) => d.dateString === selectedDate) || tripDays[0];
 
   const dayItems = React.useMemo(() => {
     return items.filter((it) => it.dayDate === selectedDate);
@@ -74,33 +73,13 @@ export function TripItinerarySummaryCard({
   }, [dayItems, expenses]);
 
   const mapPoints = React.useMemo<MapPoint[]>(() => {
-    const savedCoordCounts = new Map<string, number>();
-    for (const it of dayItems) {
-      if (it.latitude != null && it.longitude != null) {
-        const key = `${it.latitude.toFixed(4)},${it.longitude.toFixed(4)}`;
-        savedCoordCounts.set(key, (savedCoordCounts.get(key) || 0) + 1);
-      }
-    }
-
+    const savedCoordCounts = countSavedCoordinates(dayItems);
     const destHint = trip.destination || trip.name;
     const list: MapPoint[] = [];
+
     for (let idx = 0; idx < dayItems.length; idx++) {
       const it = dayItems[idx];
-      let coords: [number, number] | null = resolveItemCoordinates(it, destHint);
-
-      // Self-heal legacy template items saved with identical collapsed fallback coords
-      if (it.latitude != null && it.longitude != null) {
-        const key = `${it.latitude.toFixed(4)},${it.longitude.toFixed(4)}`;
-        if ((savedCoordCounts.get(key) || 0) > 1) {
-          const refined = resolveItemCoordinates(
-            { placeName: it.placeName },
-            destHint
-          );
-          if (refined) {
-            coords = refined;
-          }
-        }
-      }
+      const coords = resolveDayStopCoordinates(it, savedCoordCounts, destHint);
 
       if (coords) {
         list.push({
@@ -122,48 +101,8 @@ export function TripItinerarySummaryCard({
     [mapPoints]
   );
 
-  const routeKey = React.useMemo(
-    () =>
-      `${travelMode}:${routeWaypoints
-        .map(([lat, lng]) => `${lat.toFixed(5)},${lng.toFixed(5)}`)
-        .join(";")}`,
-    [travelMode, routeWaypoints]
-  );
-
-  React.useEffect(() => {
-    if (routeWaypoints.length < 2) return;
-    const controller = new AbortController();
-    let active = true;
-
-    Promise.resolve().then(() => {
-      if (active) setLoadingRouteKey(routeKey);
-    });
-
-    fetchRoadRoute(routeWaypoints, travelMode, { signal: controller.signal })
-      .then((result) => {
-        if (!controller.signal.aborted) {
-          setRoadRouteState({ key: routeKey, result });
-          setLoadingRouteKey((prev) => (prev === routeKey ? null : prev));
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setLoadingRouteKey((prev) => (prev === routeKey ? null : prev));
-        }
-      });
-
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [routeWaypoints, travelMode, routeKey]);
-
-  const activeRoadRoute =
-    routeWaypoints.length >= 2 && roadRouteState?.key === routeKey
-      ? roadRouteState.result
-      : null;
-  const isRouteLoading =
-    routeWaypoints.length >= 2 && loadingRouteKey === routeKey;
+  const { activeRoute: activeRoadRoute, displayRoute, isLoading: isRouteLoading } =
+    useRoadRoute(routeWaypoints, travelMode);
 
   const defaultCenter = React.useMemo(() => {
     if (mapPoints.length > 0) {
@@ -179,9 +118,9 @@ export function TripItinerarySummaryCard({
         <InteractiveMap
           points={mapPoints}
           center={defaultCenter}
-          showRoute={true}
-          routeCoordinates={activeRoadRoute?.coordinates ?? null}
-          isFallbackRoute={activeRoadRoute?.source === "fallback"}
+          showRoute={routeWaypoints.length < 2 || displayRoute !== null}
+          routeCoordinates={displayRoute?.coordinates ?? null}
+          isFallbackRoute={displayRoute?.source === "fallback"}
           zoom={mapPoints.length > 0 ? 13 : 12}
           className="w-full h-full"
         />

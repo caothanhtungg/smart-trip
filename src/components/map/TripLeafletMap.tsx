@@ -63,10 +63,17 @@ export default function TripLeafletMap({
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const routeCasingRef = useRef<L.Polyline | null>(null);
   const routePolylineRef = useRef<L.Polyline | null>(null);
+  const lastFittedPinsKeyRef = useRef<string>('');
+  const onMapClickRef = useRef(onMapClick);
+
+  useEffect(() => {
+    onMapClickRef.current = onMapClick;
+  }, [onMapClick]);
 
   // Khởi tạo Map
   useEffect(() => {
     if (!mapContainerRef.current) return;
+    let initResizeTimer: ReturnType<typeof setTimeout> | null = null;
 
     if (!mapInstanceRef.current) {
       // Tọa độ mặc định: Trung tâm các điểm hoặc Đà Lạt nếu trống
@@ -95,15 +102,15 @@ export default function TripLeafletMap({
       mapInstanceRef.current = map;
 
       // Invalidate size after layout settles
-      setTimeout(() => {
-        map.invalidateSize();
+      initResizeTimer = setTimeout(() => {
+        if (mapInstanceRef.current === map) {
+          map.invalidateSize();
+        }
       }, 200);
 
-      if (onMapClick) {
-        map.on('click', (e: L.LeafletMouseEvent) => {
-          onMapClick(e.latlng.lat, e.latlng.lng);
-        });
-      }
+      map.on('click', (e: L.LeafletMouseEvent) => {
+        onMapClickRef.current?.(e.latlng.lat, e.latlng.lng);
+      });
     }
 
     const handleFocusMap = (e: Event) => {
@@ -125,7 +132,18 @@ export default function TripLeafletMap({
     window.addEventListener('smart-trip:focus-map', handleFocusMap);
 
     return () => {
+      if (initResizeTimer) clearTimeout(initResizeTimer);
       window.removeEventListener('smart-trip:focus-map', handleFocusMap);
+      if (routeCasingRef.current) {
+        routeCasingRef.current.remove();
+        routeCasingRef.current = null;
+      }
+      if (routePolylineRef.current) {
+        routePolylineRef.current.remove();
+        routePolylineRef.current = null;
+      }
+      markersLayerRef.current = null;
+      lastFittedPinsKeyRef.current = '';
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
@@ -333,17 +351,35 @@ export default function TripLeafletMap({
       }
     }
 
-    // 5. Tự động Fit Bounds để hiển thị trọn vẹn các điểm
-    if (latLngs.length > 0) {
-      if (latLngs.length === 1 && !hasCurvedRoadRoute) {
-        map.setView(latLngs[0], zoom);
-      } else {
-        const boundsPoints = hasCurvedRoadRoute ? [...latLngs, ...lineCoords] : latLngs;
-        const bounds = L.latLngBounds(boundsPoints);
+    // 5. Tự động Fit Bounds khi tập điểm/vị trí thay đổi hoặc tuyến đường bộ mở rộng khung nhìn
+    const pinsKey = `${
+      userLocation ? `${userLocation[0].toFixed(5)},${userLocation[1].toFixed(5)}` : ''
+    }|${points
+      .map((p) => `${p.id}:${p.latitude.toFixed(5)},${p.longitude.toFixed(5)}`)
+      .join(';')}|${
+      points.length === 0 && center ? `${center[0].toFixed(5)},${center[1].toFixed(5)}` : ''
+    }|${zoom}`;
+
+    if (lastFittedPinsKeyRef.current !== pinsKey) {
+      lastFittedPinsKeyRef.current = pinsKey;
+      if (latLngs.length > 0) {
+        if (latLngs.length === 1 && !(showRoute && hasCurvedRoadRoute)) {
+          map.setView(latLngs[0], zoom);
+        } else {
+          const boundsPoints =
+            showRoute && hasCurvedRoadRoute ? [...latLngs, ...lineCoords] : latLngs;
+          const bounds = L.latLngBounds(boundsPoints);
+          map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
+        }
+      } else if (center) {
+        map.setView(center, zoom);
+      }
+    } else if (showRoute && hasCurvedRoadRoute && lineCoords.length >= 2) {
+      const routeBounds = L.latLngBounds(lineCoords);
+      if (!map.getBounds().contains(routeBounds)) {
+        const bounds = L.latLngBounds([...latLngs, ...lineCoords]);
         map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
       }
-    } else if (center) {
-      map.setView(center, zoom);
     }
 
     const resizeTimer = setTimeout(() => {

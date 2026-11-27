@@ -5,7 +5,9 @@ import {
   buildHaversineTableFallback,
   dedupeConsecutiveWaypoints,
   isSameCoord,
+  isValidGeoCoordinate,
   roundKm,
+  roundTableKm,
 } from "./routing-fallback";
 import type {
   RoadRouteLeg,
@@ -115,6 +117,14 @@ function readCache<T>(cache: Map<string, CacheEntry<T>>, key: string): T | null 
 }
 
 function writeCache<T>(cache: Map<string, CacheEntry<T>>, key: string, value: T): void {
+  const now = Date.now();
+  if (cache.size >= MAX_CACHE_ENTRIES) {
+    for (const [entryKey, entry] of cache.entries()) {
+      if (entry.expiresAt <= now) {
+        cache.delete(entryKey);
+      }
+    }
+  }
   if (cache.size >= MAX_CACHE_ENTRIES) {
     const oldestKey = cache.keys().next().value;
     if (oldestKey !== undefined) {
@@ -122,7 +132,7 @@ function writeCache<T>(cache: Map<string, CacheEntry<T>>, key: string, value: T)
     }
   }
   cache.set(key, {
-    expiresAt: Date.now() + CACHE_TTL_MS,
+    expiresAt: now + CACHE_TTL_MS,
     value,
   });
 }
@@ -284,13 +294,13 @@ export async function getRoadTable(
     skipCache?: boolean;
   }
 ): Promise<RoadTableResult> {
-  if (origins.length === 0 || destinations.length === 0) {
-    return {
-      source: "fallback",
-      mode,
-      distancesKm: [],
-      durationsMinutes: [],
-    };
+  if (
+    origins.length === 0 ||
+    destinations.length === 0 ||
+    !origins.every(isValidGeoCoordinate) ||
+    !destinations.every(isValidGeoCoordinate)
+  ) {
+    return buildHaversineTableFallback(origins, destinations, mode);
   }
 
   const cacheKey = buildTableCacheKey(mode, origins, destinations);
@@ -302,15 +312,28 @@ export async function getRoadTable(
     if (existingFlight) return existingFlight;
   }
 
-  const allPoints: [number, number][] = [...origins, ...destinations];
-  const sourceIndices = origins.map((_, idx) => idx).join(";");
-  const destIndices = destinations.map((_, idx) => origins.length + idx).join(";");
+  const isSelfMatrix =
+    origins.length === destinations.length &&
+    origins.every((origin, idx) => isSameCoord(origin, destinations[idx]));
 
   const fetchFn = options?.fetchFn ?? fetch;
   const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const { baseUrl, profileSegment } = getProfileEndpointConfig(mode);
-  const coordStr = allPoints.map(formatOsrmCoord).join(";");
-  const url = `${baseUrl}/table/v1/${profileSegment}/${coordStr}?sources=${sourceIndices}&destinations=${destIndices}&annotations=distance,duration`;
+
+  // For square NxN matrices (e.g. TSP optimization), send N points once instead of 2*N duplicate points
+  const url = isSelfMatrix
+    ? `${baseUrl}/table/v1/${profileSegment}/${origins
+        .map(formatOsrmCoord)
+        .join(";")}?annotations=distance,duration`
+    : (() => {
+        const allPoints: [number, number][] = [...origins, ...destinations];
+        const sourceIndices = origins.map((_, idx) => idx).join(";");
+        const destIndices = destinations
+          .map((_, idx) => origins.length + idx)
+          .join(";");
+        const coordStr = allPoints.map(formatOsrmCoord).join(";");
+        return `${baseUrl}/table/v1/${profileSegment}/${coordStr}?sources=${sourceIndices}&destinations=${destIndices}&annotations=distance,duration`;
+      })();
 
   const promise = (async (): Promise<RoadTableResult> => {
     try {
@@ -329,6 +352,7 @@ export async function getRoadTable(
       const rawDurRows = json.durations as unknown[][];
       const distancesKm: (number | null)[][] = [];
       const durationsMinutes: (number | null)[][] = [];
+      let hasOsrmMeasurement = false;
 
       for (let i = 0; i < origins.length; i++) {
         const distRow: (number | null)[] = [];
@@ -351,12 +375,16 @@ export async function getRoadTable(
           const validT = typeof rawT === "number" && Number.isFinite(rawT) && rawT >= 0;
 
           if (validD && validT) {
-            distRow.push(roundKm(rawD / 1000));
+            hasOsrmMeasurement = true;
+            distRow.push(roundTableKm(rawD / 1000));
             durRow.push(toDurationMinutes(rawT));
           } else {
+            if (validD || validT) {
+              hasOsrmMeasurement = true;
+            }
             const fallbackKm =
               calculateHaversineDistance(origin[0], origin[1], dest[0], dest[1]) / 1000;
-            distRow.push(validD ? roundKm(rawD / 1000) : roundKm(fallbackKm));
+            distRow.push(validD ? roundTableKm(rawD / 1000) : roundTableKm(fallbackKm));
             durRow.push(
               validT
                 ? toDurationMinutes(rawT)
@@ -368,14 +396,20 @@ export async function getRoadTable(
         durationsMinutes.push(durRow);
       }
 
+      const allSameCoords = origins.every((o) =>
+        destinations.every((d) => isSameCoord(o, d))
+      );
+      const source: RoadTableResult["source"] =
+        hasOsrmMeasurement || allSameCoords ? "osrm" : "fallback";
+
       const result: RoadTableResult = {
-        source: "osrm",
+        source,
         mode,
         distancesKm,
         durationsMinutes,
       };
 
-      if (!options?.skipCache) {
+      if (!options?.skipCache && source === "osrm") {
         writeCache(tableCache, cacheKey, result);
       }
       return result;

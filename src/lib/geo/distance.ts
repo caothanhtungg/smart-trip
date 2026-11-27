@@ -108,7 +108,12 @@ export function optimizeDayRoute<T extends LocatableItem>(
   const withoutCoords: T[] = [];
 
   for (const item of items) {
-    if (item.latitude != null && item.longitude != null) {
+    if (
+      typeof item.latitude === 'number' &&
+      Number.isFinite(item.latitude) &&
+      typeof item.longitude === 'number' &&
+      Number.isFinite(item.longitude)
+    ) {
       withCoords.push(item);
     } else {
       withoutCoords.push(item);
