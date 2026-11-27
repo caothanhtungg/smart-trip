@@ -35,10 +35,46 @@ export function calculateHaversineDistance(
   return EARTH_RADIUS_METERS * c;
 }
 
+export type PairwiseDistanceLookup<T extends LocatableItem> = (from: T, to: T) => number;
+
+function defaultDistanceMeters<T extends LocatableItem>(a: T, b: T): number {
+  if (a.latitude == null || a.longitude == null || b.latitude == null || b.longitude == null) {
+    return 0;
+  }
+  return calculateHaversineDistance(a.latitude, a.longitude, b.latitude, b.longitude);
+}
+
+/**
+ * Builds a metric distance lookup (meters) backed by an NxN km road matrix,
+ * falling back per-pair to Haversine when any matrix entry is null/missing.
+ */
+export function buildDistanceLookupFromMatrix<T extends LocatableItem>(
+  items: readonly T[],
+  distancesKm: readonly (readonly (number | null)[])[]
+): PairwiseDistanceLookup<T> {
+  const indexById = new Map<string, number>();
+  items.forEach((item, idx) => indexById.set(item.id, idx));
+
+  return (from: T, to: T): number => {
+    const i = indexById.get(from.id);
+    const j = indexById.get(to.id);
+    if (i !== undefined && j !== undefined) {
+      const cellKm = distancesKm[i]?.[j];
+      if (typeof cellKm === 'number' && Number.isFinite(cellKm) && cellKm >= 0) {
+        return cellKm * 1000;
+      }
+    }
+    return defaultDistanceMeters(from, to);
+  };
+}
+
 /**
  * Tính tổng độ dài một hành trình qua danh sách các điểm có tọa độ
  */
-function calculateTotalRouteDistance<T extends LocatableItem>(route: T[]): number {
+function calculateTotalRouteDistance<T extends LocatableItem>(
+  route: T[],
+  distanceLookup: PairwiseDistanceLookup<T> = defaultDistanceMeters
+): number {
   let total = 0;
   for (let i = 0; i < route.length - 1; i++) {
     const current = route[i];
@@ -49,12 +85,7 @@ function calculateTotalRouteDistance<T extends LocatableItem>(route: T[]): numbe
       next.latitude != null &&
       next.longitude != null
     ) {
-      total += calculateHaversineDistance(
-        current.latitude,
-        current.longitude,
-        next.latitude,
-        next.longitude
-      );
+      total += distanceLookup(current, next);
     }
   }
   return total;
@@ -65,7 +96,10 @@ function calculateTotalRouteDistance<T extends LocatableItem>(route: T[]): numbe
  * - Điểm khóa đầu tiên (isLocked = true) được giữ làm điểm xuất phát cố định (index 0).
  * - Các điểm không có tọa độ GPS được đưa về cuối danh sách an toàn.
  */
-export function optimizeDayRoute<T extends LocatableItem>(items: T[]): T[] {
+export function optimizeDayRoute<T extends LocatableItem>(
+  items: T[],
+  distanceLookup: PairwiseDistanceLookup<T> = defaultDistanceMeters
+): T[] {
   if (items.length <= 2) {
     return [...items];
   }
@@ -107,12 +141,7 @@ export function optimizeDayRoute<T extends LocatableItem>(items: T[]): T[] {
 
     for (let i = 0; i < remaining.length; i++) {
       const candidate = remaining[i];
-      const dist = calculateHaversineDistance(
-        current.latitude!,
-        current.longitude!,
-        candidate.latitude!,
-        candidate.longitude!
-      );
+      const dist = distanceLookup(current, candidate);
       if (dist < minDistance) {
         minDistance = dist;
         nearestIndex = i;
@@ -132,7 +161,7 @@ export function optimizeDayRoute<T extends LocatableItem>(items: T[]): T[] {
     improved = false;
     iterations++;
 
-    let bestDistance = calculateTotalRouteDistance(currentRoute);
+    let bestDistance = calculateTotalRouteDistance(currentRoute, distanceLookup);
 
     for (let i = 1; i < currentRoute.length - 1; i++) {
       for (let k = i + 1; k < currentRoute.length; k++) {
@@ -143,7 +172,7 @@ export function optimizeDayRoute<T extends LocatableItem>(items: T[]): T[] {
           ...currentRoute.slice(k + 1),
         ];
 
-        const newDistance = calculateTotalRouteDistance(newRoute);
+        const newDistance = calculateTotalRouteDistance(newRoute, distanceLookup);
         if (newDistance < bestDistance - 0.001) {
           currentRoute.length = 0;
           currentRoute.push(...newRoute);

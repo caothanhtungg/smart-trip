@@ -15,8 +15,19 @@ vi.mock('@/lib/db/prisma', () => ({
   },
 }));
 
+vi.mock('@/lib/api/rate-limit', () => ({
+  checkPostgresRateLimit: vi.fn(),
+}));
+
+vi.mock('@/lib/geo/osrm-routing', () => ({
+  getRoadTable: vi.fn(),
+  getRoadRoute: vi.fn(),
+}));
+
 import { requireTripMembership, type TripMembershipAuth } from '@/lib/api/auth-guard';
 import { prisma } from '@/lib/db/prisma';
+import { checkPostgresRateLimit } from '@/lib/api/rate-limit';
+import { getRoadRoute, getRoadTable } from '@/lib/geo/osrm-routing';
 
 function createMockMembershipAuth(tripId: string): TripMembershipAuth {
   return {
@@ -37,6 +48,27 @@ describe('POST /api/trips/[id]/itinerary/optimize', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(checkPostgresRateLimit).mockResolvedValue({
+      allowed: true,
+      count: 1,
+      remaining: 14,
+      limit: 15,
+      resetAt: new Date(Date.now() + 60_000),
+    });
+    vi.mocked(getRoadTable).mockResolvedValue({
+      source: 'fallback',
+      mode: 'driving',
+      distancesKm: [],
+      durationsMinutes: [],
+    });
+    vi.mocked(getRoadRoute).mockResolvedValue({
+      source: 'fallback',
+      mode: 'driving',
+      coordinates: [],
+      totalDistanceKm: 0,
+      totalDurationMinutes: 0,
+      legs: [],
+    });
   });
 
   it('trả về 400 nếu ngày không hợp lệ', async () => {
@@ -157,5 +189,107 @@ describe('POST /api/trips/[id]/itinerary/optimize', () => {
     expect(json.data[0].startTime).toBe('08:30');
     expect(json.data[0].sortOrder).toBe(1);
     expect(json.data[1].sortOrder).toBe(2);
+  });
+
+  it('sử dụng ma trận khoảng cách đường bộ OSRM theo mode được chọn và gắn X-Route headers', async () => {
+    vi.mocked(requireTripMembership).mockResolvedValue(createMockMembershipAuth(tripId));
+
+    const mockItems = [
+      { id: 'hotel', latitude: 16.46, longitude: 107.58, isLocked: true, sortOrder: 0 },
+      { id: 'bank_b', latitude: 16.465, longitude: 107.585, isLocked: false, sortOrder: 1 },
+      { id: 'bridge_c', latitude: 16.48, longitude: 107.60, isLocked: false, sortOrder: 2 },
+    ];
+    vi.mocked(prisma.itineraryItem.findMany).mockResolvedValue(
+      mockItems as unknown as Awaited<ReturnType<typeof prisma.itineraryItem.findMany>>
+    );
+    type TransactionCallback = Parameters<typeof prisma.$transaction>[0];
+    vi.mocked(prisma.$transaction).mockImplementation(async (cb: TransactionCallback) => {
+      if (typeof cb === 'function') {
+        return cb({
+          itineraryItem: { update: vi.fn() },
+        } as unknown as Parameters<TransactionCallback>[0]);
+      }
+      return cb;
+    });
+
+    vi.mocked(getRoadTable).mockResolvedValueOnce({
+      source: 'osrm',
+      mode: 'walking',
+      distancesKm: [
+        [0, 25.0, 4.0],
+        [25.0, 0, 5.0],
+        [4.0, 5.0, 0],
+      ],
+      durationsMinutes: [
+        [0, 300, 50],
+        [300, 0, 60],
+        [50, 60, 0],
+      ],
+    });
+    vi.mocked(getRoadRoute).mockResolvedValueOnce({
+      source: 'osrm',
+      mode: 'walking',
+      coordinates: [
+        [16.46, 107.58],
+        [16.48, 107.60],
+        [16.465, 107.585],
+      ],
+      totalDistanceKm: 9.0,
+      totalDurationMinutes: 110,
+      legs: [
+        { distanceKm: 4.0, durationMinutes: 50 },
+        { distanceKm: 5.0, durationMinutes: 60 },
+      ],
+    });
+
+    const req = new Request('http://localhost', {
+      method: 'POST',
+      body: JSON.stringify({ dayDate: '2026-10-27', mode: 'walking' }),
+    });
+
+    const res = await POST(req, { params: Promise.resolve({ id: tripId }) });
+    expect(res.status).toBe(200);
+    expect(getRoadTable).toHaveBeenCalledWith(
+      [
+        [16.46, 107.58],
+        [16.465, 107.585],
+        [16.48, 107.60],
+      ],
+      [
+        [16.46, 107.58],
+        [16.465, 107.585],
+        [16.48, 107.60],
+      ],
+      'walking'
+    );
+    expect(res.headers.get('X-Route-Source')).toBe('osrm');
+    expect(res.headers.get('X-Route-Distance-Km')).toBe('9');
+    expect(res.headers.get('X-Route-Duration-Minutes')).toBe('110');
+
+    const json = await res.json();
+    expect(json.data.map((it: { id: string }) => it.id)).toEqual([
+      'hotel',
+      'bridge_c',
+      'bank_b',
+    ]);
+  });
+
+  it('trả về 429 khi vượt quá giới hạn tối ưu lộ trình', async () => {
+    vi.mocked(requireTripMembership).mockResolvedValue(createMockMembershipAuth(tripId));
+    vi.mocked(checkPostgresRateLimit).mockResolvedValueOnce({
+      allowed: false,
+      count: 16,
+      remaining: 0,
+      limit: 15,
+      resetAt: new Date(Date.now() + 45_000),
+    });
+
+    const req = new Request('http://localhost', {
+      method: 'POST',
+      body: JSON.stringify({ dayDate: '2026-10-27' }),
+    });
+
+    const res = await POST(req, { params: Promise.resolve({ id: tripId }) });
+    expect(res.status).toBe(429);
   });
 });

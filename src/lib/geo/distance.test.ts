@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { calculateHaversineDistance, optimizeDayRoute } from './distance';
+import {
+  buildDistanceLookupFromMatrix,
+  calculateHaversineDistance,
+  optimizeDayRoute,
+} from './distance';
 
 describe('calculateHaversineDistance', () => {
   it('tính chính xác khoảng cách giữa Chợ Đà Lạt và Hồ Xuân Hương (~700m - 1200m)', () => {
@@ -47,5 +51,29 @@ describe('optimizeDayRoute', () => {
     expect(result[0].id).toBe('hotel');
     expect(result[1].id).toBe('sight_a');
     expect(result[2].id).toBe('no_coord');
+  });
+
+  it('ưu tiên ma trận khoảng cách đường bộ thật thay vì chim bay và tự fallback Haversine khi ô ma trận null', () => {
+    // Theo chim bay: hotel -> bank_b gần hơn hotel -> bridge_c
+    // Nhưng đường bộ phải vòng qua cầu nên hotel -> bank_b = 25 km, hotel -> bridge_c = 4 km -> bridge_c -> bank_b = 5 km
+    const hotel = { id: 'hotel', latitude: 16.46, longitude: 107.58, isLocked: true };
+    const bankB = { id: 'bank_b', latitude: 16.465, longitude: 107.585, isLocked: false };
+    const bridgeC = { id: 'bridge_c', latitude: 16.48, longitude: 107.60, isLocked: false };
+
+    const items = [hotel, bankB, bridgeC];
+    // matrix theo thứ tự [hotel, bankB, bridgeC]
+    const matrixKm: (number | null)[][] = [
+      [0, 25.0, 4.0],
+      [25.0, 0, null], // cell null sẽ fallback Haversine (< 2.5km)
+      [4.0, 5.0, 0],
+    ];
+
+    const lookup = buildDistanceLookupFromMatrix(items, matrixKm);
+    expect(lookup(hotel, bankB)).toBe(25000);
+    expect(lookup(bankB, bridgeC)).toBeGreaterThan(1500);
+    expect(lookup(bankB, bridgeC)).toBeLessThan(3500);
+
+    const result = optimizeDayRoute(items, lookup);
+    expect(result.map((x) => x.id)).toEqual(['hotel', 'bridge_c', 'bank_b']);
   });
 });

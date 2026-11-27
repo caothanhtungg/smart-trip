@@ -2,15 +2,26 @@ import {
   apiSuccess,
   handleApiError,
   parseJsonBody,
+  tooManyRequestsResponse,
   BadRequestError,
   NotFoundError,
 } from "@/lib/api";
 import { requireTripMembership, isValidUuid } from "@/lib/api/auth-guard";
+import { checkPostgresRateLimit } from "@/lib/api/rate-limit";
 import { prisma } from "@/lib/db/prisma";
 import { OptimizeItinerarySchema } from "@/lib/validation/itinerary";
-import { optimizeDayRoute } from "@/lib/geo/distance";
+import {
+  buildDistanceLookupFromMatrix,
+  optimizeDayRoute,
+  type PairwiseDistanceLookup,
+} from "@/lib/geo/distance";
 import { resolveItemCoordinates } from "@/lib/geo/destination-coords";
+import { getRoadRoute, getRoadTable } from "@/lib/geo/osrm-routing";
 import { dbTimeToTimeString } from "@/lib/itinerary/date";
+
+const OPTIMIZE_USER_RATE_LIMIT = 15;
+const OPTIMIZE_RATE_LIMIT_WINDOW_SECONDS = 60;
+const MAX_MATRIX_LOCATED_STOPS = 25;
 
 function formatOptimizedItem<T extends Record<string, unknown>>(item: T) {
   const formatted: Record<string, unknown> = { ...item };
@@ -53,7 +64,7 @@ export async function POST(
     }
 
     // Xác thực người dùng và quyền thành viên ACTIVE
-    const { trip } = await requireTripMembership(tripId);
+    const { trip, user } = await requireTripMembership(tripId);
 
     if (trip.status !== "ACTIVE") {
       throw new BadRequestError(
@@ -62,6 +73,19 @@ export async function POST(
     }
 
     const input = await parseJsonBody(req, OptimizeItinerarySchema);
+
+    const rateLimit = await checkPostgresRateLimit({
+      key: `optimize:user:${user.id}`,
+      limit: OPTIMIZE_USER_RATE_LIMIT,
+      windowSeconds: OPTIMIZE_RATE_LIMIT_WINDOW_SECONDS,
+    });
+    if (!rateLimit.allowed) {
+      return tooManyRequestsResponse(
+        "Bạn đã tối ưu lộ trình quá nhiều lần. Vui lòng thử lại sau ít giây.",
+        rateLimit
+      );
+    }
+
     const dayDateObj = new Date(`${input.dayDate}T00:00:00Z`);
 
     // Lấy toàn bộ items của ngày đó
@@ -98,8 +122,27 @@ export async function POST(
       }
     }
 
-    // Tối ưu lộ trình bằng thuật toán TSP (Nearest Neighbor + 2-Opt)
-    const optimizedItems = optimizeDayRoute(items);
+    const locatedItems = items.filter(
+      (it): it is typeof it & { latitude: number; longitude: number } =>
+        it.latitude != null && it.longitude != null
+    );
+
+    let distanceLookup: PairwiseDistanceLookup<(typeof items)[number]> | undefined;
+    if (locatedItems.length >= 2 && locatedItems.length <= MAX_MATRIX_LOCATED_STOPS) {
+      const coords = locatedItems.map(
+        (it): [number, number] => [it.latitude, it.longitude]
+      );
+      const table = await getRoadTable(coords, coords, input.mode);
+      if (table.distancesKm.length === locatedItems.length) {
+        distanceLookup = buildDistanceLookupFromMatrix<(typeof items)[number]>(
+          locatedItems,
+          table.distancesKm
+        );
+      }
+    }
+
+    // Tối ưu lộ trình bằng thuật toán TSP (Nearest Neighbor + 2-Opt theo ma trận đường bộ)
+    const optimizedItems = optimizeDayRoute(items, distanceLookup);
 
     // Cập nhật lại sortOrder (1-based) trong transaction
     await prisma.$transaction(async (tx) => {
@@ -116,8 +159,24 @@ export async function POST(
       }
     });
 
+    const optimizedCoords = optimizedItems
+      .filter(
+        (it): it is typeof it & { latitude: number; longitude: number } =>
+          it.latitude != null && it.longitude != null
+      )
+      .map((it): [number, number] => [it.latitude, it.longitude]);
+
+    const routeHeaders: Record<string, string> = {};
+    if (optimizedCoords.length >= 2 && optimizedCoords.length <= MAX_MATRIX_LOCATED_STOPS) {
+      const routeSummary = await getRoadRoute(optimizedCoords, input.mode);
+      routeHeaders["X-Route-Source"] = routeSummary.source;
+      routeHeaders["X-Route-Distance-Km"] = String(routeSummary.totalDistanceKm);
+      routeHeaders["X-Route-Duration-Minutes"] = String(routeSummary.totalDurationMinutes);
+    }
+
     return apiSuccess(
-      optimizedItems.map((item) => formatOptimizedItem(item as unknown as Record<string, unknown>))
+      optimizedItems.map((item) => formatOptimizedItem(item as unknown as Record<string, unknown>)),
+      Object.keys(routeHeaders).length > 0 ? { headers: routeHeaders } : undefined
     );
   } catch (error) {
     return handleApiError(error);

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isValidCalendarDate } from "@/lib/itinerary/date";
+import { TravelModeSchema } from "@/lib/validation/routing";
 
 export { isValidCalendarDate };
 
@@ -182,6 +183,7 @@ export const OptimizeItinerarySchema = z
       .trim()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày không đúng định dạng YYYY-MM-DD.")
       .refine(isValidCalendarDate, "Ngày không hợp lệ."),
+    mode: TravelModeSchema.optional().default("driving"),
   })
   .strict();
 
