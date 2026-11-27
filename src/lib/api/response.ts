@@ -76,6 +76,29 @@ export function apiError(
 }
 
 /**
+ * Trả về HTTP 429 kèm chuẩn header Retry-After và X-RateLimit-*.
+ */
+export function tooManyRequestsResponse(
+  message: string,
+  rateLimit: { limit: number; remaining: number; resetAt: Date }
+): NextResponse<ApiErrorResponse> {
+  const retryAfterSeconds = Math.max(
+    1,
+    Math.ceil((rateLimit.resetAt.getTime() - Date.now()) / 1000)
+  );
+  return apiError(message, {
+    status: 429,
+    code: "TOO_MANY_REQUESTS",
+    headers: {
+      "Retry-After": String(retryAfterSeconds),
+      "X-RateLimit-Limit": String(rateLimit.limit),
+      "X-RateLimit-Remaining": String(rateLimit.remaining),
+      "X-RateLimit-Reset": String(Math.ceil(rateLimit.resetAt.getTime() / 1000)),
+    },
+  });
+}
+
+/**
  * Bắt và chuyển đổi mọi ngoại lệ thành safe HTTP response.
  * Tuyệt đối không trả về stack trace, thông tin cơ sở dữ liệu hay secrets ra client.
  */
