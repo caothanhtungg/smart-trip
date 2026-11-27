@@ -16,17 +16,17 @@ flowchart TD
     end
 
     subgraph Backend["Tầng Ứng dụng & Nghiệp vụ (Route Handlers)"]
-        API["33 REST API Route Handlers<br/>Zod Validation · RBAC Membership Guards"]
+        API["34 REST API Route Handlers<br/>Zod Validation · RBAC Membership Guards"]
         Auth["Better Auth<br/>Google OAuth 2.0 · Email/Password · OTP"]
         Crypto["Crypto & VietQR Engine<br/>AES-256-GCM · scrypt · EMVCo Napas 247"]
-        Algorithms["Thuật toán lõi<br/>Equal/Itemized Split · Debt Simplify · TSP 2-Opt"]
+        Algorithms["Thuật toán & Định tuyến lõi<br/>Equal/Itemized Split · Debt Simplify · OSRM + TSP 2-Opt"]
     end
 
     subgraph Data["Tầng Dữ liệu & Dịch vụ bên ngoài"]
         PG[("Supabase PostgreSQL<br/>Prisma 7 + PgBouncer (:6543)")]
         Bucket[("Supabase Private Storage<br/>Bucket: trip-receipts (Magic Bytes)")]
         Resend["Resend REST API<br/>Gửi Email OTP 6 chữ số"]
-        GeoAI["Open-Meteo & Gemini 2.5 Flash<br/>Dự báo thời tiết · Trợ lý AI (có Local Fallback)"]
+        GeoAI["Open-Meteo · OSRM FOSSGIS · Gemini 2.5 Flash<br/>Thời tiết · Định tuyến 3 chế độ · Trợ lý AI (có Fallback)"]
     end
 
     Client -->|HTTPS| CF
@@ -111,19 +111,40 @@ flowchart TD
     UpdateNet --> LoopCond
 ```
 
-### 3.2. Thuật toán Tối ưu lộ trình trong ngày (`TSP Nearest Neighbor + 2-Opt`)
+### 3.2. Thuật toán Tối ưu lộ trình đường bộ trong ngày (`OSRM + TSP Nearest Neighbor + 2-Opt`)
 
 ```mermaid
 flowchart TD
-    Start([POST /api/trips/[id]/itinerary/optimize]) --> Fetch["Lấy toàn bộ itinerary_items của ngày được chọn"]
-    Fetch --> Coords["Bổ sung tọa độ còn thiếu từ bảng địa danh Việt Nam"]
-    Coords --> Filter["Tách các điểm có tọa độ hợp lệ & ghi nhận cờ is_locked"]
-    Filter --> LockCheck{"Số điểm có tọa độ <= 2?"}
-    LockCheck -->|Có| KeepOrder([Giữ điểm có is_locked ở đầu nếu có & đưa điểm thiếu tọa độ xuống cuối])
-    LockCheck -->|Không| NN["Khởi tạo lộ trình bằng Nearest Neighbor (Haversine)<br/>Ghim điểm có is_locked = true đầu tiên làm điểm xuất phát (index 0)"]
-    NN --> OptLoop["Vòng lặp tối ưu 2-Opt (tối đa 50 vòng, bắt đầu từ i = 1):<br/>Thử đảo đoạn [i..k] trong khi giữ cố định điểm xuất phát"]
+    Start(["POST /api/trips/[id]/itinerary/optimize { dayDate, mode }"]) --> Guard["requireTripMembership & trip ACTIVE<br/>checkPostgresRateLimit (15 lượt/60s theo user)"]
+    Guard --> Fetch["Lấy toàn bộ itinerary_items của ngày được chọn"]
+    Fetch --> Coords["Bổ sung tọa độ còn thiếu & lọc tọa độ hữu hạn (isFinite)"]
+    Coords --> MatrixCheck{"Số điểm có tọa độ hợp lệ?"}
+    MatrixCheck -->|"< 2 điểm"| KeepOrder(["Giữ nguyên thứ tự hoặc đưa điểm khóa lên đầu"])
+    MatrixCheck -->|"2 điểm"| KeepOrSwap["Xử lý is_locked & tính quãng đường bằng 1 lượt getRoadRoute"]
+    MatrixCheck -->|"3..25 điểm"| Table["Gọi getRoadTable(coords, mode) OSRM /table (N điểm 1 lượt, đơn vị 1m)<br/>Fallback Haversine nếu lỗi/timeout 4.5s/toàn null"]
+    Table --> NN["Khởi tạo lộ trình bằng Nearest Neighbor trên ma trận đường bộ<br/>Ghim điểm có is_locked = true đầu tiên làm điểm xuất phát (index 0)"]
+    NN --> OptLoop["Vòng lặp tối ưu 2-Opt (tối đa 50 vòng, i >= 1):<br/>Đảo đoạn [i..k] giữ cố định điểm xuất phát"]
     OptLoop --> Shorter{"Tổng quãng đường giảm lớn hơn 0.001m?"}
     Shorter -->|Có| ApplySwap["Chấp nhận hoán đổi & tiếp tục tìm cải thiện"] --> OptLoop
-    Shorter -->|Không| SaveDB["Lưu sort_order mới (1-based) trong DB Transaction"]
-    SaveDB --> End([Trả về lịch trình tối ưu & vẽ lại bản đồ Leaflet])
+    Shorter -->|Không| SaveDB["Lưu sort_order (1-based) trong DB Transaction<br/>Gắn headers X-Route-Source / Distance-Km / Duration-Minutes"]
+    SaveDB --> End(["Trả về Item[] tối ưu & cập nhật toast + bản đồ Leaflet"])
+```
+
+### 3.3. Luồng Định tuyến bản đồ & Nạp cự ly POI (`/api/routing`)
+
+```mermaid
+flowchart TD
+    Mode(["Người dùng chọn chế độ: Lái xe / Xe đạp / Đi bộ<br/>(useTravelMode - localStorage)"]) --> Dispatch["useRoadRoute hoặc hydratePoisWithRoadDistances<br/>gửi POST /api/routing kèm AbortController"]
+    Dispatch --> AuthRL["requireAuth() & Dual Rate Limit PostgreSQL<br/>(30 lượt/60s theo User · 60 lượt/60s theo IP)"]
+    AuthRL --> Validate{"Zod RoutingRequestSchema hợp lệ?"}
+    Validate -->|401 / 429 / 400| ClientFB["Client tự degrade về Haversine Fallback"]
+    Validate -->|Hợp lệ| CacheCheck{"Khớp Cache TTL 10p hoặc<br/>In-Flight Coalesce?"}
+    CacheCheck -->|Cache Hit| ReturnOk["Trả về RoadRouteResult / RoadTableResult"]
+    CacheCheck -->|Cache Miss| OsrmCall["Gọi FOSSGIS OSRM (routed-car / bike / foot)<br/>Timeout 4.5 giây · Đổi [lat,lng] ⇄ [lng,lat]"]
+    OsrmCall --> OsrmOk{"OSRM HTTP 200 & code = Ok &<br/>có dữ liệu đo thật?"}
+    OsrmOk -->|Có| WriteCache["Lưu Cache & trả về source = osrm"]
+    OsrmOk -->|Lỗi / Timeout / Toàn null| ServerFB["buildHaversineFallback() · source = fallback<br/>(Không ghi đè cache)"]
+    WriteCache --> Render["Vẽ polyline bám đường (viền trắng) hoặc nét đứt fallback<br/>Cập nhật HUD (tránh trùng Điểm 1) & ETA POI + Google Maps travelmode"]
+    ServerFB --> Render
+    ClientFB --> Render
 ```

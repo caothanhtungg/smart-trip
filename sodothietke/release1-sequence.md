@@ -299,7 +299,7 @@ sequenceDiagram
 
 ---
 
-## SD7. Tối ưu lộ trình trong ngày (TSP 2-Opt) & Dự báo thời tiết (UC36, UC37)
+## SD7. Tối ưu lộ trình đường bộ trong ngày (OSRM + TSP 2-Opt) & Thời tiết (UC36, UC37)
 
 ```mermaid
 sequenceDiagram
@@ -307,31 +307,98 @@ sequenceDiagram
     actor U as Thành viên / Host
     participant UI as Workspace Lịch trình & Bản đồ
     participant API as POST /api/trips/[id]/itinerary/optimize
+    participant OSRM as OSRM FOSSGIS (car/bike/foot)
     participant Geo as TSP 2-Opt & Coords
     participant Weather as Open-Meteo API
     participant DB as PostgreSQL
 
-    U->>UI: Chọn ngày cần tối ưu và bấm "Tối ưu thứ tự"
-    UI->>API: POST /api/trips/[id]/itinerary/optimize { dayDate }
+    U->>UI: Chọn phương tiện (Lái xe / Xe đạp / Đi bộ) & bấm "Tối ưu thứ tự"
+    UI->>API: POST /api/trips/[id]/itinerary/optimize { dayDate, mode }
     API->>DB: Kiểm tra membership ACTIVE & trip.status === ACTIVE
-    API->>DB: Lấy danh sách itinerary_items của ngày đó
+    API->>DB: checkPostgresRateLimit (15 lượt/60s theo user)
 
-    loop Với từng điểm chưa có latitude/longitude
-        API->>Geo: resolveItemCoordinates(item, trip.destination)
-        opt Tìm thấy tọa độ địa danh
-            API->>DB: Cập nhật latitude, longitude cho điểm dừng
+    alt Vượt giới hạn tần suất
+        API-->>UI: 429 TOO_MANY_REQUESTS
+    else Hợp lệ
+        API->>DB: Lấy danh sách itinerary_items của ngày được chọn
+
+        loop Với từng điểm chưa có tọa độ hữu hạn
+            API->>Geo: resolveItemCoordinates(item, trip.destination)
+            opt Tìm thấy tọa độ địa danh
+                API->>DB: Cập nhật latitude, longitude cho điểm dừng
+            end
         end
+
+        alt Có >= 3 điểm tọa độ hợp lệ (tối đa 25 điểm)
+            API->>OSRM: /table/v1/{profile}/{coords} (gửi N điểm 1 lượt, đơn vị 1m)
+            alt OSRM thành công & có ô đo thật
+                OSRM-->>API: RoadTableResult (source = "osrm")
+            else Timeout 4.5s / Lỗi / Toàn bộ null
+                API->>Geo: buildHaversineTableFallback() (source = "fallback")
+            end
+        end
+
+        API->>Geo: optimizeDayRoute(items, distanceLookup) [Nearest Neighbor + 2-Opt]
+        Note over Geo: Ghim điểm is_locked = true đầu tiên làm gốc.<br/>Dùng ma trận đường bộ thực tế (hoặc Haversine fallback).
+        Geo-->>API: danh sách thứ tự mới
+
+        API->>DB: Transaction cập nhật sort_order (1-based)
+
+        alt Chỉ có 2 điểm hợp lệ
+            API->>OSRM: getRoadRoute(orderedCoords, mode) (1 lượt)
+        else >= 3 điểm hợp lệ
+            API->>Geo: Cộng trực tiếp quãng đường/thời gian từ ma trận /table (0 request thừa)
+        end
+
+        API-->>UI: 200 Item[] + Headers (X-Route-Source, X-Route-Distance-Km, X-Route-Duration-Minutes)
     end
 
-    API->>Geo: optimizeDayRoute(items) [Nearest Neighbor + 2-Opt Swap]
-    Note over Geo: Dùng khoảng cách Haversine và giữ nguyên vị trí các điểm có is_locked = true.
-    Geo-->>API: danh sách thứ tự mới
-    API->>DB: Cập nhật sort_order (1-based) trong transaction
-    API-->>UI: 200 Lộ trình đã tối ưu
-
-    UI->>Weather: Truy vấn dự báo Open-Meteo theo (latitude, longitude) của điểm dừng
+    UI->>Weather: Truy vấn dự báo Open-Meteo theo tọa độ điểm dừng
     Weather-->>UI: Nhiệt độ, độ ẩm, xác suất mưa & cảnh báo thời tiết xấu
-    UI-->>U: Vẽ lại tuyến đường Leaflet + cập nhật WeatherBadge
+    UI-->>U: Cập nhật timeline, toast số km tối ưu & vẽ lại bản đồ Leaflet
+```
+
+---
+
+## SD10. Định tuyến đường bộ đa phương tiện & Nạp cự ly Roadside POI (UC10, UC39)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Thành viên / Host
+    participant UI as Tổng quan / Tóm tắt Lịch trình
+    participant Proxy as POST /api/routing
+    participant Cache as Cache TTL 10p & In-Flight Map
+    participant OSRM as OSRM FOSSGIS (car/bike/foot)
+    participant DB as PostgreSQL (rate_limits)
+
+    U->>UI: Đổi phương tiện qua TravelModeToggle (lưu localStorage)
+    UI->>Proxy: POST /api/routing { action: "route", mode, waypoints }
+    Proxy->>Proxy: requireAuth()
+    Proxy->>DB: checkPostgresRateLimit (30/60s theo user & 60/60s theo IP)
+
+    alt Chưa đăng nhập hoặc vượt rate limit
+        Proxy-->>UI: 401 Unauthorized / 429 Too Many Requests
+    else Hợp lệ
+        Proxy->>Cache: Kiểm tra routeCache / gộp request đồng thời (coalesce)
+        alt Cache Miss
+            Proxy->>OSRM: GET /route/v1/{profile}/{coords}?geometries=geojson&overview=full (timeout 4.5s)
+            alt OSRM phản hồi hợp lệ
+                OSRM-->>Proxy: GeoJSON polyline thực tế + legs (source = "osrm")
+                Proxy->>Cache: Lưu kết quả (evict entry hết hạn trước FIFO)
+            else Timeout / Lỗi HTTP / Không đủ điểm
+                Proxy->>Proxy: buildHaversineRouteFallback() (source = "fallback")
+            end
+        end
+        Proxy-->>UI: 200 RoadRouteResult
+        UI-->>U: Vẽ đường bám mặt đường (liền nét viền trắng) hoặc nét đứt fallback & cập nhật HUD
+    end
+
+    Note over UI,OSRM: Nạp hàng loạt khoảng cách & ETA đường bộ cho Roadside POI (<= 25 điểm)
+    UI->>Proxy: POST /api/routing { action: "table", mode, origins: [ref], destinations }
+    Proxy->>OSRM: GET /table/v1/{profile} (fallback từng ô/ma trận Haversine nếu lỗi)
+    OSRM-->>Proxy: RoadTableResult (distancesKm, durationsMinutes, source)
+    Proxy-->>UI: 200 Danh sách POI sắp tăng dần theo đường bộ thực tế + link Google Maps travelmode
 ```
 
 ---
