@@ -78,9 +78,9 @@ export const EXPENSE_CATEGORY_COLOR_CLASSES: Record<ExpenseCategory, CategoryCol
     border: "border-tropical-teal/30",
   },
   SHOPPING: {
-    bg: "bg-amber-100",
-    text: "text-amber-600",
-    border: "border-amber-300",
+    bg: "bg-amber-100 dark:bg-amber-950/50",
+    text: "text-amber-700 dark:text-amber-300",
+    border: "border-amber-300 dark:border-amber-800/50",
   },
   OTHER: {
     bg: "bg-surface-container",

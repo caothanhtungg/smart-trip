@@ -56,7 +56,7 @@ export function TripPendingClaimsBanner({
         return (
           <section
             key={claim.id}
-            className="w-full bg-gradient-to-r from-surface-card via-[#F9FCF5] to-surface-card rounded-2xl p-5 sm:p-6 shadow-[0_6px_22px_rgba(24,78,119,0.07)] relative overflow-hidden border-[1.5px] border-[#99D98C]"
+            className="w-full bg-gradient-to-r from-surface-card via-[#F9FCF5] to-surface-card dark:from-[#141C2E] dark:via-[#18263C] dark:to-[#141C2E] rounded-2xl p-5 sm:p-6 shadow-[0_6px_22px_rgba(24,78,119,0.07)] dark:shadow-[0_10px_28px_rgba(2,6,23,0.45)] relative overflow-hidden border-[1.5px] border-[#99D98C] dark:border-emerald-700/45"
           >
             {/* Subtle glow backdrop */}
             <div
@@ -92,10 +92,10 @@ export function TripPendingClaimsBanner({
                 </p>
 
                 {/* Mapping Comparison Pill */}
-                <div className="mt-1 p-3 bg-white/95 rounded-xl shadow-xs border border-divider-border flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div className="mt-1 p-3 bg-white/95 dark:bg-[#141C2E]/95 rounded-xl shadow-xs border border-divider-border flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   {/* Real Claimant */}
                   <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-mint-green text-yale-blue font-bold flex items-center justify-center shrink-0 shadow-xs">
+                    <div className="w-10 h-10 rounded-full bg-mint-green dark:bg-emerald-950/60 text-yale-blue dark:text-emerald-200 font-bold flex items-center justify-center shrink-0 shadow-xs">
                       <span>{claim.userName.charAt(0).toUpperCase()}</span>
                     </div>
                     <div className="flex flex-col min-w-0">
@@ -115,13 +115,13 @@ export function TripPendingClaimsBanner({
 
                   {/* Placeholder Member */}
                   <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-surface-container-low text-yale-blue font-bold flex items-center justify-center shrink-0 border border-dashed border-ocean-mist">
+                    <div className="w-10 h-10 rounded-full bg-surface-container dark:bg-slate-800 text-yale-blue font-bold flex items-center justify-center shrink-0 border border-dashed border-ocean-mist">
                       <span>{placeholderName.charAt(0).toUpperCase()}</span>
                     </div>
                     <div className="flex flex-col min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-semibold text-sm text-yale-blue">{placeholderName}</span>
-                        <span className="text-[11px] px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-medium">
+                        <span className="text-[11px] px-1.5 py-0.5 rounded bg-surface-container dark:bg-slate-800 text-text-muted dark:text-slate-300 font-medium">
                           Chưa có tài khoản
                         </span>
                       </div>
@@ -141,7 +141,7 @@ export function TripPendingClaimsBanner({
                     variant="outline"
                     disabled={processingClaimId !== null}
                     onClick={() => handleReject(claim.id)}
-                    className="h-11 px-4 bg-white hover:bg-red-50 text-functional-negative border-functional-negative/30 font-semibold rounded-xl flex items-center justify-center gap-1.5 shadow-xs flex-1 sm:flex-initial"
+                    className="h-11 px-4 bg-white dark:bg-[#141C2E] hover:bg-red-50 dark:hover:bg-red-950/40 text-functional-negative border-functional-negative/30 font-semibold rounded-xl flex items-center justify-center gap-1.5 shadow-xs flex-1 sm:flex-initial"
                   >
                     <X className="w-4 h-4" />
                     <span>

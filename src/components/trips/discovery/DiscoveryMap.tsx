@@ -97,7 +97,7 @@ export function DiscoveryMap({
             />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E0F2FE] dark:bg-sky-950/80 text-[#0284C7] dark:text-[#38BDF8] border border-transparent dark:border-sky-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E0F2FE] dark:bg-sky-950/80 text-[#0369A1] dark:text-[#38BDF8] border border-transparent dark:border-sky-500/30">
                   {selectedDestination.badge}
                 </span>
                 <span className="text-[11px] text-text-muted dark:text-slate-400">
@@ -118,7 +118,7 @@ export function DiscoveryMap({
                   <button
                     type="button"
                     onClick={() => onCreateTripToDestination(selectedDestination)}
-                    className="px-3 py-1 rounded-lg text-xs font-semibold bg-[#0284C7] hover:bg-[#0369A1] dark:bg-[#0EA5E9] dark:hover:bg-[#38BDF8] text-white transition-colors shadow-2xs shrink-0 cursor-pointer"
+                    className="px-3 py-1 rounded-lg text-xs font-semibold bg-[#0369A1] hover:bg-[#075985] dark:bg-[#0369A1] dark:hover:bg-[#0284C7] text-white transition-colors shadow-2xs shrink-0 cursor-pointer"
                   >
                     Tạo chuyến đi
                   </button>

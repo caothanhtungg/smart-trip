@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { SmartTripAnimatedLogo } from "@/components/brand/smart-trip-animated-logo";
 import {
   Calendar,
   Clock,
@@ -283,11 +283,8 @@ export function TripJoinView({ code, initialPreviewData }: TripJoinViewProps) {
       <div className="min-h-screen bg-bg-canvas flex flex-col justify-between py-10 px-4 sm:px-6">
         <header className="max-w-3xl mx-auto w-full flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <Image
-              src="/images/brand/smart-trip-logo-horizontal.svg"
-              alt="Smart Trip"
-              width={360}
-              height={96}
+            <SmartTripAnimatedLogo
+              variant="horizontal"
               className="h-10 w-auto max-w-[170px]"
             />
           </Link>
@@ -330,12 +327,9 @@ export function TripJoinView({ code, initialPreviewData }: TripJoinViewProps) {
         {/* Top bar */}
         <header className="max-w-4xl mx-auto w-full flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
-            <Image
-              src="/images/brand/smart-trip-logo-horizontal.svg"
-              alt="Smart Trip"
-              width={360}
-              height={96}
-              className="h-9 w-auto max-w-[155px] group-hover:scale-[1.02] transition-transform"
+            <SmartTripAnimatedLogo
+              variant="horizontal"
+              className="h-9 w-auto max-w-[155px]"
             />
           </Link>
           <Link
@@ -353,8 +347,8 @@ export function TripJoinView({ code, initialPreviewData }: TripJoinViewProps) {
             <div
               className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto shadow-xs border ${
                 isRateLimited || isServerError
-                  ? "bg-red-50 border-red-200 text-red-600"
-                  : "bg-amber-50 border-amber-200 text-amber-600"
+                  ? "bg-red-50 dark:bg-rose-950/40 border-red-200 dark:border-rose-800/50 text-red-600 dark:text-rose-300"
+                  : "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/50 text-amber-600 dark:text-amber-300"
               }`}
             >
               <AlertTriangle className="w-8 h-8" />
@@ -448,12 +442,9 @@ export function TripJoinView({ code, initialPreviewData }: TripJoinViewProps) {
       {/* Top Brand Bar */}
       <header className="max-w-3xl mx-auto w-full flex items-center justify-between relative z-10">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <Image
-            src="/images/brand/smart-trip-logo-horizontal.svg"
-            alt="Smart Trip"
-            width={360}
-            height={96}
-            className="h-10 w-auto max-w-[170px] group-hover:scale-[1.02] transition-transform"
+          <SmartTripAnimatedLogo
+            variant="horizontal"
+            className="h-10 w-auto max-w-[170px]"
           />
         </Link>
         <Link
@@ -608,8 +599,8 @@ export function TripJoinView({ code, initialPreviewData }: TripJoinViewProps) {
               ) : (
                 <div className="space-y-3">
                   {previewData.status === "SETTLING" ? (
-                    <div className="p-3.5 bg-amber-50 rounded-xl border border-amber-200 flex items-start gap-2.5 text-xs text-amber-900 leading-relaxed">
-                      <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="p-3.5 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200 dark:border-amber-800/50 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                      <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                       <div>
                         <strong className="font-semibold block mb-0.5">
                           Chuyến đi đang chốt sổ và thanh toán
@@ -620,7 +611,7 @@ export function TripJoinView({ code, initialPreviewData }: TripJoinViewProps) {
                       </div>
                     </div>
                   ) : (
-                    <div className="p-3.5 bg-surface-container-low rounded-xl border border-divider-border flex items-start gap-2.5 text-xs text-yale-blue leading-relaxed">
+                    <div className="p-3.5 bg-surface-container rounded-xl border border-divider-border flex items-start gap-2.5 text-xs text-yale-blue leading-relaxed">
                       <Info className="w-4 h-4 text-cerulean shrink-0 mt-0.5" />
                       <div>
                         <strong className="font-semibold block mb-0.5">

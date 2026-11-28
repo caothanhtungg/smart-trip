@@ -111,7 +111,7 @@ export function TripExpenseFilters({
               <span>{item.label}</span>
               <span
                 className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold ${
-                  isSelected ? "bg-white/20 text-white" : "bg-surface-container dark:bg-[#141C2E] text-text-muted dark:text-slate-400"
+                  isSelected ? "bg-black/25 text-white" : "bg-surface-container dark:bg-[#141C2E] text-text-muted dark:text-slate-400"
                 }`}
               >
                 {count}

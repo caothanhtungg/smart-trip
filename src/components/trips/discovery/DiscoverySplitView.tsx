@@ -165,7 +165,7 @@ export function DiscoverySplitView({ userLocation }: DiscoverySplitViewProps) {
                     {isActive && (
                       <motion.div
                         layoutId="discovery-category-pill"
-                        className="absolute inset-0 bg-[#0284C7] dark:bg-[#0EA5E9] rounded-full shadow-xs"
+                        className="absolute inset-0 bg-[#0369A1] dark:bg-[#0369A1] rounded-full shadow-xs"
                         transition={spring.selection}
                       />
                     )}
@@ -193,15 +193,15 @@ export function DiscoverySplitView({ userLocation }: DiscoverySplitViewProps) {
                     key={destination.id}
                     variants={itemVariants}
                     whileHover={{ y: -2, transition: { duration: 0.2 } }}
-                    className={`group bg-white rounded-2xl p-3 sm:p-3.5 border transition-all duration-200 flex flex-col sm:flex-row gap-3.5 ${isSelected
-                      ? "border-[#0284C7] dark:border-[#0EA5E9] shadow-md ring-2 ring-[#0284C7]/15 bg-white dark:bg-[#1E293B]"
-                      : "border-[#E9ECEF] dark:border-[#2D3A54] hover:border-[#0284C7]/40 dark:hover:border-[#0EA5E9]/40 hover:shadow-sm bg-white dark:bg-[#1E293B]"
+                    className={`group rounded-2xl p-3 sm:p-3.5 border transition-all duration-200 flex flex-col sm:flex-row gap-3.5 bg-white dark:bg-[#1E293B] ${isSelected
+                      ? "border-[#0369A1] dark:border-[#38BDF8] shadow-md ring-2 ring-[#0369A1]/15"
+                      : "border-[#E9ECEF] dark:border-[#2D3A54] hover:border-[#0369A1]/40 dark:hover:border-[#38BDF8]/40 hover:shadow-sm"
                       }`}
                   >
                     {/* Left: Thumbnail with Quick Zoom */}
                     <div
                       onClick={() => setGalleryDestination(destination)}
-                      className="relative w-full sm:w-28 md:w-32 h-28 sm:h-auto rounded-xl overflow-hidden shrink-0 bg-slate-100 cursor-pointer shadow-2xs"
+                      className="relative w-full sm:w-28 md:w-32 h-28 sm:h-auto rounded-xl overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-800 cursor-pointer shadow-2xs"
                       title="Nhấn để xem bộ ảnh phóng to"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -226,7 +226,7 @@ export function DiscoverySplitView({ userLocation }: DiscoverySplitViewProps) {
                         <div className="flex items-center justify-between gap-2">
                           <h4
                             onClick={() => setSelectedDestination(destination)}
-                            className="font-bold text-sm sm:text-base text-yale-blue dark:text-white group-hover:text-[#0284C7] dark:group-hover:text-[#38BDF8] transition-colors cursor-pointer truncate"
+                            className="font-bold text-sm sm:text-base text-yale-blue dark:text-white group-hover:text-[#0369A1] dark:group-hover:text-[#38BDF8] transition-colors cursor-pointer truncate"
                           >
                             {destination.name}
                           </h4>
@@ -236,7 +236,7 @@ export function DiscoverySplitView({ userLocation }: DiscoverySplitViewProps) {
                               <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-500/30 shrink-0">
                                 <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-500" />
                                 {rating.averageRating}
-                                <span className="text-amber-600/80 font-normal">({rating.totalReviews})</span>
+                                <span className="text-amber-800 dark:text-amber-300 font-normal">({rating.totalReviews})</span>
                               </span>
                             ) : null;
                           })()}
@@ -245,7 +245,7 @@ export function DiscoverySplitView({ userLocation }: DiscoverySplitViewProps) {
                         {/* Location & Estimated Budget Meta Row */}
                         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mt-1">
                           <p className="text-xs text-text-muted dark:text-slate-400 flex items-center gap-1 min-w-0">
-                            <MapPin className="w-3 h-3 text-[#1A759F] shrink-0" />
+                            <MapPin className="w-3 h-3 text-[#1A759F] dark:text-sky-400 shrink-0" />
                             <span className="truncate">{destination.province}</span>
                           </p>
                           <span className="inline-flex items-center text-[11px] font-semibold text-[#184E77] dark:text-sky-300 bg-hover-row/80 dark:bg-[#131B2E] px-2 py-0.5 rounded-md max-w-full truncate">
@@ -286,7 +286,7 @@ export function DiscoverySplitView({ userLocation }: DiscoverySplitViewProps) {
                         <button
                           type="button"
                           onClick={() => handleCreateTripTo(destination)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0284C7] hover:bg-[#0369A1] dark:bg-[#0EA5E9] dark:hover:bg-[#38BDF8] text-white shadow-2xs transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0369A1] hover:bg-[#075985] dark:bg-[#0369A1] dark:hover:bg-[#0284C7] text-white shadow-2xs transition-colors"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Tạo chuyến đi</span>

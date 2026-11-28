@@ -150,7 +150,7 @@ export function ProfileView() {
                   className="h-24 w-24 rounded-full border-4 border-surface-card object-cover shadow-md sm:h-28 sm:w-28"
                 />
               ) : (
-                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-surface-card bg-[#E0F2FE] dark:bg-sky-950/70 text-2xl font-bold text-[#0284C7] dark:text-[#38BDF8] shadow-md sm:h-28 sm:w-28 sm:text-3xl">
+                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-surface-card bg-[#E0F2FE] dark:bg-sky-950/70 text-2xl font-bold text-[#0369A1] dark:text-[#38BDF8] shadow-md sm:h-28 sm:w-28 sm:text-3xl">
                   {isLoading ? "" : initials(displayName)}
                 </div>
               )}
@@ -166,7 +166,7 @@ export function ProfileView() {
                 aria-label="Tùy chọn ảnh đại diện"
                 aria-haspopup="menu"
                 aria-expanded={isAvatarMenuOpen}
-                className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-surface-card dark:border-[#141C2E] bg-cerulean hover:bg-baltic-blue dark:bg-sky-500 dark:hover:bg-sky-400 text-white shadow-md hover:scale-105 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-ocean-mist disabled:opacity-60"
+                className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-surface-card dark:border-[#141C2E] bg-cerulean hover:bg-baltic-blue dark:bg-[#0369A1] dark:hover:bg-[#0284C7] text-white shadow-md hover:scale-105 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-ocean-mist disabled:opacity-60"
                 title="Thay đổi hoặc xóa ảnh đại diện"
               >
                 {isUploadingAvatar ? (

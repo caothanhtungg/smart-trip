@@ -184,7 +184,7 @@ export function AppSidebar({ isMobileOpen, onCloseMobile }: AppSidebarProps) {
                 onClick={onCloseMobile}
                 className="flex items-center justify-center gap-2.5 w-full py-2.5 px-3.5 rounded-xl border border-divider-border dark:border-[#2D3A54] bg-white dark:bg-[#1E293B] hover:bg-[#E0F2FE]/50 dark:hover:bg-[#28354E] text-xs sm:text-sm font-semibold text-yale-blue dark:text-white shadow-2xs hover:shadow-xs transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-mist active:scale-[0.99]"
               >
-                <span className="w-5 h-5 rounded-lg bg-[#0284C7]/10 dark:bg-[#0EA5E9]/15 flex items-center justify-center text-[#0284C7] dark:text-[#38BDF8] group-hover:bg-[#0284C7] group-hover:text-white transition-colors shrink-0">
+                <span className="w-5 h-5 rounded-lg bg-[#0369A1]/10 dark:bg-[#0EA5E9]/15 flex items-center justify-center text-[#0369A1] dark:text-[#38BDF8] group-hover:bg-[#0369A1] group-hover:text-white transition-colors shrink-0">
                   <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                 </span>
                 <span>Tạo chuyến đi mới</span>
@@ -210,7 +210,7 @@ export function AppSidebar({ isMobileOpen, onCloseMobile }: AppSidebarProps) {
                 ) : (
                   /* Text Group Header in Expanded mode */
                   group.title && (
-                    <div className="px-3 pb-1 text-[10px] font-bold tracking-wider text-text-muted/80 dark:text-slate-400 uppercase select-none">
+                    <div className="px-3 pb-1 text-[10px] font-bold tracking-wider text-slate-600 dark:text-slate-400 uppercase select-none">
                       {group.title}
                     </div>
                   )
@@ -252,7 +252,7 @@ export function AppSidebar({ isMobileOpen, onCloseMobile }: AppSidebarProps) {
                             {getNavIcon(item.iconName, active, true)}
                           </div>
                           {item.badge && (
-                            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#0284C7] dark:bg-[#0EA5E9] ring-2 ring-white dark:ring-[#131B2E] z-20" />
+                            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#0369A1] dark:bg-[#38BDF8] ring-2 ring-white dark:ring-[#131B2E] z-20" />
                           )}
                           {/* Flyout Tooltip */}
                           <div className="absolute left-full ml-3 px-2.5 py-1 bg-yale-blue text-white text-xs font-semibold rounded-lg shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all z-50 whitespace-nowrap">
@@ -274,7 +274,7 @@ export function AppSidebar({ isMobileOpen, onCloseMobile }: AppSidebarProps) {
                           href={item.href}
                           onClick={onCloseMobile}
                           className={`group relative flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors ${active
-                            ? "text-[#0284C7] dark:text-[#38BDF8] font-semibold"
+                            ? "text-[#0369A1] dark:text-[#38BDF8] font-semibold"
                             : "text-text-body dark:text-slate-200 hover:text-yale-blue dark:hover:text-white hover:bg-hover-row/70 dark:hover:bg-[#1E2A42]/70"
                             }`}
                         >
@@ -298,7 +298,7 @@ export function AppSidebar({ isMobileOpen, onCloseMobile }: AppSidebarProps) {
                             <motion.span
                               animate={{ scale: [1, 1.06, 1] }}
                               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                              className="relative z-10 px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#0284C7] dark:bg-[#0EA5E9] text-white shadow-2xs"
+                              className="relative z-10 px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#0369A1] dark:bg-[#0369A1] text-white shadow-2xs"
                             >
                               {item.badge}
                             </motion.span>

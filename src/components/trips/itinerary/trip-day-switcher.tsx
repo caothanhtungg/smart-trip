@@ -173,7 +173,7 @@ export function TripDaySwitcher({
                   : `inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-semibold text-xs sm:text-sm shrink-0 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-cerulean/30 ${
                       isActive
                         ? "bg-cerulean text-on-primary shadow-[0_2px_8px_rgba(26,117,159,0.25)] ring-1 ring-cerulean"
-                        : "bg-surface-card hover:bg-hover-row text-yale-blue border border-divider-border shadow-[0_1px_4px_rgba(24,78,119,0.04)]"
+                        : "bg-surface-card hover:bg-hover-row dark:hover:bg-[#1E2D4A] text-yale-blue border border-divider-border shadow-[0_1px_4px_rgba(24,78,119,0.04)]"
                     }`
               }
             >
@@ -188,7 +188,7 @@ export function TripDaySwitcher({
                         ? "bg-cerulean/12 dark:bg-[#38BDF8]/20 text-cerulean dark:text-[#38BDF8]"
                         : "bg-slate-300/70 dark:bg-[#182338] text-slate-700 dark:text-slate-300"
                       : isActive
-                      ? "bg-white/20 text-white"
+                      ? "bg-black/25 text-white"
                       : "bg-surface-container text-cerulean"
                   }`}
                 >

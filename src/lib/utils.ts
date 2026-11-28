@@ -117,7 +117,7 @@ export function getAvatarBgColor(name: string): string {
     "bg-lime-cream", // Lime Cream
     "bg-light-green", // Light Green
     "bg-mint-green", // Mint Green
-    "bg-ocean-mist", // Ocean Mist
+    "bg-sky-200 dark:bg-sky-900/70", // Soft Sky accessible with yale-blue in both themes
     "bg-emerald-fill", // Emerald
   ];
   let hash = 0;

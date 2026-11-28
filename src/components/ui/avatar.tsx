@@ -172,7 +172,7 @@ export function AvatarGroup({
                 title={`Và ${overflowCount} thành viên khác: ${hiddenNames}`}
                 aria-label={`Xem thêm ${overflowCount} thành viên khác`}
                 className={cn(
-                  "relative inline-flex items-center justify-center rounded-full font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 ring-2 shrink-0 cursor-pointer transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-cerulean",
+                  "relative inline-flex items-center justify-center rounded-full font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 ring-2 shrink-0 cursor-pointer transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-cerulean",
                   overflowSizes[size],
                   ringColor
                 )}
@@ -183,7 +183,7 @@ export function AvatarGroup({
               <div
                 title={`Và ${overflowCount} thành viên khác: ${hiddenNames}`}
                 className={cn(
-                  "relative inline-flex items-center justify-center rounded-full font-bold bg-slate-100 text-slate-700 border border-slate-200/90 ring-2 shrink-0 shadow-2xs",
+                  "relative inline-flex items-center justify-center rounded-full font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 ring-2 shrink-0 shadow-2xs",
                   overflowSizes[size],
                   ringColor
                 )}
@@ -251,7 +251,7 @@ export function AvatarGroup({
               title={`Và ${overflowCount} người khác`}
               aria-label={`Xem thêm ${overflowCount} người khác`}
               className={cn(
-                "relative inline-flex items-center justify-center rounded-full font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 ring-2 shrink-0 cursor-pointer transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-cerulean",
+                "relative inline-flex items-center justify-center rounded-full font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 ring-2 shrink-0 cursor-pointer transition-colors shadow-2xs focus:outline-none focus:ring-2 focus:ring-cerulean",
                 overflowSizes[size],
                 ringColor
               )}
@@ -262,7 +262,7 @@ export function AvatarGroup({
             <div
               title={`Và ${overflowCount} người khác`}
               className={cn(
-                "relative inline-flex items-center justify-center rounded-full font-bold bg-slate-100 text-slate-700 border border-slate-200/90 ring-2 shrink-0 shadow-2xs",
+                "relative inline-flex items-center justify-center rounded-full font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 ring-2 shrink-0 shadow-2xs",
                 overflowSizes[size],
                 ringColor
               )}

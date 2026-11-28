@@ -42,10 +42,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={item.id}
             className={cn(
-              "pointer-events-auto flex items-center justify-between gap-3 p-4 rounded-[14px] bg-white border shadow-[0_8px_24px_rgba(24,78,119,0.14)] animate-in slide-in-from-top-3 duration-200",
-              item.type === "success" && "border-ocean-mist text-yale-blue",
-              item.type === "error" && "border-functional-negative text-functional-negative",
-              item.type === "info" && "border-cerulean text-yale-blue"
+              "pointer-events-auto flex items-center justify-between gap-3 p-4 rounded-[14px] bg-white dark:bg-[#141C2E] border shadow-[0_8px_24px_rgba(24,78,119,0.14)] dark:shadow-[0_12px_32px_rgba(2,6,23,0.55)] animate-in slide-in-from-top-3 duration-200",
+              item.type === "success" && "border-ocean-mist dark:border-sky-500/40 text-yale-blue dark:text-slate-100",
+              item.type === "error" && "border-functional-negative dark:border-rose-500/50 text-functional-negative dark:text-rose-300",
+              item.type === "info" && "border-cerulean dark:border-sky-400/50 text-yale-blue dark:text-slate-100"
             )}
           >
             <div className="flex items-center gap-2.5">
@@ -62,7 +62,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             </div>
             <button
               onClick={() => removeToast(item.id)}
-              className="text-text-muted hover:text-yale-blue p-1 rounded-full cursor-pointer"
+              className="text-text-muted dark:text-slate-400 hover:text-yale-blue dark:hover:text-white p-1 rounded-full cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

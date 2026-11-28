@@ -133,7 +133,7 @@ export function TripTransferTimeline({
         <span className="text-text-muted leading-relaxed">
           <strong>{fromName}</strong> đã xác nhận hoàn thành giao dịch.
           {transfer.paymentProofNote && (
-            <span className="block mt-0.5 text-xs italic text-yale-blue/80 bg-surface-card px-2 py-0.5 rounded border border-divider-border/60">
+            <span className="block mt-0.5 text-xs italic text-yale-blue/80 dark:text-slate-300 bg-surface-card px-2 py-0.5 rounded border border-divider-border/60">
               Ghi chú: &ldquo;{transfer.paymentProofNote}&rdquo;
             </span>
           )}
@@ -183,7 +183,7 @@ export function TripTransferTimeline({
       item3Title = "Chờ người nhận đối soát";
       item3Time = "Đang chờ";
       item3Description = (
-        <span className="text-amber-700 font-medium leading-relaxed">
+        <span className="text-amber-700 dark:text-amber-300 font-medium leading-relaxed">
           Đang chờ <strong>{toName}</strong> kiểm tra tài khoản và bấm xác nhận
           nhận đủ tiền.
         </span>
@@ -233,13 +233,13 @@ export function TripTransferTimeline({
         if (isDone) {
           dotBg =
             index === 2
-              ? "bg-[#52B69A] text-white shadow-2xs"
+              ? "bg-[#047857] dark:bg-[#059669] text-white shadow-2xs"
               : "bg-[#184E77] text-white shadow-2xs";
         } else if (isInProgress) {
           dotBg =
             index === 2
-              ? "bg-amber-500 text-white ring-4 ring-amber-400/25 animate-pulse shadow-sm"
-              : "bg-[#1A759F] text-white ring-4 ring-[#1A759F]/25 animate-pulse shadow-sm";
+              ? "bg-[#B45309] text-white ring-4 ring-amber-400/25 animate-pulse shadow-sm"
+              : "bg-[#0369A1] text-white ring-4 ring-[#0369A1]/25 animate-pulse shadow-sm";
         }
 
         return (

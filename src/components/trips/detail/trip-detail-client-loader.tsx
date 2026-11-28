@@ -101,7 +101,7 @@ export function TripDetailClientLoader({
       <div
         role="status"
         aria-label="Đang tải chi tiết chuyến đi..."
-        className="w-full bg-white animate-pulse min-h-[600px]"
+        className="w-full bg-white dark:bg-[#0A0F1D] animate-pulse min-h-[600px]"
       >
         {/* Banner skeleton */}
         <div className="w-full h-24 sm:h-28 bg-hover-row" />
@@ -146,7 +146,7 @@ export function TripDetailClientLoader({
         <div className="max-w-lg mx-auto my-16 px-4 text-center">
           <div
             role="alert"
-            className="p-8 rounded-2xl bg-white border border-border-hairline shadow-sm space-y-4"
+            className="p-8 rounded-2xl bg-white dark:bg-[#141C2E] border border-border-hairline shadow-sm space-y-4"
           >
             <div className="w-14 h-14 rounded-full bg-hover-row text-cerulean flex items-center justify-center mx-auto">
               <ShieldAlert className="w-7 h-7" />
@@ -184,7 +184,7 @@ export function TripDetailClientLoader({
         <div className="max-w-lg mx-auto my-16 px-4 text-center">
           <div
             role="alert"
-            className="p-8 rounded-2xl bg-white border border-border-hairline shadow-sm space-y-4"
+            className="p-8 rounded-2xl bg-white dark:bg-[#141C2E] border border-border-hairline shadow-sm space-y-4"
           >
             <div className="w-14 h-14 rounded-full bg-functional-warning-bg text-functional-warning flex items-center justify-center mx-auto">
               <ShieldX className="w-7 h-7" />
@@ -222,7 +222,7 @@ export function TripDetailClientLoader({
       <div className="max-w-lg mx-auto my-16 px-4 text-center">
         <div
           role="alert"
-          className="p-8 rounded-2xl bg-white border border-functional-negative/20 shadow-sm space-y-4"
+          className="p-8 rounded-2xl bg-white dark:bg-[#141C2E] border border-functional-negative/20 shadow-sm space-y-4"
         >
           <div className="w-14 h-14 rounded-full bg-functional-negative/10 text-functional-negative flex items-center justify-center mx-auto">
             <AlertCircle className="w-7 h-7" />

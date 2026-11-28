@@ -152,7 +152,7 @@ export function ProfileQrZoomModal({
           <button
             type="button"
             onClick={handleCopyAccount}
-            className="h-10 px-4 rounded-xl bg-hover-row text-cerulean font-semibold text-xs hover:bg-lime-cream transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="h-10 px-4 rounded-xl bg-hover-row dark:bg-slate-800 text-cerulean dark:text-sky-300 font-semibold text-xs hover:bg-lime-cream dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             {copied ? <Check className="w-4 h-4 text-functional-positive" /> : <Copy className="w-4 h-4" />}
             <span>{copied ? "Đã sao chép STK" : "Sao chép STK"}</span>
@@ -166,7 +166,7 @@ export function ProfileQrZoomModal({
           </button>
         </div>
 
-        <p className="text-[11px] text-text-muted/80 mt-3 pt-3 border-t border-divider-border w-full">
+        <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-3 pt-3 border-t border-divider-border w-full">
           Mã VietQR Napas 247 chính thức • Quét chuyển nhanh bằng app ngân hàng bất kỳ
         </p>
       </div>

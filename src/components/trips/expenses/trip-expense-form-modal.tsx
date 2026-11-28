@@ -1056,7 +1056,7 @@ function TripExpenseFormModalInner({
                               {/* 2. Địa điểm chi tiêu cụ thể theo điểm đến (quán ăn, quầy vé, khách sạn...) */}
                               {filteredExpenseSpots.length > 0 && (
                                 <div>
-                                  <div className="px-3 py-1 bg-slate-50 text-[10px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
+                                  <div className="px-3 py-1 bg-slate-50 dark:bg-[#1E293B] text-[10px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1">
                                     <Sparkles className="w-3 h-3 text-ocean-mist" />
                                     <span>Điểm chi tiêu quanh {trip.destination || "điểm đến"}</span>
                                   </div>
@@ -1091,7 +1091,7 @@ function TripExpenseFormModalInner({
                                           <div className="truncate">
                                             <div className="flex items-center gap-1.5">
                                               <p className="text-xs font-bold truncate">{spot.name}</p>
-                                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-text-muted font-medium shrink-0">
+                                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-text-muted font-medium shrink-0">
                                                 {getCategoryShortLabel(spot.category)}
                                               </span>
                                             </div>
@@ -1263,7 +1263,7 @@ function TripExpenseFormModalInner({
                               <button
                                 type="button"
                                 onClick={() => setCurrentStep(2)}
-                                className="h-9 px-3.5 rounded-xl bg-white text-cerulean border border-cerulean hover:bg-hover-row text-xs font-semibold shadow-xs cursor-pointer transition-colors"
+                                className="h-9 px-3.5 rounded-xl bg-white dark:bg-[#1E293B] text-cerulean border border-cerulean hover:bg-hover-row text-xs font-semibold shadow-xs cursor-pointer transition-colors"
                               >
                                 Chỉnh sửa món
                               </button>
@@ -1643,7 +1643,7 @@ function TripExpenseFormModalInner({
 
           {/* Bản đồ tương tác */}
           <div className="relative isolate z-0 overflow-hidden rounded-xl border border-divider-border bg-surface-card shadow-xs">
-            <div className="absolute left-2.5 top-2.5 z-10 flex items-center gap-1.5 rounded-lg border border-divider-border bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-yale-blue shadow-2xs backdrop-blur-xs">
+            <div className="absolute left-2.5 top-2.5 z-10 flex items-center gap-1.5 rounded-lg border border-divider-border bg-white/95 dark:bg-[#141C2E]/95 px-2.5 py-1.5 text-xs font-semibold text-yale-blue shadow-2xs backdrop-blur-xs">
               <MousePointer2 className="h-3.5 w-3.5 text-cerulean" />
               <span>Bấm vị trí bất kỳ trên bản đồ để ghim địa điểm</span>
             </div>

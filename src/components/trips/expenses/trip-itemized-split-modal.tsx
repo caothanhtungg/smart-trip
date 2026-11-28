@@ -341,7 +341,7 @@ export function TripItemizedSplitView({
                       <button
                         type="button"
                         onClick={() => onOpenReceiptLightbox(receiptImageUrl)}
-                        className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-yale-blue text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xs hover:bg-white transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 bg-white/95 dark:bg-[#141C2E]/95 backdrop-blur-sm text-yale-blue text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xs hover:bg-white dark:hover:bg-[#1E293B] transition-colors cursor-pointer"
                       >
                         <ZoomIn className="w-3.5 h-3.5 text-cerulean" />
                         <span>{LABELS.ITEM_SPLIT.ZOOM_RECEIPT}</span>
@@ -350,10 +350,10 @@ export function TripItemizedSplitView({
                   </div>
                 </>
               ) : (
-                <div className="p-6 text-center text-text-muted flex flex-col items-center gap-2">
-                  <Receipt className="w-8 h-8 text-ocean-mist/50" />
-                  <span className="text-xs">Chưa đính kèm ảnh hóa đơn</span>
-                  <span className="text-[11px] text-text-muted/70">
+                <div className="p-6 text-center text-text-muted dark:text-slate-400 flex flex-col items-center gap-2">
+                  <Receipt className="w-8 h-8 text-ocean-mist/60 dark:text-sky-400/60" />
+                  <span className="text-xs text-text-body dark:text-slate-200">Chưa đính kèm ảnh hóa đơn</span>
+                  <span className="text-[11px] text-slate-600 dark:text-slate-400">
                     (Có thể đính kèm ở Bước 1)
                   </span>
                 </div>
@@ -371,7 +371,7 @@ export function TripItemizedSplitView({
 
               <div className="pt-2 border-t border-border-hairline/80 flex items-center justify-between">
                 {isMatched ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-green/40 text-functional-positive text-xs font-bold">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-green/40 dark:bg-emerald-950/50 text-functional-positive text-xs font-bold">
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Khớp {items.length} món</span>
                   </span>
@@ -424,7 +424,7 @@ export function TripItemizedSplitView({
               <button
                 type="button"
                 onClick={handleAddItem}
-                className="h-9 px-3.5 rounded-xl bg-white border border-border-hairline hover:bg-hover-row text-cerulean text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-9 px-3.5 rounded-xl bg-white dark:bg-[#1E293B] border border-border-hairline hover:bg-hover-row text-cerulean text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{LABELS.ITEM_SPLIT.ADD_ITEM}</span>
@@ -440,7 +440,7 @@ export function TripItemizedSplitView({
                       amount: 0,
                     });
                   }}
-                  className="h-9 px-3.5 rounded-xl bg-white border border-border-hairline hover:bg-hover-row text-cerulean text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-9 px-3.5 rounded-xl bg-white dark:bg-[#1E293B] border border-border-hairline hover:bg-hover-row text-cerulean text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Percent className="w-3.5 h-3.5" />
                   <span>{LABELS.ITEM_SPLIT.ADD_SURCHARGE}</span>
@@ -480,7 +480,7 @@ export function TripItemizedSplitView({
                               className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shadow-xs ${member.isCurrentUser
                                 ? "bg-light-green dark:bg-emerald-950/60 text-yale-blue dark:text-emerald-300 ring-2 ring-cerulean dark:ring-sky-400"
                                 : member.isNoAccount
-                                  ? "bg-white dark:bg-[#1E293B] text-yale-blue dark:text-slate-200 border border-dashed border-ocean-mist"
+                                  ? "bg-white dark:bg-[#1E293B] text-yale-blue dark:text-slate-200 border border-dashed border-ocean-mist dark:border-sky-400/50"
                                   : "bg-lime-cream dark:bg-[#1E293B] text-yale-blue dark:text-slate-200"
                                 }`}
                             >
@@ -499,7 +499,7 @@ export function TripItemizedSplitView({
                             {member.name}
                           </span>
                           {member.isNoAccount && (
-                            <span className="text-[9px] text-functional-warning font-semibold leading-tight whitespace-nowrap">
+                            <span className="text-[9px] text-functional-warning dark:text-amber-300 font-semibold leading-tight whitespace-nowrap">
                               {LABELS.SPECIAL.NO_ACCOUNT_SHORT}
                             </span>
                           )}
@@ -627,7 +627,7 @@ export function TripItemizedSplitView({
                                   setSurcharge({ ...surcharge, name: e.target.value })
                                 }
                                 placeholder="Thuế & phí dịch vụ"
-                                className="w-full text-xs sm:text-sm font-bold text-yale-blue bg-transparent border-b border-transparent hover:border-border-hairline focus:border-cerulean focus:bg-white px-1.5 py-1 rounded transition-colors focus:outline-none"
+                                className="w-full text-xs sm:text-sm font-bold text-yale-blue bg-transparent border-b border-transparent hover:border-border-hairline focus:border-cerulean focus:bg-white dark:focus:bg-[#1E293B] px-1.5 py-1 rounded transition-colors focus:outline-none"
                               />
                               <div className="flex items-center shrink-0">
                                 <input
@@ -639,7 +639,7 @@ export function TripItemizedSplitView({
                                     setSurcharge({ ...surcharge, amount: p !== null ? p : 0 });
                                   }}
                                   placeholder="0"
-                                  className="w-24 sm:w-28 text-right font-bold text-xs sm:text-sm text-cerulean bg-white border border-border-hairline focus:border-cerulean rounded-lg px-2 py-1 tabular-nums transition-colors focus:outline-none"
+                                  className="w-24 sm:w-28 text-right font-bold text-xs sm:text-sm text-cerulean bg-white dark:bg-[#1E293B] border border-border-hairline focus:border-cerulean rounded-lg px-2 py-1 tabular-nums transition-colors focus:outline-none"
                                 />
                                 <span className="text-xs text-text-muted ml-1 font-semibold">₫</span>
                               </div>
@@ -742,25 +742,25 @@ export function TripItemizedSplitView({
                       className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs mb-1 shadow-xs ${member.isCurrentUser
                         ? "bg-light-green dark:bg-emerald-950/60 text-yale-blue dark:text-emerald-300 ring-1 ring-cerulean dark:ring-sky-400"
                         : member.isNoAccount
-                          ? "bg-white dark:bg-[#141C2E] text-yale-blue dark:text-slate-200 border border-dashed border-ocean-mist"
+                          ? "bg-white dark:bg-[#141C2E] text-yale-blue dark:text-slate-200 border border-dashed border-ocean-mist dark:border-sky-400/50"
                           : "bg-lime-cream dark:bg-[#141C2E] text-yale-blue dark:text-slate-200"
                         }`}
                     >
                       {member.name.charAt(0).toUpperCase()}
                     </div>
                     <span
-                      className="text-xs font-bold text-yale-blue truncate w-full"
+                      className="text-xs font-bold text-yale-blue dark:text-white truncate w-full"
                       title={member.name}
                     >
                       {member.name}{" "}
                       {member.isCurrentUser && (
-                        <span className="text-[10px] text-cerulean font-semibold">(Bạn)</span>
+                        <span className="text-[10px] text-cerulean dark:text-sky-400 font-semibold">(Bạn)</span>
                       )}
                     </span>
-                    <span className="text-[11px] text-text-muted mt-0.5 font-medium">
+                    <span className="text-[11px] text-text-muted dark:text-slate-400 mt-0.5 font-medium">
                       {mShare.count} món
                     </span>
-                    <span className="text-sm font-bold text-cerulean tabular-nums mt-1">
+                    <span className="text-sm font-bold text-cerulean dark:text-sky-400 tabular-nums mt-1">
                       {formatMoney(mShare.totalAmount)}
                     </span>
                   </div>
@@ -769,9 +769,9 @@ export function TripItemizedSplitView({
             </div>
 
             {/* Dòng công thức chú thích */}
-            <div className="pt-2 text-xs text-text-muted flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-t border-border-hairline">
+            <div className="pt-2 text-xs text-text-muted dark:text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-t border-border-hairline dark:border-[#1E2A42]">
               <span>{LABELS.ITEM_SPLIT.FORMULA_HINT}</span>
-              <span className="font-bold text-yale-blue">
+              <span className="font-bold text-yale-blue dark:text-white">
                 Tổng hóa đơn: {formatMoney(totalAmount)}
               </span>
             </div>

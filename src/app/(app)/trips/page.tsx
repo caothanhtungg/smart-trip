@@ -165,7 +165,7 @@ function TripsContent() {
                 {isUnauthorized ? (
                   <div
                     role="alert"
-                    className="p-6 sm:p-8 rounded-2xl bg-white border border-border-hairline shadow-sm text-center max-w-lg mx-auto space-y-4"
+                    className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#141C2E] border border-border-hairline shadow-sm text-center max-w-lg mx-auto space-y-4"
                   >
                     <div className="w-14 h-14 rounded-full bg-hover-row text-cerulean flex items-center justify-center mx-auto">
                       <ShieldAlert className="w-7 h-7" />
@@ -196,7 +196,7 @@ function TripsContent() {
                 ) : (
                   <div
                     role="alert"
-                    className="p-6 sm:p-8 rounded-2xl bg-white border border-functional-negative/20 shadow-sm text-center max-w-lg mx-auto space-y-4"
+                    className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#141C2E] border border-functional-negative/20 shadow-sm text-center max-w-lg mx-auto space-y-4"
                   >
                     <div className="w-14 h-14 rounded-full bg-functional-negative/10 text-functional-negative flex items-center justify-center mx-auto">
                       <AlertCircle className="w-7 h-7" />

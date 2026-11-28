@@ -63,7 +63,7 @@ export function TripBudgetCard({ trip }: TripBudgetCardProps) {
               {formatMoney(trip.totalSpent)}
             </span>
             {hasBudget && planned !== null && (
-              <span className="text-xs sm:text-sm font-medium text-slate-400 dark:text-slate-400">
+              <span className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">
                 / {formatMoney(planned)}
               </span>
             )}
@@ -74,11 +74,11 @@ export function TripBudgetCard({ trip }: TripBudgetCardProps) {
       {/* Bottom Row: Remaining Status + Glowing Progress Bar */}
       <div className="pt-4 relative z-10">
         <div className="flex items-center justify-between gap-2 text-xs mb-2">
-          <div className="font-medium text-slate-500 dark:text-slate-400">
+          <div className="font-medium text-slate-600 dark:text-slate-400">
             <span>{hasBudget ? "Còn lại: " : "Hạn mức: "}</span>
             <span className="tabular-nums">
               {hasBudget ? (
-                <strong className="text-sky-600 dark:text-sky-400 font-bold">
+                <strong className="text-sky-700 dark:text-sky-400 font-bold">
                   {formatMoney(remainingBudget)}
                 </strong>
               ) : (
@@ -94,17 +94,17 @@ export function TripBudgetCard({ trip }: TripBudgetCardProps) {
                 Chưa đặt
               </span>
             ) : isOverBudget ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold text-[11px] border border-rose-500/25 shadow-xs">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-400 font-bold text-[11px] border border-rose-500/25 shadow-xs">
                 <AlertCircle className="w-3 h-3 shrink-0" />
                 <span>Vượt {percentage}%</span>
               </span>
             ) : isNearBudget ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold text-[11px] border border-amber-500/25 shadow-xs">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold text-[11px] border border-amber-500/25 shadow-xs">
                 <AlertTriangle className="w-3 h-3 shrink-0" />
                 <span>Đạt {percentage}%</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[11px] border border-emerald-500/25 shadow-xs">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold text-[11px] border border-emerald-500/25 shadow-xs">
                 <CheckCircle className="w-3 h-3 shrink-0" />
                 <span>An toàn ({percentage}%)</span>
               </span>

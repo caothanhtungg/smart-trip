@@ -11,7 +11,7 @@ interface ErrorProps {
 export default function ErrorBoundary({ reset }: ErrorProps) {
   return (
     <main className="min-h-[70vh] flex items-center justify-center px-4 py-16">
-      <div className="max-w-md w-full text-center bg-white rounded-2xl p-8 border border-border-hairline shadow-sm">
+      <div className="max-w-md w-full text-center bg-white dark:bg-[#141C2E] rounded-2xl p-8 border border-border-hairline shadow-sm">
         <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-functional-warning-bg flex items-center justify-center text-functional-warning">
           <svg
             className="w-8 h-8"

@@ -121,14 +121,14 @@ export default function TripAIAssistantDrawer({
   return (
     <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[420px] flex-col bg-white dark:bg-[#0B1120] shadow-2xl transition-all duration-300 border-l border-slate-200 dark:border-slate-800">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-[#0284C7] dark:bg-[#0EA5E9] px-4 py-3.5 text-white">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-[#0369A1] dark:bg-[#0369A1] px-4 py-3.5 text-white">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-white backdrop-blur-xs">
             <Sparkles className="h-4 w-4" />
           </div>
           <div>
             <h3 className="text-sm font-semibold tracking-wide">Trợ lý du lịch Smart Trip</h3>
-            <p className="text-[11px] text-sky-100 truncate max-w-[240px]">
+            <p className="text-[11px] text-white/90 truncate max-w-[240px]">
               {destination ? `Điểm đến: ${destination}` : tripTitle || 'Đang sẵn sàng'}
             </p>
           </div>
@@ -180,8 +180,8 @@ export default function TripAIAssistantDrawer({
               <div
                 className={`rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                   msg.role === 'user'
-                    ? 'bg-[#184E77] text-white rounded-tr-none'
-                    : 'bg-[#F4F9EC] text-neutral-800 border border-[#DDEBD0] rounded-tl-none whitespace-pre-wrap'
+                    ? 'bg-[#184E77] dark:bg-[#0369A1] text-white rounded-tr-none'
+                    : 'bg-[#F4F9EC] dark:bg-[#141C2E] text-neutral-800 dark:text-slate-100 border border-[#DDEBD0] dark:border-[#24314A] rounded-tl-none whitespace-pre-wrap'
                 }`}
               >
                 {msg.content}
@@ -203,7 +203,7 @@ export default function TripAIAssistantDrawer({
             </div>
 
             {msg.role === 'user' && (
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#52B69A] text-white">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#047857] dark:bg-[#059669] text-white">
                 <User className="h-4 w-4" />
               </div>
             )}
@@ -211,8 +211,8 @@ export default function TripAIAssistantDrawer({
         ))}
 
         {isLoading && (
-          <div className="flex items-center gap-2 text-xs text-neutral-500 italic">
-            <Loader2 className="h-4 w-4 animate-spin text-[#184E77]" />
+          <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-slate-400 italic">
+            <Loader2 className="h-4 w-4 animate-spin text-[#184E77] dark:text-sky-400" />
             Smart Trip AI đang suy nghĩ câu trả lời...
           </div>
         )}
@@ -235,12 +235,12 @@ export default function TripAIAssistantDrawer({
             onChange={(e) => setInputValue(e.target.value)}
             placeholder="Hỏi về homestay, nhà xe, ăn uống..."
             disabled={isLoading}
-            className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:border-[#0284C7] dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#111827] focus:outline-none"
+            className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3.5 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:border-[#0369A1] dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#111827] focus:outline-none"
           />
           <button
             type="submit"
             disabled={!inputValue.trim() || isLoading}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0284C7] hover:bg-[#0369A1] dark:bg-[#0EA5E9] dark:hover:bg-[#38BDF8] text-white transition disabled:opacity-40 cursor-pointer shadow-xs"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0369A1] hover:bg-[#075985] dark:bg-[#0369A1] dark:hover:bg-[#0284C7] text-white transition disabled:opacity-40 cursor-pointer shadow-xs"
             aria-label="Gửi tin nhắn"
           >
             <Send className="h-4 w-4" />

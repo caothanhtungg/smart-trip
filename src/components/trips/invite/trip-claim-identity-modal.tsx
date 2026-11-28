@@ -254,8 +254,8 @@ function TripClaimIdentityDialog({
 
           {/* Error notice if present */}
           {errorMessage && (
-            <div className="p-3.5 bg-red-50 rounded-xl border border-red-200 flex items-start gap-2.5 text-xs text-red-700 leading-relaxed animate-in fade-in">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+            <div className="p-3.5 bg-red-50 dark:bg-rose-950/40 rounded-xl border border-red-200 dark:border-rose-800/50 flex items-start gap-2.5 text-xs text-red-700 dark:text-rose-200 leading-relaxed animate-in fade-in">
+              <AlertCircle className="w-4 h-4 text-red-600 dark:text-rose-400 shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
           )}

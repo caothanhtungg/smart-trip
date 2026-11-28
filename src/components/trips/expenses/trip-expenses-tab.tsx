@@ -135,7 +135,7 @@ export function TripExpensesTab(props: TripExpensesTabProps) {
     return (
       <div
         role="alert"
-        className="w-full max-w-2xl mx-auto my-8 p-6 sm:p-8 bg-white rounded-3xl border border-functional-negative/20 shadow-sm text-center space-y-4"
+        className="w-full max-w-2xl mx-auto my-8 p-6 sm:p-8 bg-white dark:bg-[#141C2E] rounded-3xl border border-functional-negative/20 shadow-sm text-center space-y-4"
       >
         <div className="w-14 h-14 rounded-2xl bg-functional-negative/10 text-functional-negative flex items-center justify-center mx-auto">
           <AlertCircle className="w-7 h-7" />

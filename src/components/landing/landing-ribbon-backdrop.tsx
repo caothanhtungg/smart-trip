@@ -20,8 +20,21 @@ export function LandingRibbonBackdrop() {
     () => true,
     () => false
   );
+  const [domDark, setDomDark] = React.useState<boolean | null>(null);
 
-  const isDark = mounted ? resolvedTheme === "dark" : false;
+  React.useEffect(() => {
+    const root = document.documentElement;
+    const syncFromDom = () => {
+      setDomDark(root.classList.contains("dark"));
+    };
+    syncFromDom();
+
+    const observer = new MutationObserver(syncFromDom);
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+
+  const isDark = mounted ? (domDark ?? resolvedTheme === "dark") : false;
 
   // Smart Trip palette calibration:
   // Light: tranquil Ocean Mist & soft coastal Sky pigment over canvas #F4F9EC.

@@ -26,7 +26,7 @@ export default function CreateTripPage() {
       {/* Form Card with Suspense boundary */}
       <React.Suspense
         fallback={
-          <div className="w-full min-h-[400px] rounded-3xl bg-white border border-border-hairline p-8 animate-pulse flex items-center justify-center text-text-muted text-sm font-medium">
+          <div className="w-full min-h-[400px] rounded-3xl bg-white dark:bg-[#141C2E] border border-border-hairline p-8 animate-pulse flex items-center justify-center text-text-muted text-sm font-medium">
             Đang tải biểu mẫu...
           </div>
         }

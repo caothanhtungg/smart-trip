@@ -298,7 +298,7 @@ export function ProfileBankSection() {
                 type="button"
                 onClick={handleRemove}
                 disabled={isSubmitting || isRemoving}
-                className="w-full sm:w-auto h-11 px-4 rounded-xl text-functional-negative font-semibold text-xs hover:bg-functional-warning-bg transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="w-full sm:w-auto h-11 px-4 rounded-xl text-functional-negative font-semibold text-xs hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Trash2 className="w-4 h-4" />
                 <span>{isRemoving ? "Đang gỡ..." : "Gỡ thông tin STK"}</span>

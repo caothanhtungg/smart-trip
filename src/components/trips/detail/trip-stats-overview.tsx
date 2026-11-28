@@ -119,10 +119,10 @@ export function TripStatsOverview({ trip }: TripStatsOverviewProps) {
             <span
               className={`text-xs font-bold uppercase tracking-wider truncate ${
                 isReceive
-                  ? "text-emerald-600 dark:text-emerald-400"
+                  ? "text-emerald-700 dark:text-emerald-400"
                   : isPay
-                  ? "text-amber-600 dark:text-amber-400"
-                  : "text-slate-500 dark:text-slate-400"
+                  ? "text-amber-700 dark:text-amber-400"
+                  : "text-slate-600 dark:text-slate-400"
               }`}
             >
               {isReceive
@@ -136,10 +136,10 @@ export function TripStatsOverview({ trip }: TripStatsOverviewProps) {
             <div
               className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform duration-300 ${
                 isReceive
-                  ? "bg-emerald-500/10 dark:bg-emerald-400/15 border-emerald-500/20 dark:border-emerald-400/25 text-emerald-600 dark:text-emerald-300"
+                  ? "bg-emerald-500/10 dark:bg-emerald-400/15 border-emerald-500/20 dark:border-emerald-400/25 text-emerald-700 dark:text-emerald-300"
                   : isPay
-                  ? "bg-amber-500/10 dark:bg-amber-400/15 border-amber-500/20 dark:border-amber-400/25 text-amber-600 dark:text-amber-300"
-                  : "bg-emerald-500/10 dark:bg-emerald-400/15 border-emerald-500/20 dark:border-emerald-400/25 text-emerald-600 dark:text-emerald-300"
+                  ? "bg-amber-500/10 dark:bg-amber-400/15 border-amber-500/20 dark:border-amber-400/25 text-amber-700 dark:text-amber-300"
+                  : "bg-emerald-500/10 dark:bg-emerald-400/15 border-emerald-500/20 dark:border-emerald-400/25 text-emerald-700 dark:text-emerald-300"
               }`}
             >
               {isReceive ? (
@@ -156,9 +156,9 @@ export function TripStatsOverview({ trip }: TripStatsOverviewProps) {
             <div
               className={`text-2xl sm:text-[28px] font-black tracking-tight tabular-nums ${
                 isReceive
-                  ? "text-emerald-600 dark:text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.3)]"
+                  ? "text-emerald-700 dark:text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.3)]"
                   : isPay
-                  ? "text-amber-600 dark:text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.3)]"
+                  ? "text-amber-700 dark:text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.3)]"
                   : "text-slate-900 dark:text-white"
               }`}
             >
@@ -175,18 +175,18 @@ export function TripStatsOverview({ trip }: TripStatsOverviewProps) {
           <div className="flex items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-1.5 font-medium truncate">
               {isReceive ? (
-                <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold truncate">
+                <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold truncate">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">Chờ bạn bè chuyển khoản</span>
                 </span>
               ) : isPay ? (
-                <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold truncate">
+                <span className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400 font-semibold truncate">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">Vào Quyết toán để quét QR</span>
                 </span>
               ) : (
-                <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-medium truncate">
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-500 dark:text-emerald-400" />
+                <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 font-medium truncate">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
                   <span className="truncate">Đã hoàn tất thanh toán</span>
                 </span>
               )}
@@ -196,9 +196,9 @@ export function TripStatsOverview({ trip }: TripStatsOverviewProps) {
             <span
               className={`shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                 isReceive
-                  ? "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300 border-emerald-500/25"
+                  ? "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300 border-emerald-500/25"
                   : isPay
-                  ? "bg-amber-500/10 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300 border-amber-500/25"
+                  ? "bg-amber-500/10 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300 border-amber-500/25"
                   : "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300 border-emerald-500/25"
               }`}
             >

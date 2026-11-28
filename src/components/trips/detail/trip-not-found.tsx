@@ -12,7 +12,7 @@ interface TripNotFoundProps {
 export function TripNotFound({ tripId }: TripNotFoundProps) {
   return (
     <div className="w-full max-w-[600px] mx-auto py-16 px-4 text-center">
-      <div className="bg-white rounded-3xl border border-border-hairline p-8 sm:p-12 shadow-[0_8px_30px_rgba(24,78,119,0.08)] flex flex-col items-center">
+      <div className="bg-white dark:bg-[#141C2E] rounded-3xl border border-border-hairline p-8 sm:p-12 shadow-[0_8px_30px_rgba(24,78,119,0.08)] dark:shadow-[0_12px_36px_rgba(2,6,23,0.5)] flex flex-col items-center">
         {/* Icon Circle */}
         <div className="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-6">
           <Compass className="w-10 h-10 text-cerulean stroke-[1.8] animate-spin-slow" />

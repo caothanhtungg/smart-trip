@@ -519,7 +519,7 @@ export default function LoginPage() {
                     placeholder="Địa chỉ Email"
                     autoComplete="email"
                     disabled={isSubmitting}
-                    className="w-full h-12 pl-11 pr-4 rounded-xl bg-slate-100/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-[#2D3E60] focus:border-ocean-mist dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#0B1120] focus:ring-2 focus:ring-ocean-mist/20 dark:focus:ring-[#38BDF8]/20 text-sm text-yale-blue dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all"
+                    className="w-full h-12 pl-11 pr-4 rounded-xl bg-slate-100/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-[#2D3E60] focus:border-ocean-mist dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#0B1120] focus:ring-2 focus:ring-ocean-mist/20 dark:focus:ring-[#38BDF8]/20 text-sm text-yale-blue dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 outline-none transition-all"
                   />
                 </div>
 
@@ -534,7 +534,7 @@ export default function LoginPage() {
                     placeholder="Mật khẩu"
                     autoComplete="current-password"
                     disabled={isSubmitting}
-                    className="w-full h-12 pl-11 pr-11 rounded-xl bg-slate-100/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-[#2D3E60] focus:border-ocean-mist dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#0B1120] focus:ring-2 focus:ring-ocean-mist/20 dark:focus:ring-[#38BDF8]/20 text-sm text-yale-blue dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all"
+                    className="w-full h-12 pl-11 pr-11 rounded-xl bg-slate-100/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-[#2D3E60] focus:border-ocean-mist dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#0B1120] focus:ring-2 focus:ring-ocean-mist/20 dark:focus:ring-[#38BDF8]/20 text-sm text-yale-blue dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 outline-none transition-all"
                   />
                   <button
                     type="button"
@@ -571,7 +571,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full h-12 rounded-xl bg-[#184E77] hover:bg-[#1E6091] dark:bg-[#0284C7] dark:hover:bg-[#0369A1] text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.99] cursor-pointer disabled:opacity-60 pt-0.5"
+                  className="w-full h-12 rounded-xl bg-[#184E77] hover:bg-[#1E6091] dark:bg-[#0369A1] dark:hover:bg-[#0284C7] text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.99] cursor-pointer disabled:opacity-60 pt-0.5"
                 >
                   {isSubmitting ? (
                     <div className="flex items-center gap-2">
@@ -671,7 +671,7 @@ export default function LoginPage() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full h-12 rounded-xl bg-[#184E77] hover:bg-[#1E6091] dark:bg-[#0284C7] dark:hover:bg-[#0369A1] text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.99] cursor-pointer disabled:opacity-60"
+                      className="w-full h-12 rounded-xl bg-[#184E77] hover:bg-[#1E6091] dark:bg-[#0369A1] dark:hover:bg-[#0284C7] text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.99] cursor-pointer disabled:opacity-60"
                     >
                       {isSubmitting ? (
                         <div className="flex items-center gap-2">
@@ -757,7 +757,7 @@ export default function LoginPage() {
                   <form onSubmit={handleInitiateSignUp} className="space-y-3 text-left">
                     {/* Name */}
                     <div className="relative">
-                      <User className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" />
+                      <User className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         required
@@ -766,13 +766,13 @@ export default function LoginPage() {
                         placeholder="Họ và tên"
                         autoComplete="name"
                         disabled={isSubmitting}
-                        className="w-full h-11 sm:h-[46px] pl-11 pr-4 rounded-xl bg-slate-100/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-[#2D3E60] focus:border-ocean-mist dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#0B1120] focus:ring-2 focus:ring-ocean-mist/20 dark:focus:ring-[#38BDF8]/20 text-sm text-yale-blue dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all"
+                        className="w-full h-11 sm:h-[46px] pl-11 pr-4 rounded-xl bg-slate-100/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-[#2D3E60] focus:border-ocean-mist dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#0B1120] focus:ring-2 focus:ring-ocean-mist/20 dark:focus:ring-[#38BDF8]/20 text-sm text-yale-blue dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 outline-none transition-all"
                       />
                     </div>
 
                     {/* Email */}
                     <div className="relative">
-                      <Mail className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" />
+                      <Mail className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
                       <input
                         type="email"
                         required
@@ -781,13 +781,13 @@ export default function LoginPage() {
                         placeholder="Địa chỉ Email"
                         autoComplete="email"
                         disabled={isSubmitting}
-                        className="w-full h-11 sm:h-[46px] pl-11 pr-4 rounded-xl bg-slate-100/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-[#2D3E60] focus:border-ocean-mist dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#0B1120] focus:ring-2 focus:ring-ocean-mist/20 dark:focus:ring-[#38BDF8]/20 text-sm text-yale-blue dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all"
+                        className="w-full h-11 sm:h-[46px] pl-11 pr-4 rounded-xl bg-slate-100/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-[#2D3E60] focus:border-ocean-mist dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#0B1120] focus:ring-2 focus:ring-ocean-mist/20 dark:focus:ring-[#38BDF8]/20 text-sm text-yale-blue dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 outline-none transition-all"
                       />
                     </div>
 
                     {/* Password */}
                     <div className="relative">
-                      <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" />
+                      <Lock className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
                       <input
                         type={showPassword ? "text" : "password"}
                         required
@@ -796,13 +796,13 @@ export default function LoginPage() {
                         placeholder="Mật khẩu (tối thiểu 8 ký tự)"
                         autoComplete="new-password"
                         disabled={isSubmitting}
-                        className="w-full h-11 sm:h-[46px] pl-11 pr-11 rounded-xl bg-slate-100/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-[#2D3E60] focus:border-ocean-mist dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#0B1120] focus:ring-2 focus:ring-ocean-mist/20 dark:focus:ring-[#38BDF8]/20 text-sm text-yale-blue dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all"
+                        className="w-full h-11 sm:h-[46px] pl-11 pr-11 rounded-xl bg-slate-100/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-[#2D3E60] focus:border-ocean-mist dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#0B1120] focus:ring-2 focus:ring-ocean-mist/20 dark:focus:ring-[#38BDF8]/20 text-sm text-yale-blue dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 outline-none transition-all"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         tabIndex={-1}
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-yale-blue dark:hover:text-white transition-colors cursor-pointer p-1"
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-yale-blue dark:hover:text-white transition-colors cursor-pointer p-1"
                         aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -811,7 +811,7 @@ export default function LoginPage() {
 
                     {/* Confirm Password */}
                     <div className="relative">
-                      <ShieldCheck className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" />
+                      <ShieldCheck className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
                       <input
                         type={showConfirmPassword ? "text" : "password"}
                         required
@@ -820,13 +820,13 @@ export default function LoginPage() {
                         placeholder="Nhập lại mật khẩu"
                         autoComplete="new-password"
                         disabled={isSubmitting}
-                        className="w-full h-11 sm:h-[46px] pl-11 pr-11 rounded-xl bg-slate-100/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-[#2D3E60] focus:border-ocean-mist dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#0B1120] focus:ring-2 focus:ring-ocean-mist/20 dark:focus:ring-[#38BDF8]/20 text-sm text-yale-blue dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all"
+                        className="w-full h-11 sm:h-[46px] pl-11 pr-11 rounded-xl bg-slate-100/90 dark:bg-[#0F172A] border border-slate-200/80 dark:border-[#2D3E60] focus:border-ocean-mist dark:focus:border-[#38BDF8] focus:bg-white dark:focus:bg-[#0B1120] focus:ring-2 focus:ring-ocean-mist/20 dark:focus:ring-[#38BDF8]/20 text-sm text-yale-blue dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 outline-none transition-all"
                       />
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                         tabIndex={-1}
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-yale-blue dark:hover:text-white transition-colors cursor-pointer p-1"
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-yale-blue dark:hover:text-white transition-colors cursor-pointer p-1"
                         aria-label={showConfirmPassword ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"}
                       >
                         {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -847,7 +847,7 @@ export default function LoginPage() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full h-11 sm:h-[46px] rounded-xl bg-[#184E77] hover:bg-[#1E6091] dark:bg-[#0284C7] dark:hover:bg-[#0369A1] text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.99] cursor-pointer disabled:opacity-60 pt-0.5"
+                      className="w-full h-11 sm:h-[46px] rounded-xl bg-[#184E77] hover:bg-[#1E6091] dark:bg-[#0369A1] dark:hover:bg-[#0284C7] text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.99] cursor-pointer disabled:opacity-60 pt-0.5"
                     >
                       {isSubmitting ? (
                         <div className="flex items-center gap-2">
@@ -885,8 +885,8 @@ export default function LoginPage() {
               : "translate-x-0 rounded-r-[36px]"
               }`}
           >
-            {/* Polarity-Inverted Contrast Panel: Deep Ocean Navy in Light Mode ↔ Bright Ice-Sky in Dark Mode */}
-            <div className="relative w-full h-full bg-sky-950 dark:bg-white bg-gradient-to-br from-sky-950 via-sky-900 to-cyan-900 dark:from-white dark:via-sky-50 dark:to-cyan-100 text-white dark:text-slate-900 p-10 flex flex-col items-center justify-center text-center overflow-hidden ring-1 ring-inset ring-white/10 dark:ring-white/80">
+            {/* Deep Ocean Navy Panel in both themes (midnight bioluminescence in Dark Mode) */}
+            <div className="relative w-full h-full bg-sky-950 dark:bg-[#0B1B32] bg-gradient-to-br from-sky-950 via-sky-900 to-cyan-900 dark:from-[#0C223D] dark:via-[#0A192F] dark:to-[#082F49] text-white p-10 flex flex-col items-center justify-center text-center overflow-hidden ring-1 ring-inset ring-white/10 dark:ring-sky-400/20">
               {/* Light Mode: Subtle deep-ocean bioluminescent glows */}
               <div
                 aria-hidden="true"
@@ -897,15 +897,15 @@ export default function LoginPage() {
                 <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/30 to-transparent" />
               </div>
 
-              {/* Dark Mode: Soft luminous sky/cyan ambient glows over bright ice-white surface */}
+              {/* Dark Mode: Midnight sky/cyan bioluminescent ambient glows */}
               <div
                 aria-hidden="true"
                 className="hidden dark:block absolute inset-0 pointer-events-none overflow-hidden"
               >
-                <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-sky-200/70 blur-3xl" />
-                <div className="absolute -bottom-24 -right-20 w-80 h-80 rounded-full bg-cyan-200/70 blur-3xl" />
-                <div className="absolute top-1/3 right-0 w-64 h-64 rounded-full bg-teal-100/60 blur-3xl" />
-                <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
+                <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-sky-400/20 blur-3xl" />
+                <div className="absolute -bottom-24 -right-20 w-80 h-80 rounded-full bg-cyan-400/15 blur-3xl" />
+                <div className="absolute top-1/3 right-0 w-64 h-64 rounded-full bg-teal-400/15 blur-3xl" />
+                <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/40 to-transparent" />
               </div>
 
               {/* OVERLAY CONTENT 1: When in Sign In view -> Prompt to Sign Up */}
@@ -915,17 +915,17 @@ export default function LoginPage() {
                   : "opacity-0 scale-95 pointer-events-none absolute"
                   }`}
               >
-                <h2 className="text-3xl sm:text-[34px] font-black text-white dark:text-slate-900 tracking-tight mb-3">
+                <h2 className="text-3xl sm:text-[34px] font-black text-white tracking-tight mb-3">
                   Xin chào bạn!
                 </h2>
-                <p className="text-sm text-sky-100/90 dark:text-slate-600 max-w-[290px] leading-relaxed mb-8 font-medium">
+                <p className="text-sm text-sky-100/90 dark:text-sky-100/85 max-w-[290px] leading-relaxed mb-8 font-medium">
                   Đăng ký tài khoản để bắt đầu lên kế hoạch và chia sẻ chi phí cùng nhóm bạn.
                 </p>
                 <button
                   type="button"
                   id="switch-to-signup-btn"
                   onClick={() => handleSwitchTab("signup")}
-                  className="px-9 py-3.5 rounded-2xl bg-white text-slate-900 hover:bg-sky-50 dark:bg-sky-600 dark:text-white dark:hover:bg-sky-500 font-black text-sm tracking-wide transition-all duration-300 shadow-[0_10px_28px_rgba(0,0,0,0.28)] dark:shadow-[0_10px_28px_rgba(2,132,199,0.32)] hover:shadow-[0_12px_34px_rgba(255,255,255,0.25)] dark:hover:shadow-[0_12px_34px_rgba(14,165,233,0.45)] hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2.5 group"
+                  className="px-9 py-3.5 rounded-2xl bg-white text-slate-900 hover:bg-sky-50 dark:bg-[#0369A1] dark:text-white dark:hover:bg-[#0284C7] font-black text-sm tracking-wide transition-all duration-300 shadow-[0_10px_28px_rgba(0,0,0,0.28)] dark:shadow-[0_10px_28px_rgba(2,132,199,0.32)] hover:shadow-[0_12px_34px_rgba(255,255,255,0.25)] dark:hover:shadow-[0_12px_34px_rgba(14,165,233,0.45)] hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2.5 group"
                 >
                   <span>Đăng ký</span>
                   <ArrowRight className="w-4 h-4 text-slate-900 dark:text-white group-hover:translate-x-1 transition-transform" />
@@ -939,17 +939,17 @@ export default function LoginPage() {
                   : "opacity-0 scale-95 pointer-events-none absolute"
                   }`}
               >
-                <h2 className="text-3xl sm:text-[34px] font-black text-white dark:text-slate-900 tracking-tight mb-3">
+                <h2 className="text-3xl sm:text-[34px] font-black text-white tracking-tight mb-3">
                   Chào mừng trở lại!
                 </h2>
-                <p className="text-sm text-sky-100/90 dark:text-slate-600 max-w-[290px] leading-relaxed mb-8 font-medium">
+                <p className="text-sm text-sky-100/90 dark:text-sky-100/85 max-w-[290px] leading-relaxed mb-8 font-medium">
                   Đăng nhập ngay để tiếp tục quản lý các chuyến đi và quyết toán cùng đồng đội.
                 </p>
                 <button
                   type="button"
                   id="switch-to-signin-btn"
                   onClick={() => handleSwitchTab("signin")}
-                  className="px-9 py-3.5 rounded-2xl bg-white text-slate-900 hover:bg-sky-50 dark:bg-sky-600 dark:text-white dark:hover:bg-sky-500 font-black text-sm tracking-wide transition-all duration-300 shadow-[0_10px_28px_rgba(0,0,0,0.28)] dark:shadow-[0_10px_28px_rgba(2,132,199,0.32)] hover:shadow-[0_12px_34px_rgba(255,255,255,0.25)] dark:hover:shadow-[0_12px_34px_rgba(14,165,233,0.45)] hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2.5 group"
+                  className="px-9 py-3.5 rounded-2xl bg-white text-slate-900 hover:bg-sky-50 dark:bg-[#0369A1] dark:text-white dark:hover:bg-[#0284C7] font-black text-sm tracking-wide transition-all duration-300 shadow-[0_10px_28px_rgba(0,0,0,0.28)] dark:shadow-[0_10px_28px_rgba(2,132,199,0.32)] hover:shadow-[0_12px_34px_rgba(255,255,255,0.25)] dark:hover:shadow-[0_12px_34px_rgba(14,165,233,0.45)] hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2.5 group"
                 >
                   <span>Đăng nhập</span>
                   <ArrowRight className="w-4 h-4 text-slate-900 dark:text-white group-hover:translate-x-1 transition-transform" />

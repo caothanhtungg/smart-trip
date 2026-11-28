@@ -92,7 +92,7 @@ export function TripDeleteItineraryModal({
         </div>
 
         {error && (
-          <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-functional-negative text-xs font-medium">
+          <div className="mt-4 p-3 rounded-xl bg-red-50 dark:bg-rose-950/40 border border-red-200 dark:border-rose-800/50 text-functional-negative dark:text-rose-300 text-xs font-medium">
             {error}
           </div>
         )}

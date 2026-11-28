@@ -169,7 +169,7 @@ export function TripItineraryCard({
             {/* Left: Destination Thumbnail with Quick Gallery Zoom */}
             <div
               onClick={() => setGalleryOpen(true)}
-              className="relative w-full sm:w-36 md:w-44 h-32 sm:h-auto rounded-2xl overflow-hidden shrink-0 bg-slate-100 cursor-pointer group/photo shadow-xs"
+              className="relative w-full sm:w-36 md:w-44 h-32 sm:h-auto rounded-2xl overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-800 cursor-pointer group/photo shadow-xs"
               title="Nhấn để xem bộ sưu tập ảnh và thông tin chi tiết"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -198,11 +198,11 @@ export function TripItineraryCard({
                     <div className="flex items-center gap-2 flex-wrap">
                       {/* Machine-readable Semantic <time> element */}
                       {item.startTime ? (
-                        <span className="font-semibold text-xs text-text-muted flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded-lg border border-slate-100">
+                        <span className="font-semibold text-xs text-text-muted flex items-center gap-1.5 bg-slate-50 dark:bg-[#1E293B] px-2 py-0.5 rounded-lg border border-slate-100 dark:border-[#2E3C54]">
                           <Clock className="w-3.5 h-3.5 text-cerulean shrink-0" />
                           <time
                             dateTime={`${item.dayDate}T${item.startTime}`}
-                            className="font-mono text-slate-800 font-bold"
+                            className="font-mono text-slate-800 dark:text-slate-100 font-bold"
                           >
                             {item.startTime}
                           </time>
@@ -211,7 +211,7 @@ export function TripItineraryCard({
                               <span className="text-slate-400">→</span>
                               <time
                                 dateTime={`${item.dayDate}T${item.endTime}`}
-                                className="font-mono text-slate-800 font-bold"
+                                className="font-mono text-slate-800 dark:text-slate-100 font-bold"
                               >
                                 {item.endTime}
                               </time>
@@ -222,16 +222,16 @@ export function TripItineraryCard({
 
                       {/* In-progress Active Status Pill */}
                       {timeStatus.isInProgress && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-[11px] bg-[#D9ED92] text-[#184E77] border border-[#52B69A]/40 shadow-xs animate-pulse">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#52B69A]" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-[11px] bg-[#D9ED92] dark:bg-emerald-950/60 text-[#184E77] dark:text-emerald-200 border border-[#52B69A]/40 dark:border-emerald-700/50 shadow-xs animate-pulse">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#52B69A] dark:bg-emerald-400" />
                           <span>Đang diễn ra</span>
                         </span>
                       )}
 
                       {/* Completed Status Pill */}
                       {timeStatus.isPast && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium text-[11px] bg-slate-100 text-slate-600">
-                          <CheckCircle2 className="w-3 h-3 text-[#52B69A]" />
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                          <CheckCircle2 className="w-3 h-3 text-[#52B69A] dark:text-emerald-400" />
                           <span>Đã xong</span>
                         </span>
                       )}
@@ -283,7 +283,7 @@ export function TripItineraryCard({
                                 setMenuOpen(false);
                                 onEdit(item);
                               }}
-                              className="w-full px-3 py-2 text-left text-xs text-text-primary hover:bg-hover-row flex items-center gap-2 cursor-pointer transition-colors"
+                              className="w-full px-3 py-2 text-left text-xs text-yale-blue hover:bg-hover-row flex items-center gap-2 cursor-pointer transition-colors"
                             >
                               <Pencil className="w-3.5 h-3.5 text-text-muted" />
                               <span>Chỉnh sửa thông tin</span>
@@ -296,9 +296,9 @@ export function TripItineraryCard({
                                 setMenuOpen(false);
                                 onDelete(item);
                               }}
-                              className="w-full px-3 py-2 text-left text-xs text-functional-danger hover:bg-red-50 flex items-center gap-2 cursor-pointer transition-colors"
+                              className="w-full px-3 py-2 text-left text-xs text-functional-negative hover:bg-red-50 dark:hover:bg-red-950/40 flex items-center gap-2 cursor-pointer transition-colors"
                             >
-                              <Trash2 className="w-3.5 h-3.5 text-functional-danger" />
+                              <Trash2 className="w-3.5 h-3.5 text-functional-negative" />
                               <span>Xóa điểm dừng này</span>
                             </button>
                           )}
@@ -318,9 +318,9 @@ export function TripItineraryCard({
 
                 {/* Notes */}
                 {item.note && (
-                  <p className="text-xs text-text-muted flex items-start gap-1.5 mt-1.5 line-clamp-2 bg-slate-50/70 p-2 rounded-lg border border-slate-100">
+                  <p className="text-xs text-text-muted flex items-start gap-1.5 mt-1.5 line-clamp-2 bg-slate-50/70 dark:bg-[#1E293B]/60 p-2 rounded-lg border border-slate-100 dark:border-[#2E3C54]">
                     <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                    <span className="text-slate-700">{item.note}</span>
+                    <span className="text-slate-700 dark:text-slate-300">{item.note}</span>
                   </p>
                 )}
               </div>

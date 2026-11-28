@@ -95,7 +95,7 @@ export function WeatherBadge({
         className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold shadow-2xs border transition-all ${
           weather.isOutdoorWarning
             ? 'bg-functional-warning-bg text-functional-warning border-functional-warning/30'
-            : 'bg-[#EEF6E4] text-[#2E7D5B] border-[#DDEBD0]'
+            : 'bg-[#EEF6E4] dark:bg-emerald-950/50 text-[#2E7D5B] dark:text-emerald-300 border-[#DDEBD0] dark:border-emerald-800/40'
         }`}
         title={weather.warningMessage || weather.labelVi}
       >

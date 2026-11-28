@@ -87,7 +87,7 @@ export function TravelModeToggle({
             className={cn(
               "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cerulean",
               active
-                ? "bg-cerulean dark:bg-sky-600 text-white shadow-2xs"
+                ? "bg-[#0369A1] dark:bg-[#0369A1] text-white shadow-2xs"
                 : "text-text-muted dark:text-slate-300 hover:text-yale-blue dark:hover:text-white hover:bg-hover-row/80 dark:hover:bg-[#1E293B]"
             )}
           >

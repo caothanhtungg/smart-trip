@@ -282,7 +282,7 @@ export function TripMembersTable({
                     {/* Trạng thái */}
                     <td className="py-3 px-3">
                       {member.status === "LEFT" ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-text-muted">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 dark:bg-slate-800 text-text-muted dark:text-slate-300">
                           <LogOut className="w-3 h-3" />
                           <span>Đã rời nhóm</span>
                         </span>
@@ -366,7 +366,7 @@ export function TripMembersTable({
                                   setActiveMenuMemberId(null);
                                   onOpenRemoveMember(member);
                                 }}
-                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-functional-negative hover:bg-red-50 transition-colors text-left"
+                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-functional-negative hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors text-left"
                               >
                                 <Trash2 className="w-3.5 h-3.5 text-functional-negative" />
                                 <span>Xóa thành viên</span>
@@ -381,7 +381,7 @@ export function TripMembersTable({
                                   setActiveMenuMemberId(null);
                                   onOpenLeaveTrip(member);
                                 }}
-                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-functional-negative hover:bg-red-50 transition-colors text-left"
+                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-functional-negative hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors text-left"
                               >
                                 <LogOut className="w-3.5 h-3.5 text-functional-negative" />
                                 <span>Rời chuyến đi</span>

@@ -580,7 +580,7 @@ export function TripLiveMapWidget({ trip, itineraryItems = [] }: TripLiveMapWidg
               <span>Nhà nghỉ</span>
             </span>
             <span className="text-slate-300 dark:text-slate-600">•</span>
-            <span className="flex items-center gap-1 text-[#0284C7] dark:text-[#38BDF8]">
+            <span className="flex items-center gap-1 text-[#0369A1] dark:text-[#38BDF8]">
               <Wrench className="w-3 h-3" />
               <span>Sửa xe</span>
             </span>

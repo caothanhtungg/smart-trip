@@ -52,7 +52,7 @@ export function TripSettlementGraphModal({
         {/* Header */}
         <div className="px-6 pt-6 pb-4 flex items-start justify-between border-b border-divider-border/80">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-yale-blue text-lime-cream flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-yale-blue dark:bg-sky-500/20 text-lime-cream dark:text-sky-300 flex items-center justify-center shrink-0 shadow-xs">
               <GitMerge className="w-5 h-5" />
             </div>
             <div>
@@ -63,7 +63,7 @@ export function TripSettlementGraphModal({
                 >
                   Sơ đồ rút gọn công nợ
                 </h2>
-                <span className="px-2 py-0.5 rounded-full bg-lime-cream text-yale-blue text-[10px] font-semibold flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-full bg-lime-cream dark:bg-sky-500/15 text-yale-blue dark:text-sky-300 text-[10px] font-semibold flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-cerulean" />
                   Thuật toán tham lam
                 </span>
@@ -76,7 +76,7 @@ export function TripSettlementGraphModal({
           <button
             onClick={onClose}
             aria-label="Đóng"
-            className="w-8 h-8 rounded-full bg-hover-row text-text-muted hover:text-yale-blue flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-hover-row text-text-muted hover:text-yale-blue dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -111,7 +111,7 @@ export function TripSettlementGraphModal({
             </div>
 
             <div className="p-3.5 rounded-xl bg-surface-container border border-border-hairline flex flex-col justify-between">
-              <span className="text-[11px] font-semibold text-yale-blue/70 uppercase">
+              <span className="text-[11px] font-semibold text-yale-blue/70 dark:text-slate-400 uppercase">
                 Sau khi rút gọn
               </span>
               <div className="text-2xl font-bold text-yale-blue mt-1 tabular-nums">
@@ -124,7 +124,7 @@ export function TripSettlementGraphModal({
           </div>
 
           {/* Educational Explanation Box */}
-          <div className="p-4 rounded-xl bg-surface-container-low border border-divider-border/70 space-y-2">
+          <div className="p-4 rounded-xl bg-surface-container dark:bg-slate-800/60 border border-divider-border/70 space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-yale-blue">
               <Info className="w-4 h-4 text-cerulean" />
               <span>Cách thức hoạt động của thuật toán tham lam</span>

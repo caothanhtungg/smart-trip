@@ -626,7 +626,7 @@ function TripItineraryFormDialog({
 
           {/* Bản đồ tương tác: Bấm điểm bất kỳ để ghim */}
           <div className="relative isolate z-0 overflow-hidden rounded-xl border border-divider-border bg-surface-card shadow-xs">
-            <div className="absolute left-2.5 top-2.5 z-10 flex items-center gap-1.5 rounded-lg border border-divider-border bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-yale-blue shadow-2xs backdrop-blur-xs">
+            <div className="absolute left-2.5 top-2.5 z-10 flex items-center gap-1.5 rounded-lg border border-divider-border bg-white/95 dark:bg-[#141C2E]/95 px-2.5 py-1.5 text-xs font-semibold text-yale-blue shadow-2xs backdrop-blur-xs">
               <MousePointer2 className="h-3.5 w-3.5 text-cerulean" />
               <span>Bấm vị trí bất kỳ trên bản đồ để chọn tọa độ</span>
             </div>

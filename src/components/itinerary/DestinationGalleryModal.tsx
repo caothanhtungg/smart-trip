@@ -206,7 +206,7 @@ export function DestinationGalleryModal({
                   {placeName}
                 </h3>
                 {ratingSummary.totalReviews > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50 shrink-0">
                     <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
                     <span>{ratingSummary.averageRating}</span>
                     <span className="text-amber-500 font-normal">
@@ -427,7 +427,7 @@ export function DestinationGalleryModal({
                         key={star}
                         className={`w-4 h-4 ${star <= Math.round(ratingSummary.averageRating)
                           ? "fill-amber-400 text-amber-500"
-                          : "text-slate-300"
+                          : "text-slate-300 dark:text-slate-600"
                           }`}
                       />
                     ))}

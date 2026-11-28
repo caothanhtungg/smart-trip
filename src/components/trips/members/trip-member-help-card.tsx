@@ -38,7 +38,7 @@ export function TripMemberHelpCard({
           type="button"
           variant="outline"
           onClick={onOpenAddGuestModal}
-          className="h-11 px-4 bg-white dark:bg-slate-800 text-[#0284C7] dark:text-[#38BDF8] border border-[#0284C7]/30 dark:border-slate-700 hover:bg-[#E0F2FE] dark:hover:bg-slate-700 font-semibold text-sm rounded-xl flex items-center gap-2 shrink-0 transition-colors shadow-2xs cursor-pointer"
+          className="h-11 px-4 bg-white dark:bg-slate-800 text-[#0369A1] dark:text-[#38BDF8] border border-[#0369A1]/30 dark:border-slate-700 hover:bg-[#E0F2FE] dark:hover:bg-slate-700 font-semibold text-sm rounded-xl flex items-center gap-2 shrink-0 transition-colors shadow-2xs cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
           <span>+ Thêm thành viên chưa có tài khoản</span>

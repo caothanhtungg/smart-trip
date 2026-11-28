@@ -41,7 +41,7 @@ export function CreateTripPreviewModal({
         </div>
 
         {/* Trip Data Summary Card */}
-        <div className="p-4 rounded-2xl bg-white border border-border-hairline shadow-xs space-y-3">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#1E293B] border border-border-hairline shadow-xs space-y-3">
           <div>
             <span className="text-xs text-text-muted font-medium block">Tên chuyến đi:</span>
             <span className="text-base font-bold text-yale-blue block mt-0.5">

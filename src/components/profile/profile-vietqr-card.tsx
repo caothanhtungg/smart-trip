@@ -81,7 +81,7 @@ export function ProfileVietQrCard({ bankInfo }: ProfileVietQrCardProps) {
   if (!bankInfo) {
     return (
       <div className="flex flex-col items-center justify-center p-6 bg-hover-row/50 rounded-2xl border border-dashed border-divider-border text-center min-h-[340px]">
-        <div className="w-16 h-16 rounded-2xl bg-white flex items-center justify-center text-text-muted shadow-sm mb-3">
+        <div className="w-16 h-16 rounded-2xl bg-white dark:bg-[#1E293B] flex items-center justify-center text-text-muted shadow-sm mb-3">
           <QrCode className="w-8 h-8 stroke-[1.5]" />
         </div>
         <h4 className="font-semibold text-yale-blue text-sm mb-1">

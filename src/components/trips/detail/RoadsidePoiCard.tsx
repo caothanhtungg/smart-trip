@@ -33,29 +33,29 @@ export default function RoadsidePoiCard({
   travelMode = 'driving',
 }: RoadsidePoiCardProps) {
   let Icon = Wrench;
-  let iconBg = 'bg-sky-100 text-[#1A759F]';
-  let badgeStyle = 'bg-sky-50 text-sky-800 border-sky-200';
+  let iconBg = 'bg-sky-100 dark:bg-sky-950/60 text-[#1A759F] dark:text-sky-300';
+  let badgeStyle = 'bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-200 border-sky-200 dark:border-sky-800/50';
   let badgeLabel = 'Sửa xe & Cứu hộ';
 
   if (poi.type === 'gas_station') {
     Icon = Fuel;
-    iconBg = 'bg-amber-100 text-amber-700';
-    badgeStyle = 'bg-amber-50 text-amber-800 border-amber-200';
+    iconBg = 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+    badgeStyle = 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800/50';
     badgeLabel = 'Cây xăng';
   } else if (poi.type === 'lodging') {
     Icon = Hotel;
-    iconBg = 'bg-purple-100 text-purple-700';
-    badgeStyle = 'bg-purple-50 text-purple-800 border-purple-200';
+    iconBg = 'bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300';
+    badgeStyle = 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-200 border-purple-200 dark:border-purple-800/50';
     badgeLabel = 'Nhà nghỉ / Khách sạn';
   } else if (poi.type === 'food') {
     Icon = UtensilsCrossed;
-    iconBg = 'bg-orange-100 text-orange-700';
-    badgeStyle = 'bg-orange-50 text-orange-800 border-orange-200';
+    iconBg = 'bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300';
+    badgeStyle = 'bg-orange-50 dark:bg-orange-950/40 text-orange-800 dark:text-orange-200 border-orange-200 dark:border-orange-800/50';
     badgeLabel = 'Quán ăn / Cafe';
   } else if (poi.type === 'emergency') {
     Icon = ShieldAlert;
-    iconBg = 'bg-red-100 text-red-700';
-    badgeStyle = 'bg-red-50 text-red-800 border-red-200';
+    iconBg = 'bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300';
+    badgeStyle = 'bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200 border-red-200 dark:border-red-800/50';
     badgeLabel = 'Y tế / Cứu hộ';
   }
 
@@ -82,7 +82,7 @@ export default function RoadsidePoiCard({
   );
 
   return (
-    <div className="rounded-xl border border-[#DDEBD0] bg-white p-3 shadow-sm transition hover:shadow-md">
+    <div className="rounded-xl border border-[#DDEBD0] dark:border-[#24314A] bg-white dark:bg-[#141C2E] p-3 shadow-sm transition hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-2.5">
           <div
@@ -99,13 +99,13 @@ export default function RoadsidePoiCard({
                 {badgeLabel}
               </span>
               {poi.brand && (
-                <span className="text-[11px] font-medium text-neutral-500">
+                <span className="text-[11px] font-medium text-neutral-500 dark:text-slate-400">
                   • {poi.brand}
                 </span>
               )}
             </div>
 
-            <h4 className="mt-1 text-xs sm:text-sm font-semibold text-[#184E77] leading-snug">
+            <h4 className="mt-1 text-xs sm:text-sm font-semibold text-[#184E77] dark:text-slate-100 leading-snug">
               {poi.name}
             </h4>
           </div>
@@ -118,12 +118,12 @@ export default function RoadsidePoiCard({
                 ? 'Khoảng cách & thời gian đường bộ thực tế (OSRM)'
                 : 'Khoảng cách ước tính (đường chim bay)'
             }
-            className="flex items-center gap-1 shrink-0 rounded-full bg-[#F4F9EC] px-2 py-0.5 text-xs font-bold text-[#184E77] border border-[#B5E48C]"
+            className="flex items-center gap-1 shrink-0 rounded-full bg-[#F4F9EC] dark:bg-emerald-950/50 px-2 py-0.5 text-xs font-bold text-[#184E77] dark:text-emerald-200 border border-[#B5E48C] dark:border-emerald-700/45"
           >
-            <Navigation className="h-3 w-3 text-[#52B69A]" />
+            <Navigation className="h-3 w-3 text-[#52B69A] dark:text-emerald-400" />
             <span>{formatDistance(poi.distanceKm)}</span>
             {poi.durationMinutes !== undefined && (
-              <span className="font-semibold text-[#1A759F]">
+              <span className="font-semibold text-[#1A759F] dark:text-sky-300">
                 • {formatTravelTime(poi.durationMinutes)}
               </span>
             )}
@@ -132,9 +132,9 @@ export default function RoadsidePoiCard({
       </div>
 
       {/* Address & Hotline */}
-      <div className="mt-2 space-y-1 text-xs text-neutral-600 pl-10">
-        <div className="flex items-center gap-1 text-[11px] text-neutral-500">
-          <MapPin className="h-3 w-3 shrink-0 text-neutral-400" />
+      <div className="mt-2 space-y-1 text-xs text-neutral-600 dark:text-slate-300 pl-10">
+        <div className="flex items-center gap-1 text-[11px] text-neutral-500 dark:text-slate-400">
+          <MapPin className="h-3 w-3 shrink-0 text-neutral-400 dark:text-slate-500" />
           <span className="truncate">{poi.address}</span>
         </div>
 
@@ -142,9 +142,9 @@ export default function RoadsidePoiCard({
           <div className="flex items-center gap-1.5 pt-0.5">
             <a
               href={`tel:${poi.phone.replace(/\s+/g, '')}`}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#184E77] hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#184E77] dark:text-sky-300 hover:underline"
             >
-              <Phone className="h-3 w-3 text-[#52B69A]" />
+              <Phone className="h-3 w-3 text-[#52B69A] dark:text-emerald-400" />
               <span>{poi.phone}</span>
             </a>
           </div>
@@ -152,13 +152,13 @@ export default function RoadsidePoiCard({
       </div>
 
       {/* Actions */}
-      <div className="mt-2.5 flex items-center justify-end gap-1.5 border-t border-[#F0F6EA] pt-2">
+      <div className="mt-2.5 flex items-center justify-end gap-1.5 border-t border-[#F0F6EA] dark:border-[#1E2A42] pt-2">
         <button
           type="button"
           onClick={handleMapFocus}
-          className="inline-flex items-center gap-1 rounded-lg border border-[#DDEBD0] bg-white px-2.5 py-1 text-xs font-medium text-[#184E77] transition hover:bg-[#F4F9EC]"
+          className="inline-flex items-center gap-1 rounded-lg border border-[#DDEBD0] dark:border-[#2E3C54] bg-white dark:bg-[#1E293B] px-2.5 py-1 text-xs font-medium text-[#184E77] dark:text-slate-200 transition hover:bg-[#F4F9EC] dark:hover:bg-[#28354E] cursor-pointer"
         >
-          <MapPin className="h-3 w-3 text-[#52B69A]" />
+          <MapPin className="h-3 w-3 text-[#52B69A] dark:text-emerald-400" />
           Xem bản đồ
         </button>
 
@@ -166,9 +166,9 @@ export default function RoadsidePoiCard({
           href={googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-lg border border-[#B5E48C] bg-[#D9ED92]/30 px-2.5 py-1 text-xs font-medium text-[#184E77] transition hover:bg-[#D9ED92]"
+          className="inline-flex items-center gap-1 rounded-lg border border-[#B5E48C] dark:border-emerald-700/50 bg-[#D9ED92]/30 dark:bg-emerald-950/50 px-2.5 py-1 text-xs font-medium text-[#184E77] dark:text-emerald-200 transition hover:bg-[#D9ED92] dark:hover:bg-emerald-900/60"
         >
-          <ExternalLink className="h-3 w-3 text-[#184E77]" />
+          <ExternalLink className="h-3 w-3 text-[#184E77] dark:text-emerald-300" />
           Chỉ đường
         </a>
       </div>

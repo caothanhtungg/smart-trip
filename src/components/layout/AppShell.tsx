@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
+import { SmartTripAnimatedLogo } from "@/components/brand/smart-trip-animated-logo";
 import { useUserProfile } from "@/lib/user/user-context";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import FloatingAIAssistant from "@/components/ai/FloatingAIAssistant";
@@ -32,7 +32,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
       {/* Modern Left Sidebar Navigation */}
       <React.Suspense
         fallback={
-          <div className="hidden lg:block w-64 xl:w-72 fixed inset-y-0 left-0 bg-white border-r border-[#E9ECEF]" />
+          <div className="hidden lg:block w-64 xl:w-72 fixed inset-y-0 left-0 bg-white dark:bg-[#141C2E] border-r border-[#E9ECEF] dark:border-[#1E2A42]" />
         }
       >
         <AppSidebar
@@ -65,12 +65,10 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
                 href="/trips"
                 className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-mist rounded-xl p-1"
               >
-                <Image
-                  src="/images/brand/smart-trip-logo-horizontal.svg"
-                  alt="Smart Trip"
-                  width={360}
-                  height={96}
+                <SmartTripAnimatedLogo
+                  variant="horizontal"
                   className="h-8 w-auto max-w-[140px]"
+                  interactive={false}
                 />
               </Link>
             </div>

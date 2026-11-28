@@ -199,8 +199,8 @@ export default function TripLeafletMap({
       const isLocked = point.isLocked;
       const weather = point.weather;
 
-      // Icon màu Yale Blue (#184E77), nếu locked màu Emerald (#76C893)
-      const bgColor = isLocked ? '#76C893' : '#184E77';
+      // Icon màu Yale Blue (#184E77), nếu locked màu Emerald đậm (#047857) đảm bảo WCAG AA
+      const bgColor = isLocked ? '#047857' : '#184E77';
       const textColor = '#FFFFFF';
 
       const customIcon = L.divIcon({

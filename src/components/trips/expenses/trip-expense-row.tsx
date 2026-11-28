@@ -59,7 +59,7 @@ export function TripExpenseRow({
       case "TICKET":
         return <Ticket className="w-4 h-4 text-tropical-teal" />;
       case "SHOPPING":
-        return <ShoppingBag className="w-4 h-4 text-amber-600" />;
+        return <ShoppingBag className="w-4 h-4 text-amber-700 dark:text-amber-300" />;
       case "OTHER":
       default:
         return <Sparkles className="w-4 h-4 text-ocean-mist" />;

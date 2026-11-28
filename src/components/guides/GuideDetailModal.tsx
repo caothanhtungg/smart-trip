@@ -379,7 +379,7 @@ export function GuideDetailModal({
                                   className={`absolute -left-6 sm:-left-7 top-2 w-5 h-5 rounded-full flex items-center justify-center -translate-x-1/2 ring-4 ring-white dark:ring-[#111827] shadow-2xs font-bold text-[10px] transition-transform group-hover/stop:scale-110 ${pIdx === 0
                                     ? "bg-[#184E77] text-white"
                                     : isLastPlace
-                                      ? "bg-[#52B69A] text-white"
+                                      ? "bg-[#047857] dark:bg-[#059669] text-white"
                                       : "bg-[#D9ED92] text-[#184E77] border border-[#B5E48C]"
                                     }`}
                                   aria-label={`Chặng ${pIdx + 1}: ${place}`}

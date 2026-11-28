@@ -31,7 +31,7 @@ export function AppHeader() {
   const isProfileActive = pathname.startsWith("/profile");
 
   return (
-    <header className="fixed top-0 left-0 w-full z-40 h-[72px] bg-white border-b border-border-hairline shadow-[0_4px_16px_rgba(24,78,119,0.06)]">
+    <header className="fixed top-0 left-0 w-full z-40 h-[72px] bg-white dark:bg-[#141C2E] border-b border-border-hairline shadow-[0_4px_16px_rgba(24,78,119,0.06)]">
       <div className="max-w-[1200px] mx-auto h-[72px] px-4 sm:px-6 flex items-center justify-between">
         {/* Left: Brand Logo & Navigation */}
         <div className="flex items-center gap-6 sm:gap-8">
@@ -124,7 +124,7 @@ export function AppHeader() {
 
             {/* Dropdown Menu */}
             {userMenuOpen && (
-              <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-border-hairline shadow-[0_12px_32px_rgba(24,78,119,0.14)] py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-[#141C2E] border border-border-hairline shadow-[0_12px_32px_rgba(24,78,119,0.14)] dark:shadow-[0_12px_32px_rgba(2,6,23,0.55)] py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="px-4 py-2.5 border-b border-border-hairline/70">
                   <p className="text-xs text-text-muted">Đăng nhập với</p>
                   <p className="text-sm font-bold text-yale-blue truncate">
